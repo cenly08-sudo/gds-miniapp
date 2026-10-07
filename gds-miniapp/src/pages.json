@@ -1,0 +1,153 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^gds-(.*)": "@/components/gds-$1/gds-$1.vue"
+    }
+  },
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "耕读社",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": true,
+        "backgroundColorTop": "#2e6b4f"
+      }
+    },
+    {
+      "path": "pages/plaza/plaza",
+      "style": {
+        "navigationBarTitleText": "耕读广场",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/space/space",
+      "style": {
+        "navigationBarTitleText": "我的空间",
+        "enablePullDownRefresh": true,
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mine/mine",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/post-edit/post-edit",
+      "style": {
+        "navigationBarTitleText": "发布帖子"
+      }
+    },
+    {
+      "path": "pages/post-detail/post-detail",
+      "style": {
+        "navigationBarTitleText": "帖子详情"
+      }
+    },
+    {
+      "path": "pages/module-placeholder/module-placeholder",
+      "style": {
+        "navigationBarTitleText": "模块"
+      }
+    },
+    {
+      "path": "pages/food/index/food-index",
+      "style": {
+        "navigationBarTitleText": "健康食材",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/food/detail/food-detail",
+      "style": {
+        "navigationBarTitleText": "商品详情"
+      }
+    },
+    {
+      "path": "pages/food/cart/food-cart",
+      "style": {
+        "navigationBarTitleText": "购物车"
+      }
+    },
+    {
+      "path": "pages/order/confirm/order-confirm",
+      "style": {
+        "navigationBarTitleText": "确认订单"
+      }
+    },
+    {
+      "path": "pages/order/list/order-list",
+      "style": {
+        "navigationBarTitleText": "我的订单",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/order/detail/order-detail",
+      "style": {
+        "navigationBarTitleText": "订单详情"
+      }
+    },
+    {
+      "path": "pages/yard/index/yard-index",
+      "style": {
+        "navigationBarTitleText": "耕读小院",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/yard/immersive/yard-immersive",
+      "style": {
+        "navigationBarTitleText": "院子",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/yard/book/yard-book",
+      "style": {
+        "navigationBarTitleText": "预定院子"
+      }
+    },
+    {
+      "path": "pages/yard/book-list/yard-book-list",
+      "style": {
+        "navigationBarTitleText": "我的预定",
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#9a9a9a",
+    "selectedColor": "#2e6b4f",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/plaza/plaza",
+        "text": "耕读广场"
+      },
+      {
+        "pagePath": "pages/space/space",
+        "text": "我的空间"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "耕读社",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f6f4ef"
+  }
+}

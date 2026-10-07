@@ -1,0 +1,560 @@
+<template>
+  <view class="immersive">
+    <!-- 顶部返回 + 进度 -->
+    <view class="topbar" :style="{ paddingTop: safeTop + 'px' }">
+      <view class="back" @tap="goBack">‹</view>
+      <text class="counter">{{ currentIndex + 1 }} / {{ yards.length }}</text>
+      <view class="spacer" />
+    </view>
+
+    <!-- 外层：竖向 swiper 切换院子 -->
+    <swiper
+      class="vswipe"
+      vertical
+      :current="currentIndex"
+      :duration="280"
+      @change="onYardChange"
+    >
+      <swiper-item v-for="(y, i) in yards" :key="y.id">
+        <view class="slide">
+          <!-- 内层：横向 swiper 看 9 图 -->
+          <swiper
+            class="hswipe"
+            :current="imgIndex[i] || 0"
+            :duration="260"
+            @change="(e) => onImgChange(i, e)"
+          >
+            <swiper-item v-for="(img, j) in y.images" :key="j">
+              <image class="big" :src="img" mode="aspectFill" lazy-load />
+            </swiper-item>
+          </swiper>
+
+          <!-- 图片指示点 -->
+          <view class="dots">
+            <text
+              v-for="(img, j) in y.images"
+              :key="j"
+              class="dot"
+              :class="{ on: (imgIndex[i] || 0) === j }"
+            />
+          </view>
+
+          <!-- 背景音乐控制（仅该院有 bgm 时显示） -->
+          <view v-if="y.bgm" class="bgm" @tap="toggleBgm(y)">
+            <text class="bgm-ico" :class="{ playing: bgmPlaying && currentIndex === i }">♪</text>
+          </view>
+
+          <!-- 底部信息层 -->
+          <view class="panel">
+            <!-- 房主/园主 头 -->
+            <view class="owner">
+              <image class="o-avatar" :src="y.ownerAvatar || y.cover" mode="aspectFill" />
+              <view class="o-meta">
+                <view class="o-name-row">
+                  <text class="o-name">{{ y.ownerName }}</text>
+                  <text class="o-badge" :style="{ backgroundColor: ownerColor(y.ownerType) }">{{ y.ownerType }}</text>
+                </view>
+                <text class="o-sub">{{ y.name }} · {{ y.city }} · {{ y.area }}㎡</text>
+              </view>
+            </view>
+
+            <!-- 房主文案 -->
+            <view class="copy" :class="{ fold: !expanded[i] }">
+              <text class="copy-txt">{{ y.copy || y.desc }}</text>
+            </view>
+            <text v-if="needFold(y.copy || y.desc)" class="copy-more" @tap="toggleFold(i)">
+              {{ expanded[i] ? '收起' : '展开全文' }}
+            </text>
+
+            <!-- 标签 -->
+            <view v-if="y.tags && y.tags.length" class="tags">
+              <text v-for="t in y.tags" :key="t" class="tag">#{{ t }}</text>
+            </view>
+
+            <!-- 操作栏：点赞 / 分享 / 评论 / 预定 -->
+            <view class="action-bar">
+              <view class="act" @tap="onLike(y)">
+                <text class="ico" :class="{ on: y.liked }">{{ y.liked ? '♥' : '♡' }}</text>
+                <text class="n">{{ $fmt.formatCount(y.likeCount || 0) }}</text>
+              </view>
+              <view class="act" @tap="onComment(y)">
+                <text class="ico">💬</text>
+                <text class="n">{{ $fmt.formatCount(y.commentCount || 0) }}</text>
+              </view>
+              <view class="act" @tap="onShare(y)">
+                <text class="ico">↗</text>
+                <text class="n">{{ $fmt.formatCount(y.shareCount || 0) }}</text>
+              </view>
+              <view
+                class="book"
+                :class="{ disabled: y.available === false }"
+                @tap="onBook(y)"
+              >
+                {{ y.available === false ? '已订满' : '预定' }}
+              </view>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <!-- 评论弹层 -->
+    <gds-yard-comment-sheet
+      :show="commentShow"
+      :comments="commentList"
+      @close="commentShow = false"
+      @submit="onSubmitComment"
+    />
+  </view>
+</template>
+
+<script setup>
+import { ref, computed, onUnmounted } from 'vue'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { getYards, toggleLike, shareYard, getYardComments, addYardComment } from '@/api/yard'
+import { getStorage } from '@/utils/storage'
+import { formatPrice, formatCount } from '@/utils/format'
+import gdsYardCommentSheet from '@/components/gds-yard-comment-sheet/gds-yard-comment-sheet.vue'
+
+const yards = ref([])
+const currentIndex = ref(0)
+const imgIndex = ref([])
+const expanded = ref({})
+const safeTop = ref(20)
+
+// 评论
+const commentShow = ref(false)
+const commentList = ref([])
+const commentYardId = ref('')
+
+// 背景音乐
+let audioCtx = null
+const bgmPlaying = ref(false)
+
+const currentYard = computed(() => yards.value[currentIndex.value] || {})
+
+const OWNER_COLORS = {
+  博主: '#c8a15a',
+  房主: '#2e6b4f',
+  园主: '#4caf7d',
+  书院: '#8a6d4b',
+  院主: '#2e6b4f',
+}
+function ownerColor(t) {
+  return OWNER_COLORS[t] || '#2e6b4f'
+}
+
+function needFold(text) {
+  return text && text.length > 56
+}
+
+async function load(id) {
+  try {
+    const res = await getYards({ pageSize: 50 })
+    const list = (res && res.list) || []
+    yards.value = list
+    imgIndex.value = list.map(() => 0)
+    if (id) {
+      const idx = list.findIndex((y) => y.id === id)
+      if (idx >= 0) currentIndex.value = idx
+    }
+  } catch (e) {
+    uni.showToast({ title: '加载失败', icon: 'none' })
+  }
+}
+
+onLoad((options) => {
+  safeTop.value = getStorage('statusBarHeight', 20)
+  load(options && options.id)
+})
+
+function goBack() {
+  uni.navigateBack({ delta: 1, fail: () => uni.switchTab({ url: '/pages/index/index' }) })
+}
+
+function onYardChange(e) {
+  currentIndex.value = e.detail.current
+  // 切换院子：停掉背景音乐，避免串台
+  stopBgm()
+}
+
+function onImgChange(i, e) {
+  const arr = imgIndex.value.slice()
+  arr[i] = e.detail.current
+  imgIndex.value = arr
+}
+
+function toggleFold(i) {
+  expanded.value = { ...expanded.value, [i]: !expanded.value[i] }
+}
+
+/* ---------------- 互动 ---------------- */
+async function onLike(y) {
+  try {
+    const res = await toggleLike(y.id)
+    y.liked = res.liked
+    y.likeCount = res.likes
+  } catch (e) {
+    uni.showToast({ title: '操作失败', icon: 'none' })
+  }
+}
+
+async function onShare(y) {
+  try {
+    await shareYard(y.id)
+    y.shareCount = (y.shareCount || 0) + 1
+  } catch (e) {
+    /* 忽略 */
+  }
+  uni.showToast({ title: '点右上角 ··· 分享给好友', icon: 'none' })
+}
+
+async function onComment(y) {
+  commentYardId.value = y.id
+  try {
+    const list = await getYardComments(y.id)
+    commentList.value = list || []
+  } catch (e) {
+    commentList.value = []
+  }
+  commentShow.value = true
+}
+
+async function onSubmitComment(content) {
+  try {
+    const item = await addYardComment(commentYardId.value, content)
+    commentList.value = [item, ...commentList.value]
+    const y = yards.value.find((x) => x.id === commentYardId.value)
+    if (y) y.commentCount = (y.commentCount || 0) + 1
+  } catch (e) {
+    uni.showToast({ title: '发送失败', icon: 'none' })
+  }
+}
+
+function onBook(y) {
+  if (y.available === false) {
+    uni.showToast({ title: '该院子已订满', icon: 'none' })
+    return
+  }
+  uni.navigateTo({ url: `/pages/yard/book/yard-book?id=${y.id}` })
+}
+
+/* ---------------- 背景音乐 ---------------- */
+function ensureBgm(y) {
+  if (!y.bgm || !y.bgm.url) return null
+  if (!audioCtx) audioCtx = uni.createInnerAudioContext()
+  audioCtx.loop = true
+  audioCtx.src = y.bgm.url
+  audioCtx.onError(() => {
+    bgmPlaying.value = false
+    uni.showToast({ title: '背景音乐暂不可用', icon: 'none' })
+  })
+  audioCtx.onPlay(() => (bgmPlaying.value = true))
+  audioCtx.onPause(() => (bgmPlaying.value = false))
+  return audioCtx
+}
+
+function toggleBgm(y) {
+  const ctx = ensureBgm(y)
+  if (!ctx) {
+    uni.showToast({ title: '该院子暂无背景音乐', icon: 'none' })
+    return
+  }
+  if (bgmPlaying.value && currentIndex.value === yards.value.indexOf(y)) ctx.pause()
+  else {
+    ctx.stop()
+    ctx.src = y.bgm.url
+    ctx.play()
+    bgmPlaying.value = true
+  }
+}
+
+function stopBgm() {
+  if (audioCtx) {
+    audioCtx.stop()
+    bgmPlaying.value = false
+  }
+}
+
+onUnmounted(() => {
+  if (audioCtx) {
+    audioCtx.destroy()
+    audioCtx = null
+  }
+})
+
+/* ---------------- 分享 ---------------- */
+onShareAppMessage(() => ({
+  title: currentYard.value.name
+    ? `${currentYard.value.name} · ${currentYard.value.ownerName}的院子`
+    : '耕读小院 · 周月年预定',
+  path: `/pages/yard/immersive/yard-immersive?id=${currentYard.value.id || ''}`,
+  imageUrl: (currentYard.value.images && currentYard.value.images[0]) || '',
+}))
+
+onShareTimeline(() => ({
+  title: currentYard.value.name
+    ? `${currentYard.value.name} · 耕读小院`
+    : '耕读小院 · 周月年预定',
+  query: `id=${currentYard.value.id || ''}`,
+}))
+</script>
+
+<style lang="scss" scoped>
+.immersive {
+  position: fixed;
+  inset: 0;
+  background-color: #000;
+  overflow: hidden;
+}
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 28rpx;
+  color: #fff;
+
+  .back {
+    width: 64rpx;
+    height: 64rpx;
+    line-height: 60rpx;
+    text-align: center;
+    font-size: 52rpx;
+    font-weight: 300;
+  }
+
+  .counter {
+    margin-left: 16rpx;
+    font-size: 26rpx;
+    opacity: 0.9;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+}
+
+.vswipe {
+  width: 100%;
+  height: 100%;
+}
+
+.slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.hswipe {
+  width: 100%;
+  height: 100%;
+
+  .big {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background-color: #111;
+  }
+}
+
+.dots {
+  position: absolute;
+  top: 120rpx;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+
+  .dot {
+    width: 10rpx;
+    height: 10rpx;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.4);
+    margin: 0 5rpx;
+
+    &.on {
+      background-color: #fff;
+      width: 22rpx;
+      border-radius: 6rpx;
+    }
+  }
+}
+
+.bgm {
+  position: absolute;
+  right: 28rpx;
+  top: 120rpx;
+  z-index: 25;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .bgm-ico {
+    font-size: 36rpx;
+    color: #fff;
+
+    &.playing {
+      color: $gds-accent;
+      animation: spin 3s linear infinite;
+    }
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 30rpx 28rpx calc(30rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.82) 100%);
+  color: #fff;
+
+  .owner {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18rpx;
+
+    .o-avatar {
+      width: 72rpx;
+      height: 72rpx;
+      border-radius: 50%;
+      background-color: #333;
+      border: 2rpx solid rgba(255, 255, 255, 0.6);
+    }
+
+    .o-meta {
+      margin-left: 16rpx;
+      display: flex;
+      flex-direction: column;
+
+      .o-name-row {
+        display: flex;
+        align-items: center;
+
+        .o-name {
+          font-size: 28rpx;
+          font-weight: 600;
+        }
+
+        .o-badge {
+          margin-left: 12rpx;
+          font-size: 18rpx;
+          color: #fff;
+          padding: 2rpx 12rpx;
+          border-radius: 999rpx;
+        }
+      }
+
+      .o-sub {
+        font-size: 21rpx;
+        opacity: 0.8;
+        margin-top: 6rpx;
+      }
+    }
+  }
+
+  .copy {
+    font-size: 26rpx;
+    line-height: 1.6;
+    opacity: 0.95;
+
+    &.fold {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+    }
+  }
+
+  .copy-more {
+    display: inline-block;
+    font-size: 24rpx;
+    color: $gds-accent;
+    margin: 8rpx 0 4rpx;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 12rpx 0 22rpx;
+
+    .tag {
+      font-size: 22rpx;
+      color: rgba(255, 255, 255, 0.85);
+      background-color: rgba(255, 255, 255, 0.16);
+      border-radius: 999rpx;
+      padding: 6rpx 18rpx;
+      margin: 0 14rpx 10rpx 0;
+    }
+  }
+
+  .action-bar {
+    display: flex;
+    align-items: center;
+    border-top: 1rpx solid rgba(255, 255, 255, 0.15);
+    padding-top: 22rpx;
+
+    .act {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 96rpx;
+
+      .ico {
+        font-size: 42rpx;
+        line-height: 1;
+
+        &.on {
+          color: $gds-danger;
+        }
+      }
+
+      .n {
+        font-size: 20rpx;
+        opacity: 0.9;
+        margin-top: 8rpx;
+      }
+    }
+
+    .book {
+      flex: 1;
+      margin-left: 16rpx;
+      height: 80rpx;
+      line-height: 80rpx;
+      text-align: center;
+      border-radius: 999rpx;
+      background: linear-gradient(90deg, $gds-primary, $gds-primary-deep);
+      font-size: 30rpx;
+      font-weight: 600;
+      box-shadow: 0 6rpx 18rpx rgba(46, 107, 79, 0.4);
+
+      &.disabled {
+        background: rgba(255, 255, 255, 0.25);
+        color: rgba(255, 255, 255, 0.7);
+        box-shadow: none;
+      }
+    }
+  }
+}
+</style>

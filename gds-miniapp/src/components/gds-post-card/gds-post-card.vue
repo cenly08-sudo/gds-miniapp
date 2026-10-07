@@ -1,0 +1,304 @@
+<template>
+  <view class="gds-post-card" :class="[`is-${mode}`]" @tap="$emit('tap', post)">
+    <!-- 瀑布流：上图下文 -->
+    <template v-if="mode === 'waterfall'">
+      <view class="cover-wrap">
+        <image class="cover" :src="cover" mode="aspectFill" />
+        <view v-if="audioBadge" class="audio-badge">
+          <text class="ico">♪</text>
+        </view>
+        <view v-if="post.isInPlaza" class="plaza-badge">
+          <text>耕读广场</text>
+        </view>
+      </view>
+      <view class="body">
+        <view class="tag-row">
+          <gds-tag :text="topic.name" :color="topic.color" size="sm" />
+        </view>
+        <text class="title gds-clamp-2">{{ post.title }}</text>
+        <view class="foot">
+          <image class="avatar" :src="post.authorAvatar" mode="aspectFill" />
+          <text class="name gds-ellipsis">{{ post.authorName }}</text>
+          <view class="like" :class="{ active: post.liked }" @tap.stop="onLike">
+            <text class="heart">{{ post.liked ? '♥' : '♡' }}</text>
+            <text class="num">{{ $fmt.formatCount(post.likes) }}</text>
+          </view>
+        </view>
+      </view>
+    </template>
+
+    <!-- 列表：左文右图 -->
+    <template v-else>
+      <view class="body">
+        <view class="tag-row">
+          <gds-tag :text="topic.name" :color="topic.color" size="sm" />
+          <gds-tag v-if="post.isInPlaza" text="广场" color="#c8a15a" size="sm" plain />
+        </view>
+        <text class="title gds-clamp-2">{{ post.title }}</text>
+        <text class="desc gds-clamp-2">{{ post.content }}</text>
+        <view class="foot">
+          <view class="author">
+            <image class="avatar" :src="post.authorAvatar" mode="aspectFill" />
+            <text class="name gds-ellipsis">{{ post.authorName }}</text>
+          </view>
+          <view class="stats">
+            <text class="it">👁 {{ $fmt.formatCount(post.views) }}</text>
+            <text class="it" :class="{ active: post.liked }" @tap.stop="onLike">
+              {{ post.liked ? '♥' : '♡' }} {{ $fmt.formatCount(post.likes) }}
+            </text>
+            <text class="it">💬 {{ $fmt.formatCount(post.comments) }}</text>
+          </view>
+        </view>
+      </view>
+      <view v-if="cover" class="thumb-wrap">
+        <image class="thumb" :src="cover" mode="aspectFill" />
+        <view v-if="audioBadge" class="audio-badge sm"><text class="ico">♪</text></view>
+      </view>
+    </template>
+  </view>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { TOPIC_MAP } from '@/constants'
+
+const props = defineProps({
+  post: { type: Object, required: true },
+  mode: { type: String, default: 'waterfall' }, // waterfall | list
+})
+const emit = defineEmits(['tap', 'like'])
+
+const topic = computed(() => TOPIC_MAP[props.post.topicKey] || { name: '耕读', color: '#2e6b4f' })
+const cover = computed(() => (props.post.images && props.post.images[0]) || '')
+const audioBadge = computed(() => !!(props.post.audio && props.post.audio.url))
+
+function onLike() {
+  emit('like', props.post)
+}
+</script>
+
+<style lang="scss" scoped>
+.gds-post-card {
+  background-color: $gds-card;
+  border-radius: $gds-radius;
+  overflow: hidden;
+  box-shadow: $gds-shadow;
+}
+
+/* ---- 瀑布流 ---- */
+.is-waterfall {
+  .cover-wrap {
+    position: relative;
+    width: 100%;
+    background-color: #efece5;
+
+    .cover {
+      width: 100%;
+      height: 420rpx;
+    }
+
+    .audio-badge {
+      position: absolute;
+      left: 16rpx;
+      bottom: 16rpx;
+      width: 46rpx;
+      height: 46rpx;
+      border-radius: 50%;
+      background-color: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .ico {
+        color: #fff;
+        font-size: 26rpx;
+      }
+    }
+
+    .plaza-badge {
+      position: absolute;
+      right: 0;
+      top: 20rpx;
+      padding: 6rpx 16rpx 6rpx 20rpx;
+      background: linear-gradient(90deg, rgba(200, 161, 90, 0.95), rgba(214, 178, 106, 0.95));
+      border-radius: 999rpx 0 0 999rpx;
+
+      text {
+        font-size: 20rpx;
+        color: #fff;
+        letter-spacing: 1rpx;
+      }
+    }
+  }
+
+  .body {
+    padding: 20rpx 20rpx 24rpx;
+  }
+
+  .tag-row {
+    margin-bottom: 12rpx;
+  }
+
+  .title {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: $gds-text;
+    line-height: 1.4;
+    min-height: 78rpx;
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    margin-top: 20rpx;
+
+    .avatar {
+      width: 40rpx;
+      height: 40rpx;
+      border-radius: 50%;
+      margin-right: 10rpx;
+      flex-shrink: 0;
+    }
+
+    .name {
+      flex: 1;
+      font-size: 22rpx;
+      color: $gds-text-sub;
+      margin-right: 8rpx;
+    }
+
+    .like {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+
+      .heart {
+        font-size: 26rpx;
+        color: $gds-text-light;
+        margin-right: 4rpx;
+      }
+
+      .num {
+        font-size: 22rpx;
+        color: $gds-text-light;
+      }
+
+      &.active {
+        .heart,
+        .num {
+          color: $gds-danger;
+        }
+      }
+    }
+  }
+}
+
+/* ---- 列表 ---- */
+.is-list {
+  display: flex;
+  padding: 24rpx;
+
+  .body {
+    flex: 1;
+    overflow: hidden;
+    padding-right: 20rpx;
+    display: flex;
+    flex-direction: column;
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 10rpx;
+      margin-bottom: 12rpx;
+    }
+
+    .title {
+      font-size: 30rpx;
+      font-weight: 600;
+      color: $gds-text;
+      line-height: 1.4;
+      margin-bottom: 8rpx;
+    }
+
+    .desc {
+      font-size: 24rpx;
+      color: $gds-text-sub;
+      line-height: 1.5;
+      margin-bottom: 16rpx;
+    }
+
+    .foot {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .author {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        overflow: hidden;
+
+        .avatar {
+          width: 36rpx;
+          height: 36rpx;
+          border-radius: 50%;
+          margin-right: 10rpx;
+          flex-shrink: 0;
+        }
+
+        .name {
+          font-size: 22rpx;
+          color: $gds-text-sub;
+        }
+      }
+
+      .stats {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+
+        .it {
+          font-size: 20rpx;
+          color: $gds-text-light;
+          margin-left: 16rpx;
+
+          &.active {
+            color: $gds-danger;
+          }
+        }
+      }
+    }
+  }
+
+  .thumb-wrap {
+    position: relative;
+    flex-shrink: 0;
+
+    .thumb {
+      width: 200rpx;
+      height: 200rpx;
+      border-radius: 14rpx;
+      background-color: #efece5;
+    }
+
+    .audio-badge.sm {
+      position: absolute;
+      left: 10rpx;
+      bottom: 10rpx;
+      width: 36rpx;
+      height: 36rpx;
+      border-radius: 50%;
+      background-color: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .ico {
+        color: #fff;
+        font-size: 20rpx;
+      }
+    }
+  }
+}
+</style>

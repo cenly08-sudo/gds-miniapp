@@ -1,0 +1,287 @@
+<template>
+  <view class="gds-page order-confirm">
+    <template v-if="items.length">
+      <!-- 收货地址 -->
+      <view class="block addr">
+        <view class="b-title">收货信息</view>
+        <view class="form">
+          <input class="f-in" v-model="address.name" placeholder="收货人姓名" />
+          <input class="f-in" v-model="address.phone" placeholder="手机号" type="number" maxlength="11" />
+          <input class="f-in" v-model="address.detail" placeholder="详细地址（省市区街道门牌）" />
+        </view>
+      </view>
+
+      <!-- 商品清单 -->
+      <view class="block goods">
+        <view v-for="(it, i) in items" :key="i" class="g-item">
+          <image class="g-img" :src="it.image" mode="aspectFill" />
+          <view class="g-body">
+            <text class="g-name">{{ it.name }}</text>
+            <text v-if="it.skuName" class="g-sku">{{ it.skuName }}</text>
+            <view class="g-bottom">
+              <text class="g-price">¥{{ $fmt.formatPrice(it.price) }}</text>
+              <text class="g-qty">×{{ it.qty }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 备注 -->
+      <view class="block">
+        <view class="b-title">订单备注</view>
+        <input class="f-in" v-model="remark" placeholder="选填，如发货时间要求" />
+      </view>
+
+      <view class="gap" />
+    </template>
+
+    <gds-empty v-else icon="📦" text="没有可结算的商品" btn-text="去选购" @action="goFoods" />
+
+    <!-- 底部提交 -->
+    <view v-if="items.length" class="footbar">
+      <view class="total">
+        合计 <text class="num">¥{{ $fmt.formatPrice(totalAmount) }}</text>
+      </view>
+      <view class="submit-btn" :class="{ disabled: submitting }" @tap="submit">
+        {{ submitting ? '提交中…' : '提交订单' }}
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { ref, reactive, computed } from 'vue'
+import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
+import { getFoodDetail } from '@/api/food'
+import { createOrder } from '@/api/order'
+import { useCartStore } from '@/store/cart'
+import { requestPayment } from '@/utils/pay'
+import { getStorage, setStorage } from '@/utils/storage'
+
+const cartStore = useCartStore()
+const items = ref([])
+const remark = ref('')
+const submitting = ref(false)
+const address = reactive({ name: '', phone: '', detail: '' })
+
+// 默认地址
+const last = getStorage('lastAddress', null)
+if (last) Object.assign(address, last)
+
+const totalAmount = computed(() =>
+  items.value.reduce((s, it) => s + it.price * it.qty, 0)
+)
+
+onLoad(async (opt) => {
+  if (opt.fromCart) {
+    items.value = cartStore.selectedItems.map((it) => ({
+      foodId: it.foodId,
+      skuId: it.skuId,
+      qty: it.qty,
+      name: it.name,
+      image: it.image,
+      skuName: it.skuName,
+      price: it.price,
+    }))
+    cartStore.clearChecked()
+  } else if (opt.foodId) {
+    try {
+      const f = await getFoodDetail(opt.foodId)
+      const sku = (f.skus || []).find((s) => s.id === opt.skuId) || (f.skus && f.skus[0]) || {}
+      items.value = [
+        {
+          foodId: f.id,
+          skuId: sku.id || '',
+          qty: Number(opt.qty) || 1,
+          name: f.name,
+          image: f.images[0],
+          skuName: sku.name || '',
+          price: sku.price || f.price,
+        },
+      ]
+    } catch (e) {
+      uni.showToast({ title: '商品加载失败', icon: 'none' })
+    }
+  }
+})
+
+async function submit() {
+  if (submitting.value) return
+  if (!address.name || !address.phone || !address.detail) {
+    uni.showToast({ title: '请填写完整收货信息', icon: 'none' })
+    return
+  }
+  if (!/^1\d{10}$/.test(address.phone)) {
+    uni.showToast({ title: '手机号格式不正确', icon: 'none' })
+    return
+  }
+
+  submitting.value = true
+  try {
+    const order = await createOrder({
+      items: items.value.map((it) => ({ foodId: it.foodId, skuId: it.skuId, qty: it.qty })),
+      address: { ...address },
+      remark: remark.value,
+      payMethod: 'wechat',
+    })
+
+    const payRes = await requestPayment(order)
+    if (payRes.success) {
+      setStorage('lastAddress', { ...address })
+      uni.showToast({ title: '支付成功', icon: 'success' })
+      // 直接跳订单详情，避免返回本页重复支付
+      uni.redirectTo({ url: `/pages/order/detail/order-detail?id=${order.id}` })
+    } else if (payRes.reason === 'cancelled') {
+      uni.showToast({ title: '已取消支付', icon: 'none' })
+    } else {
+      uni.showToast({ title: '支付失败，请重试', icon: 'none' })
+    }
+  } catch (e) {
+    uni.showToast({ title: (e && e.message) || '下单失败', icon: 'none' })
+  } finally {
+    submitting.value = false
+  }
+}
+
+function goFoods() {
+  uni.navigateTo({ url: '/pages/food/index/food-index' })
+}
+
+onShareAppMessage(() => ({
+  title: '耕读社 · 确认订单',
+  path: '/pages/food/index/food-index',
+}))
+</script>
+
+<style lang="scss" scoped>
+.order-confirm {
+  min-height: 100vh;
+  background-color: $gds-bg;
+  padding-bottom: 160rpx;
+}
+
+.block {
+  background-color: $gds-card;
+  padding: 24rpx 28rpx;
+  margin: 20rpx 0;
+
+  .b-title {
+    font-size: 28rpx;
+    font-weight: 700;
+    color: $gds-text;
+    margin-bottom: 18rpx;
+  }
+
+  .form {
+    .f-in {
+      height: 84rpx;
+      font-size: 27rpx;
+      color: $gds-text;
+      border-bottom: 1rpx solid #f0eee8;
+    }
+  }
+}
+
+.goods {
+  .g-item {
+    display: flex;
+    align-items: center;
+    padding: 16rpx 0;
+    border-bottom: 1rpx solid #f4f2ec;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .g-img {
+      width: 120rpx;
+      height: 120rpx;
+      border-radius: 12rpx;
+      background-color: #efece5;
+      flex-shrink: 0;
+    }
+
+    .g-body {
+      flex: 1;
+      margin-left: 18rpx;
+      min-width: 0;
+
+      .g-name {
+        display: block;
+        font-size: 27rpx;
+        font-weight: 600;
+        color: $gds-text;
+      }
+
+      .g-sku {
+        display: block;
+        margin-top: 6rpx;
+        font-size: 21rpx;
+        color: $gds-text-light;
+      }
+
+      .g-bottom {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-top: 12rpx;
+
+        .g-price {
+          font-size: 30rpx;
+          font-weight: 700;
+          color: $gds-danger;
+        }
+
+        .g-qty {
+          font-size: 24rpx;
+          color: $gds-text-light;
+        }
+      }
+    }
+  }
+}
+
+.gap {
+  height: 20rpx;
+}
+
+.footbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  padding: 16rpx 28rpx calc(16rpx + env(safe-area-inset-bottom));
+  background-color: #fff;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
+
+  .total {
+    flex: 1;
+    font-size: 26rpx;
+    color: $gds-text;
+
+    .num {
+      font-size: 36rpx;
+      font-weight: 700;
+      color: $gds-danger;
+    }
+  }
+
+  .submit-btn {
+    height: 84rpx;
+    line-height: 84rpx;
+    padding: 0 60rpx;
+    border-radius: 999rpx;
+    background-color: $gds-primary;
+    color: #fff;
+    font-size: 30rpx;
+    font-weight: 600;
+
+    &.disabled {
+      opacity: 0.6;
+    }
+  }
+}
+</style>

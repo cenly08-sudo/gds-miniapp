@@ -1,0 +1,583 @@
+<template>
+  <view class="gds-page detail">
+    <template v-if="post">
+      <view class="content">
+        <!-- 作者 -->
+        <view class="author">
+          <image class="avatar" :src="post.authorAvatar" mode="aspectFill" />
+          <view class="info">
+            <view class="name-row">
+              <text class="name">{{ post.authorName }}</text>
+              <gds-tag v-if="post.authorLevel" :text="post.authorLevel" color="#c8a15a" size="sm" plain />
+            </view>
+            <text class="time">{{ $fmt.fromNow(post.createdAt) }} · {{ post.views }} 次浏览</text>
+          </view>
+          <view v-if="post.isInPlaza" class="plaza-tag">
+            <text>已入耕读广场</text>
+          </view>
+        </view>
+
+        <!-- 标题与正文 -->
+        <text class="title">{{ post.title }}</text>
+        <text class="body-text">{{ post.content }}</text>
+
+        <!-- 图片 -->
+        <view v-if="post.images && post.images.length" class="images">
+          <swiper
+            v-if="post.images.length > 1"
+            class="swiper"
+            :indicator-dots="true"
+            indicator-active-color="#2e6b4f"
+            :circular="true"
+            @change="onSwiperChange"
+          >
+            <swiper-item v-for="(img, i) in post.images" :key="i" @tap="previewImage(i)">
+              <image class="swiper-img" :src="img" mode="aspectFill" />
+            </swiper-item>
+          </swiper>
+          <image
+            v-else
+            class="single-img"
+            :src="post.images[0]"
+            mode="widthFix"
+            @tap="previewImage(0)"
+          />
+          <view v-if="post.images.length > 1" class="img-indicator">
+            <text>{{ currentImg + 1 }} / {{ post.images.length }}</text>
+          </view>
+        </view>
+
+        <!-- 背景音乐 -->
+        <view v-if="post.audio" class="music">
+          <gds-audio-bar :audio="post.audio" />
+        </view>
+
+        <!-- 话题标签 -->
+        <view class="tags">
+          <gds-tag :text="topic.name" :color="topic.color" />
+        </view>
+
+        <!-- 挂载商品 -->
+        <view v-if="post.linkedGoods" class="link-card" @tap="goLinked('goods')">
+          <text class="lc-ico">🌾</text>
+          <view class="lc-txt">
+            <text class="lc-name">{{ post.linkedGoods.name }}</text>
+            <text class="lc-sub">耕读社 · 健康食材</text>
+          </view>
+          <text v-if="post.linkedGoods.price" class="lc-price">¥{{ $fmt.formatPrice(post.linkedGoods.price) }}</text>
+          <text class="lc-arrow">›</text>
+        </view>
+
+        <!-- 挂载院子 -->
+        <view v-if="post.linkedYard" class="link-card yard" @tap="goLinked('yard')">
+          <text class="lc-ico">🏡</text>
+          <view class="lc-txt">
+            <text class="lc-name">{{ post.linkedYard.name }}</text>
+            <text class="lc-sub">耕读社 · 耕读小院</text>
+          </view>
+          <text class="lc-arrow">›</text>
+        </view>
+
+        <!-- 评论区 -->
+        <view class="comments">
+          <gds-section-title title="评论" :sub="`${comments.length} 条`" :inset="false" />
+          <view v-if="comments.length">
+            <view v-for="c in comments" :key="c.id" class="comment">
+              <image class="c-avatar" :src="c.avatar" mode="aspectFill" />
+              <view class="c-body">
+                <text class="c-name">{{ c.userName }}</text>
+                <text class="c-content">{{ c.content }}</text>
+                <text class="c-time">{{ $fmt.fromNow(c.createdAt) }}</text>
+              </view>
+            </view>
+          </view>
+          <gds-empty v-else icon="💬" text="还没有评论，来说两句" />
+        </view>
+      </view>
+
+      <!-- 底部操作栏 -->
+      <view class="actionbar gds-safe-bottom">
+        <view class="input-fake" @tap="focusComment">
+          <text class="ph">说点什么…</text>
+        </view>
+        <view class="act" :class="{ active: post.liked }" @tap="onLike">
+          <text class="a-ico">{{ post.liked ? '♥' : '♡' }}</text>
+          <text class="a-num">{{ $fmt.formatCount(post.likes) }}</text>
+        </view>
+        <view class="act" @tap="focusComment">
+          <text class="a-ico">💬</text>
+          <text class="a-num">{{ $fmt.formatCount(post.comments) }}</text>
+        </view>
+        <button class="act share" open-type="share">
+          <text class="a-ico">↗</text>
+          <text class="a-num">{{ $fmt.formatCount(post.shares) }}</text>
+        </button>
+      </view>
+
+      <!-- 评论输入弹层 -->
+      <view v-if="commentBox" class="comment-mask" @tap="commentBox = false">
+        <view class="comment-input-wrap" @tap.stop>
+          <input
+            v-model="commentText"
+            class="c-input"
+            :focus="commentBox"
+            placeholder="友善评论，共建耕读社区"
+            confirm-type="send"
+            @confirm="sendComment"
+          />
+          <view class="send" :class="{ disabled: !commentText.trim() }" @tap="sendComment">发送</view>
+        </view>
+      </view>
+    </template>
+
+    <view v-else-if="loading" class="loading">
+      <text>加载中…</text>
+    </view>
+
+    <gds-empty v-else icon="🌾" text="帖子不存在或已删除" btn-text="返回首页" @action="goHome" />
+  </view>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { getPostDetail, getComments, addComment, toggleLike as apiToggleLike, reportShare } from '@/api/post'
+import { TOPIC_MAP } from '@/constants'
+
+const post = ref(null)
+const comments = ref([])
+const loading = ref(true)
+const currentImg = ref(0)
+const commentBox = ref(false)
+const commentText = ref('')
+let postId = ''
+
+const topic = computed(() =>
+  post.value ? TOPIC_MAP[post.value.topicKey] || { name: '耕读', color: '#2e6b4f' } : { name: '', color: '' }
+)
+
+onLoad(async (options) => {
+  postId = options.id
+  if (!postId) {
+    loading.value = false
+    return
+  }
+  try {
+    const [p, c] = await Promise.all([getPostDetail(postId), getComments(postId)])
+    post.value = p
+    comments.value = c || []
+  } catch (e) {
+    console.warn('[gds] 帖子详情加载失败', e)
+    post.value = null
+  } finally {
+    loading.value = false
+  }
+})
+
+function onSwiperChange(e) {
+  currentImg.value = e.detail.current
+}
+
+function previewImage(i) {
+  uni.previewImage({ current: i, urls: post.value.images })
+}
+
+async function onLike() {
+  try {
+    const res = await apiToggleLike(postId)
+    post.value.liked = res.liked
+    post.value.likes = res.likes
+    post.value.isInPlaza = res.isInPlaza
+    if (res.isInPlaza && !post.value._plazaTipShown) {
+      post.value._plazaTipShown = true
+    }
+  } catch (e) {
+    uni.showToast({ title: '操作失败', icon: 'none' })
+  }
+}
+
+function focusComment() {
+  commentBox.value = true
+}
+
+async function sendComment() {
+  const text = commentText.value.trim()
+  if (!text) return
+  try {
+    const c = await addComment(postId, text)
+    comments.value.unshift(c)
+    post.value.comments = (post.value.comments || 0) + 1
+    commentText.value = ''
+    commentBox.value = false
+    uni.showToast({ title: '评论成功', icon: 'success' })
+  } catch (e) {
+    uni.showToast({ title: '评论失败', icon: 'none' })
+  }
+}
+
+function goLinked(type) {
+  const name = type === 'goods' ? post.value.linkedGoods.name : post.value.linkedYard.name
+  const mod = type === 'goods' ? 'food' : 'yard'
+  uni.navigateTo({
+    url: `/pages/module-placeholder/module-placeholder?module=${mod}&name=${encodeURIComponent(name)}`,
+  })
+}
+
+const goHome = () => uni.switchTab({ url: '/pages/index/index' })
+
+onShareAppMessage(() => {
+  // 分享计数（入池指标之一）
+  if (postId) reportShare(postId).catch(() => {})
+  return {
+    title: post.value ? post.value.title : '耕读社',
+    path: `/pages/post-detail/post-detail?id=${postId}`,
+    imageUrl: post.value && post.value.images ? post.value.images[0] : '',
+  }
+})
+
+onShareTimeline(() => ({
+  title: post.value ? post.value.title : '耕读社',
+  query: `id=${postId}`,
+  imageUrl: post.value && post.value.images ? post.value.images[0] : '',
+}))
+</script>
+
+<style lang="scss" scoped>
+.detail {
+  padding-bottom: 160rpx;
+}
+
+.content {
+  padding: 28rpx;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28rpx;
+
+  .avatar {
+    width: 76rpx;
+    height: 76rpx;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .info {
+    flex: 1;
+    margin-left: 18rpx;
+    overflow: hidden;
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 12rpx;
+    }
+
+    .name {
+      font-size: 29rpx;
+      font-weight: 600;
+      color: $gds-text;
+    }
+
+    .time {
+      display: block;
+      font-size: 21rpx;
+      color: $gds-text-light;
+      margin-top: 6rpx;
+    }
+  }
+
+  .plaza-tag {
+    flex-shrink: 0;
+    padding: 6rpx 16rpx;
+    border-radius: 999rpx;
+    background-color: $gds-accent-light;
+
+    text {
+      font-size: 20rpx;
+      color: $gds-earth;
+    }
+  }
+}
+
+.title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: $gds-text;
+  line-height: 1.4;
+  margin-bottom: 20rpx;
+}
+
+.body-text {
+  display: block;
+  font-size: 29rpx;
+  color: #3a3a3a;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  margin-bottom: 24rpx;
+}
+
+.images {
+  position: relative;
+  margin-bottom: 24rpx;
+  border-radius: $gds-radius;
+  overflow: hidden;
+
+  .swiper {
+    width: 100%;
+    height: 620rpx;
+  }
+
+  .swiper-img {
+    width: 100%;
+    height: 100%;
+    background-color: #efece5;
+  }
+
+  .single-img {
+    width: 100%;
+    border-radius: $gds-radius;
+    background-color: #efece5;
+  }
+
+  .img-indicator {
+    position: absolute;
+    right: 20rpx;
+    bottom: 20rpx;
+    padding: 4rpx 16rpx;
+    border-radius: 999rpx;
+    background-color: rgba(0, 0, 0, 0.45);
+
+    text {
+      font-size: 20rpx;
+      color: #fff;
+    }
+  }
+}
+
+.music {
+  margin-bottom: 24rpx;
+}
+
+.tags {
+  margin-bottom: 24rpx;
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  padding: 22rpx;
+  border-radius: 16rpx;
+  background-color: $gds-primary-light;
+  margin-bottom: 20rpx;
+
+  .lc-ico {
+    font-size: 40rpx;
+    margin-right: 18rpx;
+  }
+
+  .lc-txt {
+    flex: 1;
+    overflow: hidden;
+
+    .lc-name {
+      display: block;
+      font-size: 27rpx;
+      font-weight: 600;
+      color: $gds-text;
+    }
+
+    .lc-sub {
+      display: block;
+      font-size: 20rpx;
+      color: $gds-text-light;
+      margin-top: 4rpx;
+    }
+  }
+
+  .lc-price {
+    font-size: 28rpx;
+    font-weight: 700;
+    color: $gds-danger;
+    margin-right: 12rpx;
+  }
+
+  .lc-arrow {
+    font-size: 34rpx;
+    color: $gds-text-light;
+  }
+
+  &.yard {
+    background-color: $gds-earth-light;
+  }
+}
+
+.comments {
+  margin-top: 40rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid $gds-border;
+}
+
+.comment {
+  display: flex;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid $gds-border;
+
+  .c-avatar {
+    width: 64rpx;
+    height: 64rpx;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .c-body {
+    flex: 1;
+    margin-left: 18rpx;
+
+    .c-name {
+      display: block;
+      font-size: 24rpx;
+      color: $gds-text-sub;
+      font-weight: 500;
+    }
+
+    .c-content {
+      display: block;
+      font-size: 27rpx;
+      color: $gds-text;
+      line-height: 1.6;
+      margin: 8rpx 0;
+    }
+
+    .c-time {
+      display: block;
+      font-size: 20rpx;
+      color: $gds-text-light;
+    }
+  }
+}
+
+.actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 16rpx 28rpx;
+  background-color: $gds-card;
+  border-top: 1rpx solid $gds-border;
+  z-index: 60;
+
+  .input-fake {
+    flex: 1;
+    height: 76rpx;
+    border-radius: 999rpx;
+    background-color: #f4f2ed;
+    display: flex;
+    align-items: center;
+    padding: 0 28rpx;
+    margin-right: 20rpx;
+
+    .ph {
+      font-size: 25rpx;
+      color: $gds-text-light;
+    }
+  }
+
+  .act {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-left: 28rpx;
+    background: none;
+    border: none;
+    padding: 0;
+    line-height: 1;
+
+    &::after {
+      border: none;
+    }
+
+    .a-ico {
+      font-size: 34rpx;
+      color: $gds-text-sub;
+      line-height: 1;
+    }
+
+    .a-num {
+      font-size: 19rpx;
+      color: $gds-text-light;
+      margin-top: 4rpx;
+    }
+
+    &.active {
+      .a-ico,
+      .a-num {
+        color: $gds-danger;
+      }
+    }
+  }
+}
+
+.comment-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.35);
+  z-index: 99;
+  display: flex;
+  align-items: flex-end;
+}
+
+.comment-input-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 20rpx 28rpx;
+  padding-bottom: calc(20rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background-color: $gds-card;
+
+  .c-input {
+    flex: 1;
+    height: 76rpx;
+    border-radius: 999rpx;
+    background-color: #f4f2ed;
+    padding: 0 28rpx;
+    font-size: 26rpx;
+    color: $gds-text;
+  }
+
+  .send {
+    width: 130rpx;
+    height: 76rpx;
+    border-radius: 999rpx;
+    background-color: $gds-primary;
+    color: #fff;
+    font-size: 27rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 20rpx;
+
+    &.disabled {
+      background-color: #cfcfcf;
+    }
+  }
+}
+
+.loading {
+  text-align: center;
+  padding: 120rpx 0;
+
+  text {
+    font-size: 26rpx;
+    color: $gds-text-light;
+  }
+}
+</style>

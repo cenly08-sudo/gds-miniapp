@@ -1,0 +1,168 @@
+/* 原子组件：院子详情卡片 */
+
+.card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(43, 43, 38, 0.1);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.gallery {
+  width: 100%;
+  height: 340rpx;
+  background: #efede7;
+}
+
+.gallery-img {
+  width: 100%;
+  height: 340rpx;
+}
+
+.body {
+  padding: 26rpx 28rpx 28rpx;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.name {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #2b2b26;
+  flex: 1;
+  min-width: 0;
+}
+
+.type {
+  font-size: 20rpx;
+  color: #1f4b37;
+  background: #e8f1ea;
+  border: 1rpx solid #bcd5c5;
+  border-radius: 6rpx;
+  padding: 4rpx 14rpx;
+  flex-shrink: 0;
+}
+
+.addr {
+  display: block;
+  font-size: 24rpx;
+  color: #7a766c;
+  margin-top: 10rpx;
+}
+
+.specs {
+  display: flex;
+  gap: 40rpx;
+  margin-top: 22rpx;
+  padding: 20rpx 24rpx;
+  background: #f7f4ec;
+  border-radius: 12rpx;
+}
+
+.spec {
+  display: flex;
+  flex-direction: column;
+}
+
+.spec-label {
+  font-size: 22rpx;
+  color: #7a766c;
+}
+
+.spec-value {
+  font-size: 26rpx;
+  color: #2b2b26;
+  margin-top: 4rpx;
+}
+
+.facilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 22rpx;
+}
+
+.facility {
+  font-size: 22rpx;
+  color: #5f5e5a;
+  background: #f1efe8;
+  border-radius: 8rpx;
+  padding: 6rpx 16rpx;
+}
+
+.desc {
+  display: block;
+  font-size: 25rpx;
+  color: #5f5e5a;
+  line-height: 1.7;
+  margin-top: 22rpx;
+}
+
+.price-box {
+  margin-top: 24rpx;
+  border: 1rpx solid #bcd5c5;
+  background: #e8f1ea;
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+}
+
+.price-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6rpx 0;
+}
+
+.price-label {
+  font-size: 24rpx;
+  color: #1f4b37;
+}
+
+.price-value {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #2f6b4f;
+}
+
+.price-note {
+  display: block;
+  font-size: 21rpx;
+  color: #6b8f7a;
+  margin-top: 10rpx;
+}
+
+.actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+
+.btn-primary {
+  flex: 2;
+  font-size: 28rpx;
+  color: #ffffff;
+  background: #2f6b4f;
+  border-radius: 12rpx;
+  line-height: 84rpx;
+  padding: 0;
+}
+
+.btn-primary::after { border: none; }
+
+.btn-ghost {
+  flex: 1;
+  font-size: 28rpx;
+  color: #5f5e5a;
+  background: #ffffff;
+  border: 1rpx solid rgba(43, 43, 38, 0.15);
+  border-radius: 12rpx;
+  line-height: 84rpx;
+  padding: 0;
+}
+
+.btn-ghost::after { border: none; }

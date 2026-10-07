@@ -1,0 +1,9 @@
+{
+  "name": "createBooking",
+  "version": "1.0.0",
+  "description": "耕读小院 · 提交院子预订申请（一期线下收款）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

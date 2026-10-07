@@ -1,0 +1,25 @@
+{
+  "_comment": "页面元数据：告诉小程序 AI 有哪些页面、各自是干什么的。字段格式请以微信官方文档为准（本项目仅供开发同学参考）。",
+  "pages": [
+    {
+      "path": "/pages/home/home",
+      "title": "耕读社首页",
+      "description": "耕读社主入口，聚合我的空间、耕读广场、健康食材、耕读小院四大模块入口"
+    },
+    {
+      "path": "/pages/yard/list",
+      "title": "耕读小院",
+      "description": "院子瀑布流列表，可浏览乡村院子、城市别墅、书院、分院与闲置房子"
+    },
+    {
+      "path": "/pages/yard/detail",
+      "title": "院子详情",
+      "description": "单个院子的图集、设施、价格与可预订周期，含立即预订入口"
+    },
+    {
+      "path": "/pages/yard/booking",
+      "title": "我的预订",
+      "description": "查看已提交的院子预订单及其状态"
+    }
+  ]
+}

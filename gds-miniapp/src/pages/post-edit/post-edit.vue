@@ -1,0 +1,654 @@
+<template>
+  <view class="gds-page edit">
+    <view class="content">
+      <!-- 标题 -->
+      <view class="field">
+        <input
+          v-model="form.title"
+          class="title-input"
+          type="text"
+          maxlength="30"
+          placeholder="起个标题（30 字以内）"
+          placeholder-class="ph"
+        />
+        <text class="counter">{{ form.title.length }}/30</text>
+      </view>
+
+      <!-- 正文 -->
+      <view class="field">
+        <textarea
+          v-model="form.content"
+          class="text-area"
+          maxlength="1000"
+          placeholder="记录你的田园、耕读、劳动、健康或食安日常…"
+          placeholder-class="ph"
+          :auto-height="true"
+          :show-confirm-bar="false"
+          :disable-default-padding="true"
+          :adjust-position="true"
+        />
+        <text class="counter">{{ form.content.length }}/1000</text>
+      </view>
+
+      <!-- 图片 -->
+      <view class="block">
+        <view class="block-head">
+          <text class="block-title">图片</text>
+          <text class="block-sub">最多 9 张，第一张为封面</text>
+        </view>
+        <gds-image-uploader v-model:list="form.images" :max="9" />
+      </view>
+
+      <!-- 主题 -->
+      <view class="block">
+        <view class="block-head">
+          <text class="block-title">主题</text>
+          <text class="block-sub">引导选择，可跳过</text>
+        </view>
+        <view class="topics">
+          <view
+            v-for="t in TOPICS"
+            :key="t.key"
+            class="topic"
+            :class="{ active: form.topicKey === t.key }"
+            :style="form.topicKey === t.key ? { backgroundColor: t.color, borderColor: t.color } : {}"
+            @tap="form.topicKey = form.topicKey === t.key ? '' : t.key"
+          >
+            <text class="t-name">{{ t.name }}</text>
+            <text class="t-desc">{{ t.desc }}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 背景音乐 -->
+      <view class="block">
+        <view class="block-head">
+          <text class="block-title">背景音乐</text>
+          <text class="block-sub">发布后帖子默认轮播</text>
+        </view>
+        <view class="seg">
+          <view
+            v-for="s in musicSources"
+            :key="s.key"
+            class="seg-item"
+            :class="{ active: musicSource === s.key }"
+            @tap="switchMusicSource(s.key)"
+          >
+            {{ s.name }}
+          </view>
+        </view>
+
+        <!-- 曲库 -->
+        <view v-if="musicSource === 'library'" class="bgm-list">
+          <view
+            v-for="m in bgmLibrary"
+            :key="m.id"
+            class="bgm"
+            :class="{ active: form.audio && form.audio.id === m.id }"
+            @tap="pickBgm(m)"
+          >
+            <text class="b-name">{{ m.name }}</text>
+            <text class="b-artist">{{ m.artist }}</text>
+            <text class="b-check">{{ form.audio && form.audio.id === m.id ? '✓' : '' }}</text>
+          </view>
+        </view>
+
+        <!-- 上传 -->
+        <view v-else-if="musicSource === 'upload'" class="upload-music">
+          <view class="up-btn" @tap="pickUploadMusic">
+            <text class="up-ico">🎵</text>
+            <text class="up-txt">{{ form.audio && form.audio.source !== 'library' ? form.audio.name : '选择本地音频文件' }}</text>
+          </view>
+          <label class="promise">
+            <checkbox :checked="copyrightPromise" color="#2e6b4f" @tap="copyrightPromise = !copyrightPromise" />
+            <text class="p-txt">
+              我承诺所上传音乐为<text class="hl">本人原创</text>或<text class="hl">已获得合法授权</text>，并愿意承担由此产生的版权责任
+            </text>
+          </label>
+        </view>
+
+        <!-- 关闭 -->
+        <view v-else class="no-music">
+          <text>已关闭背景音乐，帖子将静音展示</text>
+        </view>
+
+        <!-- 预览 -->
+        <view v-if="form.audio" class="preview">
+          <gds-audio-bar :audio="form.audio" compact />
+        </view>
+      </view>
+
+      <!-- 挂载关联 -->
+      <view class="block">
+        <view class="block-head">
+          <text class="block-title">挂载链接</text>
+          <text class="block-sub">关联本站商品或院子</text>
+        </view>
+        <view class="links">
+          <view class="link" :class="{ active: !!form.linkedGoods }" @tap="pickGoods">
+            <text class="l-ico">🌾</text>
+            <view class="l-txt">
+              <text class="l-name">{{ form.linkedGoods ? form.linkedGoods.name : '挂载商品' }}</text>
+              <text class="l-sub">{{ form.linkedGoods ? '点击更换或移除' : '从健康食材中选择' }}</text>
+            </view>
+            <text v-if="form.linkedGoods" class="l-del" @tap.stop="form.linkedGoods = null">✕</text>
+          </view>
+
+          <view class="link" :class="{ active: !!form.linkedYard }" @tap="pickYard">
+            <text class="l-ico">🏡</text>
+            <view class="l-txt">
+              <text class="l-name">{{ form.linkedYard ? form.linkedYard.name : '挂载院子' }}</text>
+              <text class="l-sub">{{ form.linkedYard ? '点击更换或移除' : '从耕读小院中选择' }}</text>
+            </view>
+            <text v-if="form.linkedYard" class="l-del" @tap.stop="form.linkedYard = null">✕</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="draft-tip">
+        <text>{{ draftTip }}</text>
+      </view>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="footer gds-safe-bottom">
+      <view class="btn-plain" @tap="saveDraft">存草稿</view>
+      <view class="btn-main" :class="{ disabled: !canPublish }" @tap="publish">发布</view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { ref, reactive, computed, watch } from 'vue'
+import { onLoad, onUnload } from '@dcloudio/uni-app'
+import { createPost } from '@/api/post'
+import { getFoods } from '@/api/food'
+import { getYards } from '@/api/yard'
+import { TOPICS } from '@/constants'
+import { getDraft, setDraft, clearDraft } from '@/utils/storage'
+
+const musicSources = [
+  { key: 'library', name: '平台曲库' },
+  { key: 'upload', name: '上传音乐' },
+  { key: 'off', name: '不使用' },
+]
+
+const bgmLibrary = [
+  { id: 'bgm-001', name: '溪山行旅', artist: '平台曲库', url: 'https://music.163.com/song/media/outer/url?id=0.mp3', source: 'library' },
+  { id: 'bgm-002', name: '田埂上的风', artist: '平台曲库', url: 'https://music.163.com/song/media/outer/url?id=1.mp3', source: 'library' },
+  { id: 'bgm-003', name: '晨读', artist: '平台曲库', url: 'https://music.163.com/song/media/outer/url?id=2.mp3', source: 'library' },
+  { id: 'bgm-004', name: '打谷场', artist: '平台曲库', url: 'https://music.163.com/song/media/outer/url?id=3.mp3', source: 'library' },
+]
+
+const form = reactive({
+  title: '',
+  content: '',
+  images: [],
+  topicKey: 'tianyuan',
+  audio: { ...bgmLibrary[0] },
+  linkedGoods: null,
+  linkedYard: null,
+})
+
+const musicSource = ref('library')
+const copyrightPromise = ref(false)
+const draftTip = ref('')
+let goodsPool = []
+let yardsPool = []
+
+const canPublish = computed(() => form.title.trim().length > 0 || form.content.trim().length > 0)
+
+onLoad(async () => {
+  // 恢复草稿
+  const draft = getDraft()
+  if (draft) {
+    Object.assign(form, draft)
+    draftTip.value = '已恢复上次未发布的草稿'
+  }
+  // 预取可挂载的商品与院子
+  try {
+    const [f, y] = await Promise.all([getFoods({ pageSize: 20 }), getYards({ pageSize: 20 })])
+    goodsPool = f.list || []
+    yardsPool = y.list || []
+  } catch (e) {
+    console.warn('[gds] 挂载数据预取失败', e)
+  }
+})
+
+// 自动存草稿（节流）
+let draftTimer = null
+watch(
+  () => [form.title, form.content, form.images.length, form.topicKey],
+  () => {
+    clearTimeout(draftTimer)
+    draftTimer = setTimeout(() => {
+      setDraft({ ...form })
+      draftTip.value = '草稿已自动保存 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false })
+    }, 1200)
+  }
+)
+
+onUnload(() => {
+  clearTimeout(draftTimer)
+})
+
+function switchMusicSource(key) {
+  musicSource.value = key
+  if (key === 'off') form.audio = null
+  else if (key === 'library') form.audio = { ...bgmLibrary[0] }
+  else if (key === 'upload') form.audio = null
+}
+
+function pickBgm(m) {
+  form.audio = { ...m }
+}
+
+function pickUploadMusic() {
+  uni.chooseMessageFile
+    ? uni.chooseMessageFile({
+        count: 1,
+        type: 'file',
+        extension: ['mp3', 'm4a', 'wav', 'aac'],
+        success: (res) => {
+          const f = res.tempFiles && res.tempFiles[0]
+          if (!f) return
+          if (!copyrightPromise.value) {
+            uni.showToast({ title: '请先勾选版权承诺', icon: 'none' })
+            return
+          }
+          form.audio = { id: 'up-' + Date.now(), name: f.name, artist: '我上传的', url: f.path, source: 'upload' }
+        },
+        fail: () => uni.showToast({ title: '未选择文件', icon: 'none' }),
+      })
+    : uni.showToast({ title: '当前平台不支持选择音频文件', icon: 'none' })
+}
+
+async function pickGoods() {
+  if (!goodsPool.length) {
+    uni.showToast({ title: '暂无可挂载商品', icon: 'none' })
+    return
+  }
+  uni.showActionSheet({
+    itemList: goodsPool.slice(0, 6).map((g) => `${g.name}  ¥${(g.price / 100).toFixed(0)}`),
+    success: ({ tapIndex }) => {
+      const g = goodsPool[tapIndex]
+      form.linkedGoods = { id: g.id, name: g.name, price: g.price }
+    },
+  })
+}
+
+async function pickYard() {
+  if (!yardsPool.length) {
+    uni.showToast({ title: '暂无可挂载院子', icon: 'none' })
+    return
+  }
+  uni.showActionSheet({
+    itemList: yardsPool.slice(0, 6).map((y) => `${y.name}  ${y.city}`),
+    success: ({ tapIndex }) => {
+      const y = yardsPool[tapIndex]
+      form.linkedYard = { id: y.id, name: y.name }
+    },
+  })
+}
+
+function saveDraft() {
+  setDraft({ ...form })
+  uni.showToast({ title: '草稿已保存', icon: 'success' })
+}
+
+async function publish() {
+  if (!canPublish.value) {
+    uni.showToast({ title: '写点内容再发布吧', icon: 'none' })
+    return
+  }
+  if (musicSource.value === 'upload' && form.audio && !copyrightPromise.value) {
+    uni.showToast({ title: '上传音乐需先勾选版权承诺', icon: 'none' })
+    return
+  }
+  uni.showLoading({ title: '发布中…', mask: true })
+  try {
+    const post = await createPost({
+      title: form.title.trim(),
+      content: form.content.trim(),
+      images: form.images,
+      topicKey: form.topicKey,
+      audio: form.audio,
+      linkedGoods: form.linkedGoods,
+      linkedYard: form.linkedYard,
+    })
+    clearDraft()
+    uni.hideLoading()
+    uni.showToast({ title: '发布成功', icon: 'success' })
+    setTimeout(() => {
+      uni.redirectTo({ url: `/pages/post-detail/post-detail?id=${post.id}` })
+    }, 800)
+  } catch (e) {
+    uni.hideLoading()
+    uni.showToast({ title: e.message || '发布失败', icon: 'none' })
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.edit {
+  padding-bottom: 180rpx;
+}
+
+.content {
+  padding: 24rpx 28rpx;
+}
+
+.field {
+  position: relative;
+  background-color: $gds-card;
+  border-radius: $gds-radius;
+  padding: 26rpx;
+  margin-bottom: 24rpx;
+  box-shadow: $gds-shadow;
+
+  .title-input {
+    width: 100%;
+    font-size: 34rpx;
+    font-weight: 600;
+    color: $gds-text;
+  }
+
+  .text-area {
+    width: 100%;
+    min-height: 260rpx;
+    font-size: 28rpx;
+    color: $gds-text;
+    line-height: 1.7;
+  }
+
+  .ph {
+    color: $gds-text-light;
+    font-weight: 400;
+  }
+
+  .counter {
+    position: absolute;
+    right: 26rpx;
+    bottom: 16rpx;
+    font-size: 20rpx;
+    color: $gds-text-light;
+  }
+}
+
+.block {
+  background-color: $gds-card;
+  border-radius: $gds-radius;
+  padding: 26rpx;
+  margin-bottom: 24rpx;
+  box-shadow: $gds-shadow;
+
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 22rpx;
+
+    .block-title {
+      font-size: 30rpx;
+      font-weight: 600;
+      color: $gds-text;
+      margin-right: 16rpx;
+    }
+
+    .block-sub {
+      font-size: 21rpx;
+      color: $gds-text-light;
+    }
+  }
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+
+  .topic {
+    width: 48.5%;
+    border: 2rpx solid $gds-border;
+    border-radius: 16rpx;
+    padding: 18rpx 20rpx;
+    margin-bottom: 16rpx;
+    background-color: #fbfaf7;
+
+    .t-name {
+      display: block;
+      font-size: 27rpx;
+      font-weight: 600;
+      color: $gds-text;
+    }
+
+    .t-desc {
+      display: block;
+      font-size: 20rpx;
+      color: $gds-text-light;
+      margin-top: 6rpx;
+    }
+
+    &.active {
+      .t-name,
+      .t-desc {
+        color: #fff;
+      }
+    }
+  }
+}
+
+.seg {
+  display: flex;
+  background-color: #f4f2ed;
+  border-radius: 14rpx;
+  padding: 6rpx;
+  margin-bottom: 20rpx;
+
+  .seg-item {
+    flex: 1;
+    text-align: center;
+    padding: 16rpx 0;
+    font-size: 26rpx;
+    color: $gds-text-sub;
+    border-radius: 10rpx;
+
+    &.active {
+      background-color: $gds-card;
+      color: $gds-primary;
+      font-weight: 600;
+      box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+    }
+  }
+}
+
+.bgm-list {
+  .bgm {
+    display: flex;
+    align-items: center;
+    padding: 18rpx 20rpx;
+    border-radius: 14rpx;
+    background-color: #fbfaf7;
+    margin-bottom: 12rpx;
+
+    .b-name {
+      font-size: 27rpx;
+      color: $gds-text;
+      font-weight: 500;
+    }
+
+    .b-artist {
+      flex: 1;
+      font-size: 21rpx;
+      color: $gds-text-light;
+      margin-left: 16rpx;
+    }
+
+    .b-check {
+      font-size: 28rpx;
+      color: $gds-primary;
+    }
+
+    &.active {
+      background-color: $gds-primary-light;
+    }
+  }
+}
+
+.upload-music {
+  .up-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 96rpx;
+    border-radius: 14rpx;
+    border: 2rpx dashed #d8d2c6;
+    background-color: #fbfaf7;
+
+    .up-ico {
+      font-size: 34rpx;
+      margin-right: 14rpx;
+    }
+
+    .up-txt {
+      font-size: 26rpx;
+      color: $gds-text-sub;
+    }
+  }
+
+  .promise {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 20rpx;
+
+    .p-txt {
+      flex: 1;
+      font-size: 22rpx;
+      color: $gds-text-sub;
+      line-height: 1.6;
+      margin-left: 8rpx;
+
+      .hl {
+        color: $gds-danger;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.no-music {
+  padding: 26rpx;
+  border-radius: 14rpx;
+  background-color: #fbfaf7;
+  text-align: center;
+
+  text {
+    font-size: 24rpx;
+    color: $gds-text-light;
+  }
+}
+
+.preview {
+  margin-top: 20rpx;
+}
+
+.links {
+  .link {
+    display: flex;
+    align-items: center;
+    padding: 22rpx;
+    border-radius: 16rpx;
+    border: 2rpx solid $gds-border;
+    background-color: #fbfaf7;
+    margin-bottom: 16rpx;
+
+    .l-ico {
+      font-size: 40rpx;
+      margin-right: 20rpx;
+    }
+
+    .l-txt {
+      flex: 1;
+      overflow: hidden;
+
+      .l-name {
+        display: block;
+        font-size: 27rpx;
+        color: $gds-text;
+        font-weight: 500;
+      }
+
+      .l-sub {
+        display: block;
+        font-size: 21rpx;
+        color: $gds-text-light;
+        margin-top: 4rpx;
+      }
+    }
+
+    .l-del {
+      font-size: 26rpx;
+      color: $gds-text-light;
+      padding: 0 10rpx;
+    }
+
+    &.active {
+      border-color: $gds-primary;
+      background-color: $gds-primary-light;
+    }
+  }
+}
+
+.draft-tip {
+  text-align: center;
+  padding: 10rpx 0 20rpx;
+
+  text {
+    font-size: 21rpx;
+    color: $gds-text-light;
+  }
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 16rpx 28rpx;
+  background-color: $gds-card;
+  border-top: 1rpx solid $gds-border;
+  box-shadow: $gds-shadow-up;
+  z-index: 60;
+
+  .btn-plain {
+    width: 200rpx;
+    height: 88rpx;
+    border-radius: 44rpx;
+    border: 2rpx solid $gds-primary;
+    color: $gds-primary;
+    font-size: 28rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 20rpx;
+  }
+
+  .btn-main {
+    flex: 1;
+    height: 88rpx;
+    border-radius: 44rpx;
+    background-color: $gds-primary;
+    color: #fff;
+    font-size: 30rpx;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.disabled {
+      background-color: #cfcfcf;
+    }
+  }
+}
+</style>

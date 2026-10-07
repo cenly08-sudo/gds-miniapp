@@ -1,0 +1,373 @@
+<template>
+  <view class="gds-page food-detail">
+    <template v-if="food">
+      <!-- 轮播图 -->
+      <swiper class="swiper" :indicator-dots="food.images.length > 1" indicator-active-color="#2e6b4f" :autoplay="false">
+        <swiper-item v-for="(img, i) in food.images" :key="i">
+          <image class="slide-img" :src="img" mode="aspectFill" />
+        </swiper-item>
+      </swiper>
+
+      <!-- 价格区 -->
+      <view class="price-row">
+        <template v-if="food.isGroup">
+          <text class="gp">团购价 ¥{{ $fmt.formatPrice(food.groupPrice) }}</text>
+          <text class="single">单买 ¥{{ $fmt.formatPrice(food.price) }}</text>
+        </template>
+        <template v-else>
+          <text class="gp">¥{{ $fmt.formatPrice(food.price) }}</text>
+        </template>
+        <text v-if="food.originPrice" class="origin">¥{{ $fmt.formatPrice(food.originPrice) }}</text>
+        <text v-if="food.isGroup" class="group-tag">{{ food.groupMin }}人成团</text>
+      </view>
+
+      <view class="name">{{ food.name }}</view>
+      <view class="sub">
+        <text>已售 {{ $fmt.formatCount(food.sales) }}</text>
+        <text class="dot">·</text>
+        <text>产地 {{ food.origin }}</text>
+      </view>
+
+      <!-- 标签 -->
+      <view class="tags">
+        <text v-for="t in food.tags" :key="t" class="tag">{{ t }}</text>
+      </view>
+
+      <!-- 检测报告信任背书 -->
+      <view v-if="food.reports && food.reports.length" class="report">
+        <view class="r-head">
+          <text class="r-title">勤邦检测 · 信任背书</text>
+          <text class="r-sub">{{ food.reports.length }} 份报告可查</text>
+        </view>
+        <view v-for="(r, i) in food.reports" :key="i" class="r-item" @tap="viewReport(r)">
+          <view class="r-left">
+            <text class="r-name">{{ r.title }}</text>
+            <text class="r-no">{{ r.org }} · {{ r.reportNo }} · {{ r.date }}</text>
+          </view>
+          <view class="r-result" :class="{ ok: r.result === '合格' }">{{ r.result }}</view>
+        </view>
+      </view>
+
+      <!-- 图文详情 -->
+      <view class="desc-block">
+        <view class="b-title">商品详情</view>
+        <text class="b-desc">{{ food.desc }}</text>
+      </view>
+
+      <view class="bottom-gap" />
+    </template>
+
+    <gds-empty v-else icon="🌾" text="商品加载中…" />
+
+    <!-- 底部操作栏 -->
+    <view v-if="food" class="footbar">
+      <view class="f-cs" @tap="contact">客服</view>
+      <view class="f-actions">
+        <view class="f-btn is-plain" @tap="openSku">加入购物车</view>
+        <view class="f-btn" @tap="openSku">立即购买</view>
+      </view>
+    </view>
+
+    <!-- SKU 弹层 -->
+    <gds-sku-popup
+      v-if="food"
+      :show="showSku"
+      :food="food"
+      mode="both"
+      @close="showSku = false"
+      @add-cart="onAddCart"
+      @buy="onBuy"
+    />
+  </view>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
+import { getFoodDetail } from '@/api/food'
+import { useCartStore } from '@/store/cart'
+
+const cartStore = useCartStore()
+const id = ref('')
+const food = ref(null)
+const showSku = ref(false)
+
+onLoad((opt) => {
+  id.value = opt.id
+  load()
+})
+
+async function load() {
+  try {
+    const f = await getFoodDetail(id.value)
+    food.value = f
+    uni.setNavigationBarTitle({ title: f.name })
+  } catch (e) {
+    uni.showToast({ title: '商品不存在', icon: 'none' })
+  }
+}
+
+function openSku() {
+  showSku.value = true
+}
+
+function onAddCart(payload) {
+  const sku = (food.value.skus || []).find((s) => s.id === payload.skuId)
+  cartStore.addItem({
+    foodId: food.value.id,
+    skuId: payload.skuId,
+    name: food.value.name,
+    image: food.value.images[0],
+    skuName: payload.skuName,
+    price: payload.price,
+    qty: payload.qty,
+    maxStock: sku ? sku.stock : 99,
+  })
+  showSku.value = false
+  uni.showToast({ title: '已加入购物车', icon: 'success' })
+}
+
+function onBuy(payload) {
+  showSku.value = false
+  uni.navigateTo({
+    url: `/pages/order/confirm/order-confirm?foodId=${food.value.id}&skuId=${payload.skuId}&qty=${payload.qty}`,
+  })
+}
+
+function viewReport(r) {
+  uni.showModal({
+    title: r.title,
+    content: `检测机构：${r.org}\n报告编号：${r.reportNo}\n检测日期：${r.date}\n检测结果：${r.result}\n检测项目：${r.items}`,
+    showCancel: false,
+    confirmText: '知道了',
+  })
+}
+
+function contact() {
+  uni.showToast({ title: '客服功能开发中', icon: 'none' })
+}
+
+onShareAppMessage(() => ({
+  title: food.value ? food.value.name : '耕读社 · 健康食材',
+  path: `/pages/food/detail/food-detail?id=${id.value}`,
+}))
+</script>
+
+<style lang="scss" scoped>
+.food-detail {
+  background-color: $gds-bg;
+}
+
+.swiper {
+  width: 100%;
+  height: 750rpx;
+  background-color: #efece5;
+
+  .slide-img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 24rpx 28rpx 0;
+  background-color: #fff;
+
+  .gp {
+    font-size: 44rpx;
+    font-weight: 700;
+    color: $gds-danger;
+  }
+
+  .single {
+    margin-left: 16rpx;
+    font-size: 24rpx;
+    color: $gds-text-light;
+  }
+
+  .origin {
+    margin-left: 14rpx;
+    font-size: 24rpx;
+    color: $gds-text-light;
+    text-decoration: line-through;
+  }
+
+  .group-tag {
+    margin-left: auto;
+    padding: 4rpx 16rpx;
+    border-radius: 999rpx;
+    background-color: rgba(217, 83, 79, 0.1);
+    color: $gds-danger;
+    font-size: 22rpx;
+  }
+}
+
+.name {
+  padding: 16rpx 28rpx 0;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: $gds-text;
+  line-height: 1.4;
+  background-color: #fff;
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 28rpx 0;
+  font-size: 24rpx;
+  color: $gds-text-light;
+  background-color: #fff;
+
+  .dot {
+    margin: 0 12rpx;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 18rpx 28rpx 28rpx;
+  background-color: #fff;
+
+  .tag {
+    margin: 0 14rpx 10rpx 0;
+    padding: 6rpx 18rpx;
+    border-radius: 8rpx;
+    background-color: #f3f1ea;
+    color: $gds-earth;
+    font-size: 22rpx;
+  }
+}
+
+.report {
+  margin: 20rpx 0;
+  background-color: #fff;
+  padding: 24rpx 28rpx;
+
+  .r-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16rpx;
+
+    .r-title {
+      font-size: 28rpx;
+      font-weight: 700;
+      color: $gds-primary;
+    }
+
+    .r-sub {
+      font-size: 22rpx;
+      color: $gds-text-light;
+    }
+  }
+
+  .r-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18rpx 0;
+    border-top: 1rpx solid #f3f1ea;
+
+    .r-left {
+      display: flex;
+      flex-direction: column;
+
+      .r-name {
+        font-size: 26rpx;
+        color: $gds-text;
+      }
+
+      .r-no {
+        margin-top: 6rpx;
+        font-size: 20rpx;
+        color: $gds-text-light;
+      }
+    }
+
+    .r-result {
+      padding: 4rpx 18rpx;
+      border-radius: 999rpx;
+      background-color: #f0f0f0;
+      color: $gds-text-light;
+      font-size: 22rpx;
+
+      &.ok {
+        background-color: rgba(46, 107, 79, 0.12);
+        color: $gds-primary;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.desc-block {
+  background-color: #fff;
+  padding: 24rpx 28rpx 36rpx;
+
+  .b-title {
+    font-size: 28rpx;
+    font-weight: 700;
+    color: $gds-text;
+    margin-bottom: 16rpx;
+  }
+
+  .b-desc {
+    font-size: 27rpx;
+    color: $gds-text-sub;
+    line-height: 1.8;
+  }
+}
+
+.bottom-gap {
+  height: 140rpx;
+}
+
+.footbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  padding: 14rpx 28rpx calc(14rpx + env(safe-area-inset-bottom));
+  background-color: #fff;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
+
+  .f-cs {
+    width: 110rpx;
+    text-align: center;
+    font-size: 24rpx;
+    color: $gds-text-sub;
+  }
+
+  .f-actions {
+    flex: 1;
+    display: flex;
+
+    .f-btn {
+      flex: 1;
+      height: 84rpx;
+      line-height: 84rpx;
+      text-align: center;
+      border-radius: 999rpx;
+      font-size: 30rpx;
+      font-weight: 600;
+      color: #fff;
+      background-color: $gds-primary;
+
+      &.is-plain {
+        background-color: #fff;
+        color: $gds-primary;
+        border: 2rpx solid $gds-primary;
+        margin-right: 20rpx;
+      }
+    }
+  }
+}
+</style>

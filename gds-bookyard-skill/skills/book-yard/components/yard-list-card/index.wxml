@@ -1,0 +1,26 @@
+<view class="card">
+  <view class="card-head">
+    <text class="card-title">耕读小院</text>
+    <text class="card-count">{{total}} 个可选</text>
+  </view>
+
+  <view class="yard-item" wx:for="{{items}}" wx:key="yardId" data-item="{{item}}" bindtap="onTapItem" hover-class="yard-item-hover">
+    <image class="yard-thumb" src="{{item.coverImage}}" mode="aspectFill" lazy-load />
+    <view class="yard-info">
+      <text class="yard-name">{{item.name}}</text>
+      <text class="yard-sub">{{item.region}} · {{item.yardTypeLabel}}</text>
+      <view class="yard-tags">
+        <text class="yard-tag" wx:for="{{item.tags}}" wx:for-item="t" wx:key="*this">{{t}}</text>
+      </view>
+      <text class="yard-price">{{item.priceText}}</text>
+    </view>
+  </view>
+
+  <view class="card-empty" wx:if="{{!items.length}}">
+    <text>暂时没有符合条件的院子，换个条件再试试</text>
+  </view>
+
+  <view class="card-foot" wx:if="{{items.length}}">
+    <text class="card-hint">点一下某间院子，可以看详情</text>
+  </view>
+</view>

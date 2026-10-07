@@ -1,0 +1,45 @@
+<view class="card" wx:if="{{yard.yardId}}">
+  <swiper class="gallery" indicator-dots="{{yard.images.length > 1}}" circular indicator-color="rgba(255,255,255,0.4)" indicator-active-color="#ffffff">
+    <swiper-item wx:for="{{yard.images}}" wx:key="*this">
+      <image class="gallery-img" src="{{item}}" mode="aspectFill" />
+    </swiper-item>
+  </swiper>
+
+  <view class="body">
+    <view class="title-row">
+      <text class="name">{{yard.name}}</text>
+      <text class="type">{{yard.yardTypeLabel}}</text>
+    </view>
+    <text class="addr">{{yard.address}}</text>
+
+    <view class="specs">
+      <view class="spec">
+        <text class="spec-label">面积</text>
+        <text class="spec-value">{{yard.area}}</text>
+      </view>
+      <view class="spec">
+        <text class="spec-label">房型</text>
+        <text class="spec-value">{{yard.rooms}}</text>
+      </view>
+    </view>
+
+    <view class="facilities">
+      <text class="facility" wx:for="{{yard.facilities}}" wx:for-item="f" wx:key="*this">{{f}}</text>
+    </view>
+
+    <text class="desc">{{yard.description}}</text>
+
+    <view class="price-box">
+      <view class="price-line" wx:for="{{yard.priceLines}}" wx:for-item="p" wx:key="label">
+        <text class="price-label">{{p.label}}</text>
+        <text class="price-value">{{p.text}}</text>
+      </view>
+      <text class="price-note">一期支持线下收款，提交后由工作人员联系确认</text>
+    </view>
+
+    <view class="actions">
+      <button class="btn-primary" bindtap="onBook">预订这个院子</button>
+      <button class="btn-ghost" bindtap="onAsk">再问两句</button>
+    </view>
+  </view>
+</view>

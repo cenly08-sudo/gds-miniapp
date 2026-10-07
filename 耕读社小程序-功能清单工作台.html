@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>耕读社小程序 · 功能清单与开发工作台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F4EC;--card:#FFFFFF;--ink:#2B2B26;--muted:#7A766C;--line:rgba(43,43,38,.1);
+  --green:#2F6B4F;--green-soft:#E8F1EA;--green-line:#BCD5C5;--green-ink:#1F4B37;
+  --clay:#B5713C;--clay-soft:#F8EFE6;
+  --gold:#C9A227;--gold-soft:#F9F2DB;--amber-ink:#8A6410;
+  --gray-soft:#EFEDE7;--gray-ink:#5F5E5A;
+  --r:16px;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);line-height:1.7;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  -webkit-font-smoothing:antialiased;padding-bottom:72px;
+}
+.wrap{max-width:920px;margin:0 auto;padding:22px 20px 0}
+
+/* hero */
+.hero{
+  background:var(--green);color:#fff;border-radius:22px;padding:30px 30px 26px;
+  border:1px solid #24503A;
+}
+.hero .kicker{
+  display:inline-block;font-size:12px;letter-spacing:.14em;font-weight:500;
+  color:#CDE4D6;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 12px;margin-bottom:16px;
+}
+.hero h1{font-size:27px;font-weight:600;line-height:1.35;letter-spacing:.01em}
+.hero .sub{font-size:14.5px;color:#D6E9DD;margin-top:12px;max-width:660px}
+.hero .meta{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);font-size:13px;color:#BFDCC9;display:flex;flex-wrap:wrap;gap:8px 20px}
+.hero .meta b{color:#fff;font-weight:600}
+
+/* progress */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-top:18px}
+.panel h2{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panel h2::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--green)}
+.bar{height:12px;border-radius:999px;background:var(--gray-soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .3s ease}
+.prow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;font-size:13px;color:var(--muted)}
+.prow b{font-size:22px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--gray-soft);border-radius:12px;padding:12px 14px}
+.stat span{display:block;font-size:12px;color:var(--muted)}
+.stat b{display:block;font-size:21px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat.p0 b{color:#A32D2D}.stat.p1 b{color:var(--amber-ink)}.stat.p2 b{color:var(--gray-ink)}
+.stat.total b{color:var(--green)}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.fbtn{
+  font:inherit;font-size:13px;padding:7px 15px;border-radius:999px;cursor:pointer;
+  background:#fff;border:1px solid var(--line);color:var(--muted);transition:.15s;
+}
+.fbtn:hover{border-color:var(--green-line);color:var(--green-ink)}
+.fbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+.spacer{flex:1}
+.hint{font-size:12px;color:var(--muted)}
+
+/* module */
+.module{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0;margin-top:20px;overflow:hidden;scroll-margin-top:80px}
+.mhead{display:flex;align-items:center;gap:14px;padding:22px 24px;border-bottom:1px solid var(--line);background:linear-gradient(0deg,var(--green-soft),var(--green-soft))}
+.mhead .num{
+  flex:none;width:38px;height:38px;border-radius:11px;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;
+}
+.mhead h2{font-size:18px;font-weight:600;line-height:1.3}
+.mhead p{font-size:13px;color:var(--muted);margin-top:3px}
+.mbody{padding:8px 24px 20px}
+
+.group{padding-top:18px}
+.group>h3{
+  font-size:14px;font-weight:600;color:var(--green-ink);margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.group>h3 .tag{
+  font-size:11px;font-weight:500;color:var(--green-ink);background:var(--green-soft);
+  border:1px solid var(--green-line);border-radius:6px;padding:1px 7px;
+}
+
+.item{
+  display:flex;align-items:flex-start;gap:11px;padding:10px 12px;border-radius:11px;
+  transition:background .15s;border:1px solid transparent;
+}
+.item:hover{background:#FBFAF6;border-color:var(--line)}
+.item input{
+  flex:none;appearance:none;-webkit-appearance:none;width:19px;height:19px;margin-top:3px;cursor:pointer;
+  border:1.5px solid #C4BFB2;border-radius:6px;background:#fff;position:relative;transition:.15s;
+}
+.item input:hover{border-color:var(--green)}
+.item input:checked{background:var(--green);border-color:var(--green)}
+.item input:checked::after{
+  content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.item .txt{flex:1;min-width:0;font-size:14px}
+.item .txt small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.55}
+.item.done .txt{color:#A6A197;text-decoration:line-through}
+.item.done .txt small{text-decoration:none;color:#B4AFA4}
+.badge{
+  flex:none;font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;margin-top:3px;
+  white-space:nowrap;border:1px solid transparent;
+}
+.badge.p0{background:#FCEBEB;color:#A32D2D;border-color:#F3CFCF}
+.badge.p1{background:var(--gold-soft);color:var(--amber-ink);border-color:#EBDBA8}
+.badge.p2{background:var(--gray-soft);color:var(--gray-ink);border-color:#DDDAD0}
+
+/* accent modules */
+.module.clay .mhead{background:linear-gradient(0deg,var(--clay-soft),var(--clay-soft))}
+.module.clay .mhead .num{background:var(--clay)}
+.module.clay .panel h2::before{background:var(--clay)}
+.module.clay .group>h3{color:#7A4A22}
+.module.clay .group>h3 .tag{color:#7A4A22;background:var(--clay-soft);border-color:#E7CDB5}
+
+/* questions */
+.q{display:flex;gap:12px;padding:13px 14px;border-radius:12px;background:var(--gold-soft);border:1px solid #EDDFB0;margin-bottom:10px}
+.q .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.q b{font-size:14px;font-weight:600;display:block;margin-bottom:2px}
+.q p{font-size:13px;color:#6E5A22;line-height:1.6}
+
+/* tech grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 16px}
+.tcard b{font-size:13.5px;font-weight:600;display:block;margin-bottom:5px;color:var(--green-ink)}
+.tcard p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* navbar */
+.navbar{
+  position:sticky;top:0;z-index:20;background:rgba(247,244,236,.92);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:20px;
+}
+.navbar .inner{max-width:920px;margin:0 auto;padding:10px 20px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
+.navbar .inner::-webkit-scrollbar{display:none}
+.navbar a{
+  flex:none;font-size:13px;color:var(--muted);text-decoration:none;padding:6px 13px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;white-space:nowrap;
+}
+.navbar a:hover{color:var(--green-ink);border-color:var(--green-line)}
+
+footer{text-align:center;font-size:12.5px;color:var(--muted);padding:34px 20px 10px;line-height:1.9}
+
+@media(max-width:600px){
+  .wrap{padding:14px 13px 0}
+  .hero{padding:24px 20px 20px;border-radius:18px}
+  .hero h1{font-size:22px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .mhead{padding:18px 17px}
+  .mbody{padding:4px 14px 16px}
+  .item{padding:11px 8px}
+  .panel{padding:17px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">产品需求梳理 · v1.1</div>
+    <h1>耕读社小程序 · 功能清单与开发工作台</h1>
+    <p class="sub">以「耕读」为主题的社区内容 + 健康食材电商 + 耕读小院预定一体化应用（微信 / 支付宝小程序 + APP）。四大模块互相导流：内容聚人、食材变现、小院承载线下；并整体按「AI 可调用」重构，做 GEO 优化。</p>
+    <div class="meta">
+      <span>梳理日期：<b>2026-09-29</b></span>
+      <span>版本：<b>v1.1</b></span>
+      <span>功能项：<b id="totalNum">0</b> 项</span>
+      <span>三端：微信 / 支付宝小程序 + APP</span>
+      <span>已锁定：接入微信 AI 生态 + GEO 优化</span>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h2>整体进度</h2>
+    <div class="prow"><span>已完成 <b id="doneNum">0</b> / <span id="totalNum2">0</span> 项</span><b id="barPct">0%</b></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="stats">
+      <div class="stat total"><span>功能项总计</span><b id="sTotal">0</b></div>
+      <div class="stat p0"><span>一期 MVP</span><b id="sP0">0</b></div>
+      <div class="stat p1"><span>二期迭代</span><b id="sP1">0</b></div>
+      <div class="stat p2"><span>三期增强</span><b id="sP2">0</b></div>
+    </div>
+    <div class="controls">
+      <button class="fbtn on" data-filter="all">全部</button>
+      <button class="fbtn" data-filter="p0">仅一期</button>
+      <button class="fbtn" data-filter="p1">仅二期</button>
+      <button class="fbtn" data-filter="p2">仅三期</button>
+      <button class="fbtn" id="todoBtn">只看未完成</button>
+      <span class="spacer"></span>
+      <button class="fbtn" id="resetBtn">重置勾选</button>
+    </div>
+    <div class="hint" style="margin-top:11px">点击方框即可勾选，进度自动保存在本机浏览器。可当作开发任务追踪表使用。</div>
+  </section>
+
+  <nav class="navbar">
+    <div class="inner">
+      <a href="#m1">我的空间</a>
+      <a href="#m2">耕读广场</a>
+      <a href="#m3">健康食材</a>
+      <a href="#m4">耕读小院</a>
+      <a href="#m5">通用底座</a>
+      <a href="#m6">后台管理</a>
+      <a href="#m7">AI接入与GEO</a>
+      <a href="#m8">待确认问题</a>
+      <a href="#m9">技术选型</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- M1 -->
+    <section class="module" id="m1">
+      <div class="mhead">
+        <div class="num">1</div>
+        <div>
+          <h2>我的空间</h2>
+          <p>个人内容中心：人设展示 + 图文发帖 + 背景音乐 + 互动挂载</p>
+        </div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>1.1 个人简介 <span class="tag">人设承载</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">头像 / 昵称 / 一句话签名<small>基础身份信息，昵称可唯一化</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">图文个人简介（富文本长文）<small>文字 + 图片混排，可介绍耕读理念、身份、所耕所读</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">身份标签展示<small>如 会员 / 管理员 / 耕读导师 / 小院主理人</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">个人数据概览<small>发帖数、获赞数、被收藏数</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">编辑与保存资料</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">关注 / 粉丝体系<small>待确认是否需要，社交关系链会显著增加复杂度</small></span><span class="badge p2">三期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>1.2 图文发帖 <span class="tag">内容生产</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">发布图文帖<small>文字 + 多图（建议上限 9 张），支持长文</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">主题引导：田园 / 耕读 / 劳动 / 健康 / 食安<small>建议做「话题标签引导」而非强制限制，避免劝退用户</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">草稿箱<small>未发布内容本地 / 云端暂存</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">编辑 / 删除自己的帖子</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">可见性设置<small>公开 / 仅自己可见</small></span><span class="badge p2">三期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>1.3 背景音乐 <span class="tag">差异化亮点</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">帖子默认轮播背景音乐<small>进入帖子自动播放，形成氛围感</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">用户上传自有音乐 / 原创音乐<small>上传需勾选原创或授权承诺 + 后台审核</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">音乐可关闭<small>单帖静音 + 全局静音开关，尊重浏览体验</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">音乐可切换<small>多首轮播，或手动切歌</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">公共 BGM 曲库<small>平台提供一批可商用背景乐，降低用户门槛与侵权风险</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">音乐版权与内容审核<small>音频内容安全检测，避免侵权与违规</small></span><span class="badge p1">二期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>1.4 帖子互动与挂载 <span class="tag">导流变现</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">点赞</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">评论与回复</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">转发 / 分享<small>分享微信好友 / 群 / 朋友圈，可生成分享海报</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">挂载本站商品链接<small>帖子直接跳转「健康食材」商品详情，内容带货</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">挂载院子贴链接<small>帖子直接跳转「耕读小院」房源详情</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">收藏</span><span class="badge p2">三期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>1.5 内容与消息管理</h3>
+          <label class="item"><input type="checkbox"><span class="txt">我的帖子 / 我的收藏</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">我的订单 / 我的预定<small>与食材订单、小院预定打通</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">消息中心<small>点赞 / 评论 / 系统通知 / 预定状态提醒</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">订阅消息推送<small>微信一次性 / 长期订阅消息</small></span><span class="badge p1">二期</span></label>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M2 -->
+    <section class="module clay" id="m2">
+      <div class="mhead">
+        <div class="num">2</div>
+        <div>
+          <h2>耕读广场</h2>
+          <p>优质内容聚合池：热度达标自动入池，集中曝光与分发</p>
+        </div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>2.1 入池规则 <span class="tag">核心机制</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">任一指标达 10 以上即自动移入广场<small>已定案：浏览 / 点赞 / 分享 三项中，任一达到 10 即触发入池。门槛低、内容供给快</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">三项指标分别计数与实时判定<small>浏览 / 点赞 / 分享 各自独立计数，任一达标即打标入池；阈值与判定规则后台可调</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">入池后持续涨热可上浮排序</span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">人工干预通道<small>管理员可推荐 / 撤下 / 加精</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">作者可选择不参与入池<small>隐私 / 版权考量</small></span><span class="badge p2">三期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>2.2 广场展示</h3>
+          <label class="item"><input type="checkbox"><span class="txt">瀑布流 / 卡片流展示<small>图文封面 + 标题 + 作者 + 热度</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">分类筛选<small>田园 / 耕读 / 劳动 / 健康 / 食安</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">排序切换<small>最热 / 最新</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">搜索帖子 / 作者</span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">每日精选 / 榜单<small>编辑推荐位，提升运营抓手</small></span><span class="badge p2">三期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>2.3 广场互动</h3>
+          <label class="item"><input type="checkbox"><span class="txt">点赞 / 评论 / 转发<small>与「我的空间」帖子共用同一套互动组件</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">进入作者个人主页</span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">广场内挂载商品 / 院子链接直接转化</span><span class="badge p1">二期</span></label>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M3 -->
+    <section class="module" id="m3">
+      <div class="mhead">
+        <div class="num">3</div>
+        <div>
+          <h2>健康食材</h2>
+          <p>内容变现主阵地：供港食品 + 107 种药食同源食材，在线购买与团购</p>
+        </div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>3.1 商品体系</h3>
+          <label class="item"><input type="checkbox"><span class="txt">商品分类<small>供港食品 / 107 种药食同源食材（亳州产）</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">商品详情页<small>图文、规格、价格、产地亳州、食用建议</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">勤邦检测认证展示<small>检测报告 / 认证标识，作为核心信任背书</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">下单即可添加购物车<small>同「立即购买」入口</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">SKU 规格与库存管理</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">产地溯源信息<small>亳州产地、批次可查</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">药食同源科普内容<small>注意合规：不得宣称治疗功效</small></span><span class="badge p1">二期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>3.2 在线购买</h3>
+          <label class="item"><input type="checkbox"><span class="txt">购物车 / 立即购买</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">收货地址管理</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">订单管理<small>待付款 / 待发货 / 待收货 / 已完成</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">微信支付对接<small>需商户号，一期可先用线下 / 转账过渡</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">物流查询 / 发货通知</span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">售后与退款</span><span class="badge p2">三期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>3.3 团购</h3>
+          <label class="item"><input type="checkbox"><span class="txt">发起拼团 / 参团<small>团购价、成团人数、拼团有效期</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">拼团分享裂变<small>分享到群 / 好友拉人成团</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">未成团自动退款</span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">团长激励 / 佣金<small>待确认是否设置</small></span><span class="badge p2">三期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>3.4 信任背书</h3>
+          <label class="item"><input type="checkbox"><span class="txt">供港标准说明专区</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">勤邦检测认证专区<small>统一展示检测报告，形成品牌信任</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">用户评价与晒单</span><span class="badge p1">二期</span></label>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M4 -->
+    <section class="module clay" id="m4">
+      <div class="mhead">
+        <div class="num">4</div>
+        <div>
+          <h2>耕读小院</h2>
+          <p>线下空间预定：乡村院子 / 城市别墅 / 书院 / 分院 / 闲置房子，仿小红书浏览</p>
+        </div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>4.1 房源展示 <span class="tag">仿小红书</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">房源类型<small>乡村院子 / 城市别墅 / 书院 / 耕读社分院 / 闲置房子</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">仿小红书瀑布流界面<small>大图卡片流，视觉优先，支持沉浸式浏览</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">房源详情页<small>多图画廊、面积、房型、设施、配套、周边环境</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">位置展示<small>地图定位 / 区域标签</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">房源筛选<small>按类型 / 区域 / 价位 / 周期</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">收藏房源</span><span class="badge p1">二期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>4.2 预定</h3>
+          <label class="item"><input type="checkbox"><span class="txt">在线预定<small>提交预定申请，管理员确认</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">选择时间段<small>起止日期选择</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">预定周期：周 / 月 / 年<small>按周期计价</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">房态日历<small>可预定 / 已预定 / 已满</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">预定订单状态流转<small>申请中 / 已确认 / 已入住 / 已完成 / 已取消</small></span><span class="badge p0">一期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>4.3 权限与社区</h3>
+          <label class="item"><input type="checkbox"><span class="txt">多用户社区<small>普通用户可浏览、预定、互动</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">发帖限管理员 / 会员<small>房源发布与院子贴仅对特定角色开放</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">会员申请与审核<small>申请成为会员 → 管理员审批</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">院子贴挂载到个人帖子 / 广场<small>与「我的空间」发帖互通</small></span><span class="badge p1">二期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>4.4 支付 <span class="tag">分期实施</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">一期：线下收款<small>线上登记预定 + 线下收款，后台人工确认</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">二期：预留微信支付<small>接口预留，开通商户号后接入定金 / 全款</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">押金与退押规则</small></span><span class="badge p2">三期</span></label>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M5 -->
+    <section class="module" id="m5">
+      <div class="mhead">
+        <div class="num">5</div>
+        <div>
+          <h2>通用底座</h2>
+          <p>四大模块共用能力：账号、权限、审核、通知、搜索、统计</p>
+        </div>
+      </div>
+      <div class="mbody">
+        <div class="group">
+          <h3>5.1 账号与用户</h3>
+          <label class="item"><input type="checkbox"><span class="txt">微信授权登录<small>手机号快捷绑定</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">用户角色体系<small>普通用户 / 会员 / 管理员 / 超级管理员</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">会员等级与权益<small>待确认收费方式与权益范围</small></span><span class="badge p1">二期</span></label>
+        </div>
+        <div class="group">
+          <h3>5.2 权限与内容安全</h3>
+          <label class="item"><input type="checkbox"><span class="txt">权限体系<small>发帖 / 发布房源 / 管理操作按角色控制</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">内容审核<small>图文机审（微信内容安全 API）+ 敏感词 + 人工复审</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">举报与处理<small>用户举报入口 + 后台处置</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">音频审核<small>背景音乐上传的内容与版权校验</small></span><span class="badge p1">二期</span></label>
+        </div>
+        <div class="group">
+          <h3>5.3 通用能力</h3>
+          <label class="item"><input type="checkbox"><span class="txt">消息通知中心<small>站内消息 + 微信订阅消息</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">分享与海报生成<small>帖子 / 商品 / 房源分享海报</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">全局搜索<small>帖子 / 商品 / 房源</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">在线客服<small>可接入企微机器人（如「墨小婷」）</small></span><span class="badge p2">三期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">数据埋点与统计<small>PV/UV、内容热度、转化漏斗</small></span><span class="badge p1">二期</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- M6 -->
+    <section class="module" id="m6">
+      <div class="mhead">
+        <div class="num">6</div>
+        <div>
+          <h2>后台管理</h2>
+          <p>运营中台：内容、商品、订单、房源、用户、数据的统一管控</p>
+        </div>
+      </div>
+      <div class="mbody">
+        <div class="group">
+          <h3>6.1 内容与社区</h3>
+          <label class="item"><input type="checkbox"><span class="txt">帖子审核与广场管理<small>入池 / 撤下 / 加精 / 举报处理</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">话题与分类维护</span><span class="badge p1">二期</span></label>
+        </div>
+        <div class="group">
+          <h3>6.2 电商</h3>
+          <label class="item"><input type="checkbox"><span class="txt">商品管理<small>上下架、库存、价格、分类</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">订单管理<small>发货、改价、备注、退款</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">团购配置</span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">对账与财务<small>一期线下登记，二期在线对账</small></span><span class="badge p1">二期</span></label>
+        </div>
+        <div class="group">
+          <h3>6.3 小院与用户</h3>
+          <label class="item"><input type="checkbox"><span class="txt">房源管理与房态维护</span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">预定单管理<small>确认 / 取消 / 线下收款登记</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">会员审核与用户管理<small>审批、封禁、角色调整</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">数据看板<small>用户、内容、订单、预定核心指标</small></span><span class="badge p1">二期</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- M7 -->
+    <section class="module" id="m7">
+      <div class="mhead">
+        <div class="num">7</div>
+        <div>
+          <h2>AI 搜索接入与 GEO 优化</h2>
+          <p>本次必须完成：接入微信 AI 生态，让服务可被 AI 理解、推荐与调用</p>
+        </div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>7.1 接入微信 AI 生态 <span class="tag">硬门槛</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">开启「自动模式」接入<small>开发者后台一个开关，平台自行读取源码、分析页面让 AI 直接操作，零开发成本 —— 第一步先开这个</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">申请「开发模式」（SKILL / 小程序 MCP）<small>入口：微信公众平台 → 基础功能 → AI 能力 → 开发模式；或小程序「微信开发者助手」→ 管理 → 微信 AI 管理</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">两种模式同时开启<small>官方支持并行：自动模式兜底全部页面，开发模式提升核心场景的调用精度</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">申请「AI 小程序成长计划」<small>全类目已开放申请，含免费云开发环境、1 亿混元 Token、无门槛广告接入、优惠支付费率</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">配置 sitemap 页面收录<small>基础盘：让页面在微信搜索被索引。是 AI 搜索之前的机制，但仍是底座</small></span><span class="badge p0">一期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>7.2 SKILL 封装（开发模式四件套）</h3>
+          <label class="item"><input type="checkbox"><span class="txt">SKILL 独立分包搭建<small>skills/ 下每个 SKILL 一个独立分包（independent: true），运行环境与主包隔离</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">mcp.json 接口声明<small>声明接口名、description、inputSchema；description 写得越细，AI 调用越准</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">SKILL.md 业务 SOP<small>业务流程图 + 接口依赖表 + 业务约束（铁律）+ 用户意图分流</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">原子接口（apis/*.js）<small>最小执行单元，标准化输入输出；接云开发可免鉴权直取 openid</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">原子组件（components/*）<small>把返回数据渲染成对话流里的 GUI 卡片，遵循微信原生设计规范</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">page-meta.json 页面元数据<small>告诉 AI 有哪些页面、各自是干什么的</small></span><span class="badge p1">二期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>7.3 耕读社建议首批封装的能力</h3>
+          <label class="item"><input type="checkbox"><span class="txt">找食材：搜索 / 推荐<small>「有没有降火的食材」「亳州产的黄芪」→ 推荐卡片</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">买食材：下单链路<small>加入购物车 → 选规格 → 填地址 → 支付，全程不出对话框</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">找院子：搜索 / 推荐房源<small>「北京周边能住一个月的院子」→ 房源卡片</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">订院子：预定链路<small>选时间段 → 选周期（周/月/年）→ 提交预定 → 生成预定单</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">看内容：帖子搜索 / 详情<small>让广场优质内容也能被 AI 引用与推荐</small></span><span class="badge p2">三期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">AI 辅助发帖<small>对话里直接发帖，增强内容供给（可选）</small></span><span class="badge p2">三期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>7.4 GEO 内容优化 <span class="tag">让 AI 愿意引用你</span></h3>
+          <label class="item"><input type="checkbox"><span class="txt">结构化字段补全<small>帖子 / 商品 / 房源都要有标准字段：标题、摘要、标签、价格、产地、位置、周期</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">自然语言摘要<small>每类内容自动生成一段「是什么 / 在哪 / 多少钱 / 能干嘛」的机器可读摘要</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">语义化标题与正文<small>避免纯图片无文字；标题写清主体 + 地域 + 卖点，便于 AI 抓取与引用</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">权威信息结构化标注<small>勤邦检测认证、供港标准、亳州产地等可信标签结构化输出，提升 AI 采信度</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">接口返回遵循「事实 + 动作」两段式<small>官方权重最高的是接口返回 content（5 星）：先讲发生了什么，再讲下一步做什么</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">参数传递优先用 ID 而非自然语言<small>官方规范：ID 更稳定，避免 AI 自行推断填错参数</small></span><span class="badge p1">二期</span></label>
+        </div>
+
+        <div class="group">
+          <h3>7.5 多端一致（微信 / 支付宝小程序 / APP）</h3>
+          <label class="item"><input type="checkbox"><span class="txt">主体业务用 uni-app 一套代码多端<small>微信小程序 + 支付宝小程序 + APP 三端共用，避免重复开发</small></span><span class="badge p0">一期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">微信 AI SKILL 层单独维护<small>SKILL 依赖微信专有运行时（wx.modelContext / wx.cloud）且必须独立分包，uni-app 支持有限 —— 建议作为微信端专属原生模块剥离维护</small></span><span class="badge p1">二期</span></label>
+          <label class="item"><input type="checkbox"><span class="txt">业务能力抽象为与平台无关的领域服务<small>支付宝侧同样有 AI 助手/智能体生态，接口先与平台解耦，后续可低成本复用</small></span><span class="badge p2">三期</span></label>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M8 -->
+    <section class="panel" id="m8" style="scroll-margin-top:80px">
+      <h2>待确认问题（开发前需拍板）</h2>
+      <div style="background:var(--green-soft);border:1px solid var(--green-line);border-radius:14px;padding:16px 18px;margin-bottom:16px">
+        <b style="font-size:13.5px;font-weight:600;color:var(--green-ink);display:block;margin-bottom:9px">已定案（本期锁定）</b>
+        <div style="font-size:13px;line-height:1.9;color:#2A4A38">
+          1 · 广场入池：浏览 / 点赞 / 分享 <b>任一指标 ≥10</b> 即自动入池。<br>
+          2 · 多端规划：微信小程序 + 支付宝小程序 + APP，前端锁定 <b>uni-app</b> 一套代码多端。<br>
+          3 · 本次必须接入 <b>微信 AI 生态</b>（自动模式 + 开发模式），并做 GEO 优化。
+        </div>
+      </div>
+      <div class="q"><div class="n">1</div><div><b>「我的空间」是否需要关注 / 粉丝关系？</b><p>要做社区感则需要，但会显著增加开发量与运营成本。一期建议先不做，用「广场 + 作者主页」即可。</p></div></div>
+      <div class="q"><div class="n">2</div><div><b>发帖主题是强制还是引导？</b><p>建议仅做话题标签引导与创作提示，不强制卡主题，否则会劝退普通用户。</p></div></div>
+      <div class="q"><div class="n">3</div><div><b>背景音乐的版权来源与合规？</b><p>用户上传需先勾选原创 / 授权承诺，并走音频审核；同时提供平台可商用曲库兜底。这是最容易被忽略的法律风险点。</p></div></div>
+      <div class="q"><div class="n">4</div><div><b>会员体系怎么定？</b><p>入会是否收费？会员权益（发布房源、发帖、折扣、优先预定）具体有哪些？</p></div></div>
+      <div class="q"><div class="n">5</div><div><b>耕读小院的房源供给方是谁？</b><p>平台自营还是房东入驻？是否涉及分账、房东端？这决定了架构复杂度。</p></div></div>
+      <div class="q"><div class="n">6</div><div><b>一期线下收款如何登记？</b><p>用户线上提交预定 → 线下付款 → 后台人工标记已收款？需要明确流程与凭证留存。</p></div></div>
+      <div class="q"><div class="n">7</div><div><b>微信支付商户号是否已就绪？</b><p>主体资质、结算账户、经营范围（食品销售需相关许可）是否齐全，直接决定能否按时上在线支付。</p></div></div>
+      <div class="q"><div class="n">8</div><div><b>药食同源 / 供港食品的宣传合规？</b><p>107 种药食同源食材不得宣称疾病治疗功效；供港食品需核实资质与标签规范，建议法务 / 合规先过一轮。</p></div></div>
+      <div class="q"><div class="n">9</div><div><b>微信 AI「开发模式」仍在内测，代码何时开放提审？</b><p>官方明确现阶段不可将相关代码合入正式版本提审，否则影响正常发布。因此开发模式只能「先开发、后随机窗口上线」，需要排一个不阻塞主版本发布的节奏。</p></div></div>
+      <div class="q"><div class="n">10</div><div><b>APP 端的范围怎么定？</b><p>iOS / Android 双端都要吗？APP 内是否同样需要 AI 搜索能力，还是 AI 能力只在微信侧做？这影响整体排期与上架成本。</p></div></div>
+      <div class="q"><div class="n">11</div><div><b>支付宝小程序功能范围是否与微信完全对齐？</b><p>是否同样要电商下单与院子预定？三端（微信 / 支付宝 / APP）的支付资质是否都已具备？</p></div></div>
+    </section>
+
+    <!-- M9 -->
+    <section class="panel" id="m9" style="scroll-margin-top:80px">
+      <h2>技术选型建议</h2>
+      <div class="grid">
+        <div class="tcard"><b>前端（已定）</b><p>uni-app 一套代码出三端：微信小程序 + 支付宝小程序 + APP。广场 / 小院用瀑布流组件，音乐按各端音频能力做统一封装。</p></div>
+        <div class="tcard"><b>AI 生态接入</b><p>微信 AI「自动模式」（零开发，先开）+「开发模式」（SKILL / 小程序 MCP）。SKILL 须独立分包且依赖微信专有运行时，建议以微信原生模块单独维护，不混入 uni-app 主包。</p></div>
+        <div class="tcard"><b>微信云开发</b><p>原子接口环境原生支持云开发，云函数自动注入 OPENID，可省掉 wx.login / code2session / 自定义 token 中间件一整套样板代码。建议与「AI 小程序成长计划」的免费额度配合使用。</p></div>
+        <div class="tcard"><b>后端</b><p>Node.js（NestJS）或 Java（Spring Boot）。领域拆分：用户、内容、商品订单、房源预定四个服务模块。</p></div>
+        <div class="tcard"><b>数据存储</b><p>MySQL（业务数据）+ Redis（热度计数、排行）。热度统计用 Redis 计数器，定时落库。</p></div>
+        <div class="tcard"><b>文件存储</b><p>腾讯云 COS 存图片 / 音频 / 视频，配 CDN。音频建议转码后统一格式。</p></div>
+        <div class="tcard"><b>内容安全</b><p>微信内容安全 API（文本/图片）+ 腾讯云音频审核。机审先行，敏感内容转人工。</p></div>
+        <div class="tcard"><b>支付</b><p>微信支付 v3。一期先用线下收款 + 后台登记，接口预留，二期正式接入。</p></div>
+        <div class="tcard"><b>部署</b><p>腾讯云轻量服务器 / 云服务器，标准 LAMP/LEMP 或容器化。域名 + HTTPS + 小程序备案。</p></div>
+        <div class="tcard"><b>运营后台</b><p>Web 管理端，建议用现成中后台模板快速搭建，覆盖内容/商品/订单/房源/用户五大模块。</p></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    耕读社小程序 · 功能清单与开发工作台 v1.1<br>
+    2026-09-29 更新 · 已锁定：任一指标 ≥10 入池 / uni-app 三端 / 接入微信 AI 生态 + GEO 优化<br>
+    待与团队对齐「待确认问题」后冻结为开发需求
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var KEY = 'gds_checklist_v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { state = {}; }
+
+  var items = [].slice.call(document.querySelectorAll('.item'));
+  var filter = 'all';
+  var onlyTodo = false;
+
+  items.forEach(function(it, i){
+    var k = 'k' + i;
+    it.dataset.key = k;
+    var cb = it.querySelector('input[type=checkbox]');
+    if (state[k]) { cb.checked = true; it.classList.add('done'); }
+    cb.addEventListener('change', function(){
+      if (cb.checked) { it.classList.add('done'); state[k] = 1; }
+      else { it.classList.remove('done'); delete state[k]; }
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+      update();
+    });
+  });
+
+  function counts(){
+    var total = items.length, done = 0, p0 = 0, p1 = 0, p2 = 0;
+    items.forEach(function(it){
+      var cb = it.querySelector('input');
+      if (cb.checked) done++;
+      if (it.querySelector('.badge.p0')) p0++;
+      else if (it.querySelector('.badge.p1')) p1++;
+      else if (it.querySelector('.badge.p2')) p2++;
+    });
+    return { total: total, done: done, p0: p0, p1: p1, p2: p2 };
+  }
+
+  function update(){
+    var c = counts();
+    var pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+    document.getElementById('barFill').style.width = pct + '%';
+    document.getElementById('barPct').textContent = pct + '%';
+    document.getElementById('doneNum').textContent = c.done;
+    document.getElementById('totalNum').textContent = c.total;
+    document.getElementById('totalNum2').textContent = c.total;
+    document.getElementById('sTotal').textContent = c.total;
+    document.getElementById('sP0').textContent = c.p0;
+    document.getElementById('sP1').textContent = c.p1;
+    document.getElementById('sP2').textContent = c.p2;
+    applyFilter();
+  }
+
+  function applyFilter(){
+    items.forEach(function(it){
+      var p = 'p2';
+      if (it.querySelector('.badge.p0')) p = 'p0';
+      else if (it.querySelector('.badge.p1')) p = 'p1';
+      var okP = (filter === 'all') || (p === filter);
+      var checked = it.querySelector('input').checked;
+      var okT = !onlyTodo || !checked;
+      it.style.display = (okP && okT) ? '' : 'none';
+    });
+    document.querySelectorAll('.group').forEach(function(g){
+      var any = [].slice.call(g.querySelectorAll('.item')).some(function(it){ return it.style.display !== 'none'; });
+      g.style.display = any ? '' : 'none';
+    });
+  }
+
+  document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.fbtn[data-filter]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      filter = b.dataset.filter;
+      applyFilter();
+    });
+  });
+
+  var todoBtn = document.getElementById('todoBtn');
+  todoBtn.addEventListener('click', function(){
+    onlyTodo = !onlyTodo;
+    todoBtn.classList.toggle('on', onlyTodo);
+    applyFilter();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if (!confirm('确定重置所有勾选状态吗？')) return;
+    state = {};
+    try { localStorage.removeItem(KEY); } catch(e) {}
+    items.forEach(function(it){
+      it.querySelector('input').checked = false;
+      it.classList.remove('done');
+    });
+    update();
+  });
+
+  update();
+})();
+</script>
+
+</body>
+</html>

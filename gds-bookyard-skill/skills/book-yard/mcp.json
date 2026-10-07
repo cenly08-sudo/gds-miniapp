@@ -1,0 +1,256 @@
+{
+  "apis": [
+    {
+      "name": "searchYards",
+      "description": "按条件搜索或推荐耕读小院的院子。当用户表达『想找个院子』『有没有能住的院子』『想找个小院住一段时间』这类意图，但还没指定具体某一个院子时调用。所有参数均为可选：用户没提到的条件一律不要填，不要猜测用户想住哪里、想花多少钱。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "用户原话中的关键词，如『书院』『能种菜』『带院子』。必须取自用户原话，禁止自行补充或替换近义词。用户没说则留空。"
+          },
+          "yardType": {
+            "type": "string",
+            "enum": ["country_yard", "city_villa", "academy", "branch", "idle_house"],
+            "description": "院子类型。country_yard=乡村院子，city_villa=城市别墅，academy=书院，branch=耕读社分院，idle_house=闲置房子。仅当用户明确说出类型时填写，不要根据区域或价格自行推断。"
+          },
+          "region": {
+            "type": "string",
+            "description": "地域，如『北京』『亳州』『杭州』。必须取自用户原话，禁止从关键词推断。用户没说则留空，不要默认填北京。"
+          },
+          "periodType": {
+            "type": "string",
+            "enum": ["week", "month", "year"],
+            "description": "用户期望的入住周期。week=周，month=月，year=年。用户没说则留空。"
+          },
+          "budgetMax": {
+            "type": "number",
+            "description": "用户能接受的单周期最高价（元）。仅当用户明确给出预算数字或明确上限表述时填写，如『三千以内』填 3000。",
+            "_unit": "CNY"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "匹配到的院子列表，最多 6 条",
+            "items": {
+              "type": "object",
+              "properties": {
+                "yardId": { "type": "string", "description": "院子唯一标识，后续接口必须原样使用" },
+                "name": { "type": "string" },
+                "coverImage": { "type": "string" },
+                "region": { "type": "string" },
+                "yardType": { "type": "string" },
+                "yardTypeLabel": { "type": "string" },
+                "price": { "type": "number" },
+                "priceUnit": { "type": "string" },
+                "tags": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "total": { "type": "number" }
+        }
+      },
+      "_meta": {
+        "ui": { "componentPath": "components/yard-list-card/index" }
+      }
+    },
+    {
+      "name": "getYardDetail",
+      "description": "查看某个院子的完整详情（图集、设施、房型、价格、可订周期）。调用前置条件：已通过 searchYards 拿到该院子的 yardId，或用户点击了列表卡片。当用户追问『这个多少钱』『有什么设施』『能不能住一个月』时调用。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "yardId": {
+            "type": "string",
+            "description": "院子唯一标识。必须来自上游 searchYards 返回的 yardId 原值，或用户点击卡片时传入的原值。禁止编造，也禁止从院子名称等自然语言推断；上下文中若没有可用 yardId，应先调用 searchYards。"
+          }
+        },
+        "required": ["yardId"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "yardId": { "type": "string" },
+          "name": { "type": "string" },
+          "images": { "type": "array", "items": { "type": "string" } },
+          "region": { "type": "string" },
+          "address": { "type": "string" },
+          "area": { "type": "string" },
+          "rooms": { "type": "string" },
+          "facilities": { "type": "array", "items": { "type": "string" } },
+          "description": { "type": "string" },
+          "pricePerWeek": { "type": "number" },
+          "pricePerMonth": { "type": "number" },
+          "pricePerYear": { "type": "number" },
+          "availablePeriods": { "type": "array", "items": { "type": "string" } },
+          "status": { "type": "string" }
+        }
+      },
+      "_meta": {
+        "ui": { "componentPath": "components/yard-detail-card/index" }
+      }
+    },
+    {
+      "name": "checkAvailability",
+      "description": "查询某个院子在指定时间段内是否可预订。调用前置条件：已有 yardId，且用户已表达出具体入住意向（给了日期、或说了『下个月』这类可换算的时间）。用户还没提时间时不要调用，应先反问用户打算什么时候入住。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "yardId": {
+            "type": "string",
+            "description": "院子唯一标识，必须来自上游接口返回的原值，禁止编造。"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "入住开始日期，格式 YYYY-MM-DD。必须由用户给出的时间换算得出；用户表达模糊（如『下个月』）时应先向用户确认具体日期，禁止自行假定。"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "入住结束日期，格式 YYYY-MM-DD。必须晚于 startDate。"
+          },
+          "periodType": {
+            "type": "string",
+            "enum": ["week", "month", "year"],
+            "description": "计价周期。根据实际入住跨度选择：7 天左右用 week，30 天左右用 month，一年及以上用 year。"
+          }
+        },
+        "required": ["yardId", "startDate", "endDate"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "available": { "type": "boolean" },
+          "yardId": { "type": "string" },
+          "conflicts": {
+            "type": "array",
+            "description": "与该时间段冲突的已预订区间",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startDate": { "type": "string" },
+                "endDate": { "type": "string" }
+              }
+            }
+          },
+          "suggestedRanges": {
+            "type": "array",
+            "description": "若不可订，给出可替代的临近时间段",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "_meta": {
+        "ui": { "componentPath": "components/booking-card/index" }
+      }
+    },
+    {
+      "name": "createBooking",
+      "description": "提交院子预订申请。调用前置条件（缺一不可）：① 已有 yardId；② 已确认时间段；③ 已调用 checkAvailability 且结果为 available=true；④ 已拿到联系人姓名与手机号。用户未明确表示要预订前禁止调用；缺少联系人信息时应先反问卷主姓名和手机号。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "yardId": {
+            "type": "string",
+            "description": "院子唯一标识，必须来自上游接口返回的原值，禁止编造。"
+          },
+          "periodType": {
+            "type": "string",
+            "enum": ["week", "month", "year"],
+            "description": "预订周期。week=周，month=月，year=年。"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "入住开始日期，格式 YYYY-MM-DD。"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "入住结束日期，格式 YYYY-MM-DD。"
+          },
+          "contactName": {
+            "type": "string",
+            "description": "联系人姓名。必须来自用户原话。用户未提供时应先反问，禁止填『用户』『客户』等占位内容。"
+          },
+          "contactPhone": {
+            "type": "string",
+            "description": "联系人手机号，11 位数字。必须来自用户原话。用户未提供时应先反问，禁止编造或使用示例号码。"
+          }
+        },
+        "required": ["yardId", "periodType", "startDate", "endDate", "contactName", "contactPhone"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "bookingId": { "type": "string" },
+          "status": { "type": "string", "description": "pending=待管理员确认" },
+          "yardName": { "type": "string" },
+          "periodType": { "type": "string" },
+          "startDate": { "type": "string" },
+          "endDate": { "type": "string" },
+          "amount": { "type": "number" },
+          "payMode": { "type": "string", "description": "offline=线下收款（一期）" }
+        }
+      },
+      "_meta": {
+        "ui": { "componentPath": "components/booking-card/index" }
+      }
+    },
+    {
+      "name": "listMyBookings",
+      "description": "查询当前用户已提交的院子预订单。当用户说『我订的院子』『我的预订』『看看预订到哪一步了』时调用。无需任何参数，用户身份由平台自动带上。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["all", "pending", "confirmed", "completed", "cancelled"],
+            "description": "筛选状态。pending=待确认，confirmed=已确认，completed=已完成，cancelled=已取消。用户没说则传 all。"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bookingId": { "type": "string" },
+                "yardName": { "type": "string" },
+                "periodType": { "type": "string" },
+                "startDate": { "type": "string" },
+                "endDate": { "type": "string" },
+                "status": { "type": "string" },
+                "statusLabel": { "type": "string" },
+                "amount": { "type": "number" }
+              }
+            }
+          },
+          "total": { "type": "number" }
+        }
+      },
+      "_meta": {
+        "ui": { "componentPath": "components/booking-card/index" }
+      }
+    }
+  ],
+  "components": [
+    {
+      "path": "components/yard-list-card/index",
+      "relatedPage": "/pages/yard/list"
+    },
+    {
+      "path": "components/yard-detail-card/index",
+      "relatedPage": "/pages/yard/detail"
+    },
+    {
+      "path": "components/booking-card/index",
+      "relatedPage": "/pages/yard/booking"
+    }
+  ]
+}

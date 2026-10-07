@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/home/home"
+  ],
+  "lazyCodeLoading": "requiredComponents",
+  "cloud": true,
+  "subPackages": [
+    {
+      "root": "skills/book-yard",
+      "pages": [],
+      "independent": true
+    }
+  ],
+  "agent": {
+    "skills": [
+      {
+        "name": "book-yard",
+        "description": "耕读小院预订业务：按条件找院子、查看院子详情、查询房态、提交预订、查询我的预订",
+        "path": "skills/book-yard"
+      }
+    ],
+    "pageMetadata": "page-meta.json"
+  },
+  "window": {
+    "navigationBarTitleText": "耕读社",
+    "navigationBarBackgroundColor": "#2F6B4F",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F7F4EC"
+  },
+  "sitemapLocation": "sitemap.json"
+}

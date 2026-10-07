@@ -1,0 +1,156 @@
+// skills/book-yard/utils/mock-yards.js
+// 本地演示数据。接好云开发数据库后，把 utils/db.js 里的 USE_MOCK 改成 false 即可停用。
+// 图片路径为占位符，替换成真实图片后再上线。
+
+const YARDS = [
+  {
+    yardId: 'YARD_1001',
+    name: '徽州·半亩耕读院',
+    coverImage: '/assets/yards/yard-01.jpg',
+    images: ['/assets/yards/yard-01.jpg', '/assets/yards/yard-01-b.jpg'],
+    region: '亳州',
+    address: '安徽省亳州市谯城区 · 药材小镇',
+    area: '院内 260㎡ / 菜地 1.2 亩',
+    rooms: '3 室 2 厅 · 可住 6 人',
+    yardType: 'country_yard',
+    yardTypeLabel: '乡村院子',
+    facilities: ['独立菜地', '老井', '柴火灶', '书架', 'WiFi', '可带宠物'],
+    description: '皖北老宅改造，院里留了菜地可自己种。周边是药田，春看芍药秋收菊。适合想安静住一阵子、顺手种点东西的人。',
+    pricePerWeek: 1280,
+    pricePerMonth: 4200,
+    pricePerYear: 42000,
+    availablePeriods: ['week', 'month', 'year'],
+    tags: ['可种地', '安静', '近药田'],
+    status: 'available'
+  },
+  {
+    yardId: 'YARD_1002',
+    name: '亳州书院 · 耕读学堂',
+    coverImage: '/assets/yards/yard-02.jpg',
+    images: ['/assets/yards/yard-02.jpg'],
+    region: '亳州',
+    address: '安徽省亳州市谯城区 · 书院路',
+    area: '建筑面积 420㎡ / 庭院 180㎡',
+    rooms: '讲堂 1 · 客房 6 · 茶室 1',
+    yardType: 'academy',
+    yardTypeLabel: '书院',
+    facilities: ['讲堂', '藏书 2000+ 册', '茶室', '投影', '集体厨房', '太极场地'],
+    description: '可承接读书会、研学与小型团建。白墙黛瓦，前院练拳，后院读书。适合想办耕读主题活动的团队。',
+    pricePerWeek: 5600,
+    pricePerMonth: 18000,
+    pricePerYear: 160000,
+    availablePeriods: ['week', 'month', 'year'],
+    tags: ['可办活动', '藏书丰富', '有讲堂'],
+    status: 'available'
+  },
+  {
+    yardId: 'YARD_1003',
+    name: '北京延庆 · 山边小院',
+    coverImage: '/assets/yards/yard-03.jpg',
+    images: ['/assets/yards/yard-03.jpg'],
+    region: '北京',
+    address: '北京市延庆区 · 玉渡山脚下',
+    area: '院内 150㎡',
+    rooms: '2 室 1 厅 · 可住 4 人',
+    yardType: 'country_yard',
+    yardTypeLabel: '乡村院子',
+    facilities: ['地暖', '露台', '烧烤炉', 'WiFi', '停车位'],
+    description: '城区开车 1.5 小时。夏天比市区凉 5 度，露台上能看到山。适合周末带家人躲清静，也接受整年长租。',
+    pricePerWeek: 2200,
+    pricePerMonth: 7500,
+    pricePerYear: 68000,
+    availablePeriods: ['week', 'month', 'year'],
+    tags: ['近北京', '有露台', '可烧烤'],
+    status: 'available'
+  },
+  {
+    yardId: 'YARD_1004',
+    name: '杭州径山 · 城市别墅',
+    coverImage: '/assets/yards/yard-04.jpg',
+    images: ['/assets/yards/yard-04.jpg'],
+    region: '杭州',
+    address: '浙江省杭州市余杭区 · 径山',
+    area: '建筑面积 380㎡ / 花园 200㎡',
+    rooms: '4 室 3 厅 · 可住 8 人',
+    yardType: 'city_villa',
+    yardTypeLabel: '城市别墅',
+    facilities: ['花园', '茶室', '书房', '车库', '全屋地暖', '健身房'],
+    description: '径山脚下，出门就是茶园。房子本身是给自住设计的，家具家电齐全，拎包可住。适合长期旅居的小家庭。',
+    pricePerWeek: 6800,
+    pricePerMonth: 22000,
+    pricePerYear: 200000,
+    availablePeriods: ['month', 'year'],
+    tags: ['拎包入住', '近茶园', '可长租'],
+    status: 'available'
+  },
+  {
+    yardId: 'YARD_1005',
+    name: '耕读社分院 · 成都站',
+    coverImage: '/assets/yards/yard-05.jpg',
+    images: ['/assets/yards/yard-05.jpg'],
+    region: '成都',
+    address: '四川省成都市大邑县 · 安仁镇',
+    area: '院内 500㎡ / 菜地 2 亩',
+    rooms: '客房 8 间 · 公共厨房',
+    yardType: 'branch',
+    yardTypeLabel: '耕读社分院',
+    facilities: ['共享菜地', '公共厨房', '图书角', '会议室', '室友制'],
+    description: '耕读社在西南的据点，走会员共居模式。按月起租，室友都是同道中人，平时一起种菜做饭读书。',
+    pricePerWeek: 900,
+    pricePerMonth: 2600,
+    pricePerYear: 24000,
+    availablePeriods: ['month', 'year'],
+    tags: ['会员共居', '按月起租', '包吃可谈'],
+    status: 'available'
+  },
+  {
+    yardId: 'YARD_1006',
+    name: '婺源 · 闲置老屋',
+    coverImage: '/assets/yards/yard-06.jpg',
+    images: ['/assets/yards/yard-06.jpg'],
+    region: '婺源',
+    address: '江西省上饶市婺源县 · 篁岭山下',
+    area: '院内 180㎡',
+    rooms: '2 室 1 厅',
+    yardType: 'idle_house',
+    yardTypeLabel: '闲置房子',
+    facilities: ['基本家具', '太阳能热水', '菜地', '柴火灶'],
+    description: '屋主长期在外，房子闲着，便宜租出去。设施偏基础，胜在便宜、环境好，院子里有棵老桂花树。',
+    pricePerWeek: 460,
+    pricePerMonth: 1500,
+    pricePerYear: 14000,
+    availablePeriods: ['month', 'year'],
+    tags: ['价格低', '原生态', '设施基础'],
+    status: 'available'
+  }
+]
+
+// 已预订区间，用于演示房态冲突
+const BOOKINGS = [
+  {
+    bookingId: 'BK_20261001',
+    yardId: 'YARD_1001',
+    yardName: '徽州·半亩耕读院',
+    openid: 'mock-openid-a',
+    periodType: 'month',
+    startDate: '2026-10-01',
+    endDate: '2026-10-31',
+    status: 'confirmed',
+    amount: 4200,
+    payMode: 'offline'
+  },
+  {
+    bookingId: 'BK_20261020',
+    yardId: 'YARD_1003',
+    yardName: '北京延庆 · 山边小院',
+    openid: 'mock-openid-b',
+    periodType: 'week',
+    startDate: '2026-11-01',
+    endDate: '2026-11-07',
+    status: 'pending',
+    amount: 2200,
+    payMode: 'offline'
+  }
+]
+
+module.exports = { YARDS, BOOKINGS }

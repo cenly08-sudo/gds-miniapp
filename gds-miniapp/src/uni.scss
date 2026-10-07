@@ -1,0 +1,47 @@
+/**
+ * 耕读社 · 全局设计变量
+ * 主题意象：宣纸底 + 耕读绿 + 麦金黄 + 土褐
+ * 注意：本文件会被自动注入到每个组件的 <style> 中，只能放变量，不要写具体样式规则。
+ */
+
+/* 主色 —— 耕读绿 */
+$gds-primary: #2e6b4f;
+$gds-primary-deep: #1f4a36;
+$gds-primary-light: #e8f0ea;
+$gds-primary-soft: #d3e3d8;
+
+/* 强调色 —— 麦金 */
+$gds-accent: #c8a15a;
+$gds-accent-light: #f7f0e0;
+
+/* 辅助色 —— 土褐 */
+$gds-earth: #8a6d4b;
+$gds-earth-light: #f0eae2;
+
+/* 背景与卡片 */
+$gds-bg: #f6f4ef;
+$gds-card: #ffffff;
+$gds-border: #ece8df;
+
+/* 文字 */
+$gds-text: #2b2b2b;
+$gds-text-sub: #7c7c7c;
+$gds-text-light: #a8a8a8;
+
+/* 状态色 */
+$gds-danger: #d9534f;
+$gds-warning: #e6a23c;
+$gds-success: #4caf7d;
+
+/* 圆角与阴影 */
+$gds-radius-sm: 10rpx;
+$gds-radius: 20rpx;
+$gds-radius-lg: 32rpx;
+$gds-shadow: 0 4rpx 20rpx rgba(60, 50, 30, 0.05);
+$gds-shadow-up: 0 -4rpx 20rpx rgba(60, 50, 30, 0.06);
+
+/* 间距 */
+$gds-gap-xs: 8rpx;
+$gds-gap-sm: 16rpx;
+$gds-gap: 24rpx;
+$gds-gap-lg: 36rpx;
