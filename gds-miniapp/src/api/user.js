@@ -11,3 +11,16 @@ export const updateUserProfile = (data) => request({ url: '/users/me', method: '
 
 /** 我的帖子 */
 export const getMyPosts = () => request({ url: '/users/me/posts' })
+
+/* ---------------- 邀请 / 分享奖励 ---------------- */
+
+/** 获取邀请信息（邀请码 + 邀请数 + 累计奖励 + 钱包） */
+export const getInviteInfo = () => request({ url: '/users/me/invite' })
+
+/** 绑定推荐人（一次性，未绑定时生效） */
+export const bindInviter = (inviteCode) =>
+  request({ url: '/users/me/bind-inviter', method: 'POST', data: { inviteCode } })
+
+/** 提现申请（满 50 元） */
+export const withdraw = (amount) =>
+  request({ url: '/users/me/wallet/withdraw', method: 'POST', data: { amount } })

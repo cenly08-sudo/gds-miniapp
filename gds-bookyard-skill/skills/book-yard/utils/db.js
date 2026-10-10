@@ -17,12 +17,21 @@ function db() {
   return wx.cloud.database()
 }
 
+// 当前用户 openid：云端查询时通过 db() 的 where().eq('{openid}') 魔法占位符自动替换为调用者 openid
+// （微信云开发客户端数据库的特殊占位符，服务端会替换为 OPENID）
+function myOpenid() {
+  return '{openid}'
+}
+
 /* ---------------- 院子 ---------------- */
 
 async function fetchYards(filters) {
   const f = filters || {}
   if (USE_MOCK) {
     let list = YARDS.slice()
+    // 云模式 where 里已加 status: 'available'，mock 模式同步过滤，保证行为一致
+    if (f.status) list = list.filter(function (y) { return y.status === f.status || y.status === 'available' })
+    else list = list.filter(function (y) { return y.status === 'available' })
     if (f.yardType) list = list.filter(function (y) { return y.yardType === f.yardType })
     if (f.region) list = list.filter(function (y) { return (y.region || '').indexOf(f.region) >= 0 })
     if (f.periodType) list = list.filter(function (y) { return (y.availablePeriods || []).indexOf(f.periodType) >= 0 })
@@ -39,6 +48,7 @@ async function fetchYards(filters) {
   }
 
   const where = { status: 'available' }
+  if (f.yardType) where.yardType = f.yardType
   if (f.yardType) where.yardType = f.yardType
   if (f.region) where.region = db().RegExp({ regexp: String(f.region), options: 'i' })
   if (f.periodType) where.availablePeriods = db().command.in([f.periodType])
@@ -59,9 +69,11 @@ async function fetchYards(filters) {
 
 async function fetchYardById(yardId) {
   if (USE_MOCK) {
-    return YARDS.filter(function (y) { return y.yardId === yardId })[0] || null
+    const found = YARDS.filter(function (y) { return y.yardId === yardId })[0]
+    // 云模式会过滤 status: 'available'，mock 模式同步行为：下架/已删除的返回 null
+    return (found && found.status === 'available') ? found : null
   }
-  const res = await db().collection(COLLECTION_YARDS).where({ yardId: yardId }).limit(1).get()
+  const res = await db().collection(COLLECTION_YARDS).where({ yardId: yardId, status: 'available' }).limit(1).get()
   return (res.data && res.data[0]) || null
 }
 
@@ -90,19 +102,28 @@ async function fetchConflicts(yardId, startDate, endDate) {
 /* ---------------- 预订 ---------------- */
 
 // 写操作走云函数：OPENID 由云开发自动注入，且可在服务端做房态二次校验与防重复
+// mock 演示模式：把新建订单写回 mock-yards.js 的 BOOKINGS 种子，让 listMyBookings 能查到
+// 当前演示用户 openid（mock 环境固定值，与 mock BOOKINGS 的 openid 保持一致）
+const MOCK_OPENID = 'mock-openid-self'
+
 async function createBooking(payload) {
   if (USE_MOCK) {
     const seq = Math.floor(Math.random() * 9000) + 1000
-    return {
+    const booking = {
       bookingId: 'BK_' + Date.now() + '_' + seq,
-      status: 'pending',
+      yardId: payload.yardId,
       yardName: payload.yardName,
+      openid: MOCK_OPENID,
       periodType: payload.periodType,
       startDate: payload.startDate,
       endDate: payload.endDate,
+      contactName: payload.contactName,
+      status: 'pending',
       amount: payload.amount,
       payMode: 'offline'
     }
+    BOOKINGS.unshift(booking)
+    return booking
   }
   const res = await wx.cloud.callFunction({ name: CF_CREATE_BOOKING, data: payload })
   return res.result
@@ -110,11 +131,13 @@ async function createBooking(payload) {
 
 async function fetchMyBookings(status) {
   if (USE_MOCK) {
-    let list = BOOKINGS.slice()
+    // mock 演示：用当前演示用户 openid 过滤，
+    // 保证「我提交的订单我能查到」，且不会把其他演示用户的种子单混进来
+    let list = BOOKINGS.filter(function (b) { return b.openid === MOCK_OPENID })
     if (status && status !== 'all') list = list.filter(function (b) { return b.status === status })
     return list
   }
-  const where = {}
+  const where = { openid: myOpenid() } // {openid} 占位符由云端替换为调用者 openid
   if (status && status !== 'all') where.status = status
   const res = await db().collection(COLLECTION_BOOKINGS)
     .where(where)

@@ -36,12 +36,16 @@
       </view>
       <view class="pay-btn" @tap="toCheckout">结算({{ cartStore.selectedCount }})</view>
     </view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
 <script setup>
 import { onShow } from '@dcloudio/uni-app'
 import { useCartStore } from '@/store/cart'
+import { requireRole } from '@/utils/auth'
 
 const cartStore = useCartStore()
 
@@ -53,7 +57,10 @@ function goFoods() {
   uni.navigateTo({ url: '/pages/food/index/food-index' })
 }
 
+const goHome = () => uni.switchTab({ url: '/pages/index/index' })
+
 function toCheckout() {
+  if (!requireRole('order')) return
   if (!cartStore.selectedItems.length) {
     uni.showToast({ title: '请选择商品', icon: 'none' })
     return
@@ -175,7 +182,7 @@ function toCheckout() {
     display: flex;
     align-items: center;
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
 
     .ck {
       width: 38rpx;
@@ -214,6 +221,27 @@ function toCheckout() {
     color: #fff;
     font-size: 30rpx;
     font-weight: 600;
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 </style>

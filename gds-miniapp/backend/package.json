@@ -1,0 +1,32 @@
+{
+  "name": "gds-miniapp-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "耕读社小程序后端骨架（P0：用户/钱包/邀请/订单 4 张表 + 关键路由）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "db:init": "node db/init.js",
+    "db:seed": "node db/seed.js",
+    "db:reset": "rm -f data/gds.db && node db/init.js && node db/seed.js",
+    "setup:env": "node scripts/setup-env.js",
+    "deploy:cloud": "node scripts/deploy-cloudfunctions.js",
+    "deploy:cloud:pack": "node scripts/deploy-cloudfunctions.js --pack-only",
+    "migrate:cloud": "node scripts/migrate-to-cloud.js",
+    "deploy:all": "node scripts/deploy-all.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -6,6 +6,8 @@
  *  - skus: 规格列表（至少一个）。详情页用 skus 选规格；列表页用顶层 price 作展示价（= 最低 SKU 价）。
  *  - reports: 勤邦检测报告数组（信任背书）。cert 字段是 reports[0] 的概要，供列表快速展示「勤邦检测」标。
  *  - isGroup / groupPrice / groupMin: 团购。groupPrice 为拼团价（分）。
+ *  - shareRebateRate: 商家自定义让利比例（0-1，0.10 = 10%）。邀请者提成 = rate × 30%。
+ *    不设置或为 0 → 分享奖励 = 0（依用户需求）。
  *
  * ⚠️ 真实环境：需灌入「107 种药食同源食材」全量数据（亳州产地 + 勤邦检测报告），此处仅为演示样例。
  */
@@ -38,6 +40,7 @@ export default [
     isGroup: true,
     groupPrice: 11800,
     groupMin: 3,
+    shareRebateRate: 0.10, // 供港蔬菜礼盒：商家让利 10%，邀请者提成 3%
     desc: '执行供港蔬菜标准，采摘后 6 小时内进入冷链。每一批次留样备检，可追溯至地块。',
   },
   {
@@ -111,6 +114,7 @@ export default [
     isGroup: true,
     groupPrice: 3900,
     groupMin: 5,
+    shareRebateRate: 0.12, // 宁夏枸杞：商家让利 12%，邀请者提成 3.6%
     desc: '中宁头茬枸杞，颗粒饱满，干嚼微甜。药食同源目录品种。',
   },
   {
@@ -136,6 +140,7 @@ export default [
     isGroup: true,
     groupPrice: 17800,
     groupMin: 2,
+    shareRebateRate: 0.15, // 四季食养礼盒：商家让利 15%（礼盒让利最大），邀请者提成 4.5%
     desc: '含山药、芡实、枸杞、黄菊、红枣、黑芝麻、陈皮、茯苓。每盒附本批次检测报告二维码。',
   },
   {
@@ -208,6 +213,7 @@ export default [
     isGroup: true,
     groupPrice: 8200,
     groupMin: 4,
+    shareRebateRate: 0.08, // 五谷杂粮组合：商家让利 8%，邀请者提成 2.4%
     desc: '红豆、薏米、黑米、燕麦、糙米，五种粗粮一次配齐。',
   },
 ]

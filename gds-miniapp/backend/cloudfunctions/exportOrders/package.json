@@ -1,0 +1,10 @@
+{
+  "name": "exportOrders",
+  "version": "1.0.0",
+  "description": "admin 导出订单数据 → xlsx 文件存云存储，返回 fileID",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "node-xlsx": "^0.21.0"
+  }
+}

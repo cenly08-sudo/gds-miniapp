@@ -1,0 +1,9 @@
+{
+  "name": "createBooking",
+  "version": "1.0.0",
+  "description": "院子预定：房态二次校验 + 写 orders（mock 阶段可省略）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

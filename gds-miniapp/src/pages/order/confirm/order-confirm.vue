@@ -46,6 +46,9 @@
         {{ submitting ? '提交中…' : '提交订单' }}
       </view>
     </view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -146,6 +149,8 @@ async function submit() {
 function goFoods() {
   uni.navigateTo({ url: '/pages/food/index/food-index' })
 }
+
+const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 
 onShareAppMessage(() => ({
   title: '耕读社 · 确认订单',
@@ -282,6 +287,27 @@ onShareAppMessage(() => ({
     &.disabled {
       opacity: 0.6;
     }
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 </style>

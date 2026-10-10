@@ -61,6 +61,10 @@
 
     <!-- 底部操作栏 -->
     <view v-if="food" class="footbar">
+      <view class="f-cart" @tap="goCart">
+        <text class="ico">🛒</text>
+        <text v-if="cartStore.totalCount" class="badge">{{ cartStore.totalCount > 99 ? '99+' : cartStore.totalCount }}</text>
+      </view>
       <view class="f-cs" @tap="contact">客服</view>
       <view class="f-actions">
         <view class="f-btn is-plain" @tap="openSku">加入购物车</view>
@@ -78,6 +82,11 @@
       @add-cart="onAddCart"
       @buy="onBuy"
     />
+
+    <!-- 回首页悬浮按钮（详情页任意位置一键回首页） -->
+    <view class="home-fab" @tap="goHome">
+      <text class="ico">🏠</text>
+    </view>
   </view>
 </template>
 
@@ -86,6 +95,7 @@ import { ref } from 'vue'
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { getFoodDetail } from '@/api/food'
 import { useCartStore } from '@/store/cart'
+import { requireRole } from '@/utils/auth'
 
 const cartStore = useCartStore()
 const id = ref('')
@@ -111,7 +121,16 @@ function openSku() {
   showSku.value = true
 }
 
+function goCart() {
+  uni.navigateTo({ url: '/pages/food/cart/food-cart' })
+}
+
+function goHome() {
+  uni.switchTab({ url: '/pages/index/index' })
+}
+
 function onAddCart(payload) {
+  if (!requireRole('order')) return
   const sku = (food.value.skus || []).find((s) => s.id === payload.skuId)
   cartStore.addItem({
     foodId: food.value.id,
@@ -128,6 +147,7 @@ function onAddCart(payload) {
 }
 
 function onBuy(payload) {
+  if (!requireRole('order')) return
   showSku.value = false
   uni.navigateTo({
     url: `/pages/order/confirm/order-confirm?foodId=${food.value.id}&skuId=${payload.skuId}&qty=${payload.qty}`,
@@ -318,7 +338,7 @@ onShareAppMessage(() => ({
 
   .b-desc {
     font-size: 27rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
     line-height: 1.8;
   }
 }
@@ -327,24 +347,49 @@ onShareAppMessage(() => ({
   height: 140rpx;
 }
 
-.footbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  padding: 14rpx 28rpx calc(14rpx + env(safe-area-inset-bottom));
-  background-color: #fff;
-  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
+  .footbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    padding: 14rpx 28rpx calc(14rpx + env(safe-area-inset-bottom));
+    background-color: #fff;
+    box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
 
-  .f-cs {
-    width: 110rpx;
-    text-align: center;
-    font-size: 24rpx;
-    color: $gds-text-sub;
-  }
+    .f-cart {
+      position: relative;
+      width: 88rpx;
+      text-align: center;
+
+      .ico {
+        font-size: 40rpx;
+      }
+
+      .badge {
+        position: absolute;
+        top: -6rpx;
+        right: 12rpx;
+        min-width: 30rpx;
+        height: 30rpx;
+        line-height: 30rpx;
+        padding: 0 6rpx;
+        border-radius: 999rpx;
+        background-color: #d9534f;
+        color: #fff;
+        font-size: 20rpx;
+        text-align: center;
+      }
+    }
+
+    .f-cs {
+      width: 110rpx;
+      text-align: center;
+      font-size: 24rpx;
+      color: $gds-text-light;
+    }
 
   .f-actions {
     flex: 1;
@@ -368,6 +413,26 @@ onShareAppMessage(() => ({
         margin-right: 20rpx;
       }
     }
+  }
+}
+
+/* 回首页悬浮按钮：详情页任意位置一键回首页，避开底部购买栏 */
+.home-fab {
+  position: fixed;
+  right: 28rpx;
+  bottom: calc(160rpx + env(safe-area-inset-bottom));
+  z-index: 80;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 999rpx;
+  background-color: rgba(46, 107, 79, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.2);
+
+  .ico {
+    font-size: 40rpx;
   }
 }
 </style>

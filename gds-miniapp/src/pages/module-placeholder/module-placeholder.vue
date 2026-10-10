@@ -26,6 +26,9 @@
       <view class="gds-btn is-plain" @tap="goPlaza">先去逛耕读广场</view>
       <view class="gds-btn" @tap="goHome">返回首页</view>
     </view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -141,14 +144,14 @@ const goHome = () => uni.switchTab({ url: '/pages/index/index' })
     .txt {
       flex: 1;
       font-size: 26rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       line-height: 1.6;
     }
   }
 
   .note {
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
     line-height: 1.7;
   }
 }
@@ -158,6 +161,27 @@ const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 
   .gds-btn {
     margin-bottom: 20rpx;
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 </style>

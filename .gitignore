@@ -1,30 +1,57 @@
-# WorkBuddy 内部目录
+# WorkBuddy 内部目录（开发记忆 + Skill 缓存，本地保留）
 .workbuddy/
 
 # 依赖
 **/node_modules/
+**/bower_components/
 
 # 构建产物
 **/dist/
 **/unpackage/
+**/build/
 
 # 编辑器/系统
 .hbuilderx/
 .idea/
 .vscode/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # 日志
 *.log
 npm-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
 # 本地配置/密钥
 *.local
 .env.local
 .env.*.local
-**/project.private.config.json
 
 # 微信开发者工具私有配置
 project.private.config.json
+
+# 后端敏感文件
+# .env 整体不进库（含 JWT_SECRET 等密钥）；开发者复制 .env.example 即可
+.env
+**/.env
+**/.env.*
+# 本地 SQLite 数据库（含个人钱包数据，不入库）
+**/data/*.db
+**/data/*.db-journal
+**/data/*.db-wal
+**/data/*.db-shm
+
+# OS 临时文件
+*~
+*.bak
+*.tmp
+*.temp
+
+# 不应提交的大型构建产物 / 临时报告（保留根目录 .md 报告）
+**/coverage/
+**/.cache/
+**/.temp/

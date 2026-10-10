@@ -53,6 +53,9 @@
 
     <gds-empty v-else-if="!loading" icon="📦" text="该分类暂无订单" />
     <view v-if="loading" class="loading">加载中…</view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -137,6 +140,8 @@ async function mockShip(o) {
 onLoad(() => load())
 onShow(() => load())
 onPullDownRefresh(() => load())
+
+const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 </script>
 
 <style lang="scss" scoped>
@@ -159,7 +164,7 @@ onPullDownRefresh(() => load())
     text-align: center;
     padding: 26rpx 0;
     font-size: 27rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
     position: relative;
 
     &.active {
@@ -271,7 +276,7 @@ onPullDownRefresh(() => load())
 
       &.is-plain {
         background-color: #fff;
-        color: $gds-text-sub;
+        color: $gds-text-light;
         border: 2rpx solid #d8d4c8;
       }
     }
@@ -283,5 +288,26 @@ onPullDownRefresh(() => load())
   font-size: 22rpx;
   color: $gds-text-light;
   padding: 30rpx 0;
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
+  }
 }
 </style>

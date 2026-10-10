@@ -2,7 +2,10 @@
   <view class="gds-page space">
     <!-- 顶部背景 + 个人信息 -->
     <view class="header">
-      <view class="header-bg" />
+      <!-- 顶部背景：优先用户自定义 spaceBg（未设置时用渐变 fallback） -->
+      <view class="header-bg" :style="user.spaceBg ? `background-image: url('${user.spaceBg}'); background-size: cover; background-position: center;` : ''" @tap="changeBg">
+        <view v-if="!user.spaceBg" class="header-tip">📷 点击上传个人空间背景</view>
+      </view>
       <gds-navbar fixed :solid="navSolid" :title="navSolid ? '我的空间' : ''">
         <view v-if="!navSolid" class="nav-title">
           <text>我的空间</text>
@@ -107,6 +110,7 @@ import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { getMyPosts } from '@/api/user'
 import { toggleLike as apiToggleLike } from '@/api/post'
+import { requireRole } from '@/utils/auth'
 
 const appStore = useAppStore()
 const userStore = useUserStore()
@@ -152,6 +156,7 @@ onPageScroll((e) => {
 })
 
 async function onLike(p) {
+  if (!requireRole('interact')) return
   try {
     const res = await apiToggleLike(p.id)
     const target = myPosts.value.find((x) => x.id === p.id)
@@ -190,10 +195,36 @@ function editProfile() {
 }
 
 const toast = (t) => uni.showToast({ title: t, icon: 'none' })
-const goPostEdit = () => uni.navigateTo({ url: '/pages/post-edit/post-edit' })
+const goPostEdit = () => {
+  if (!requireRole('post')) return
+  uni.navigateTo({ url: '/pages/post-edit/post-edit' })
+}
 const goDetail = (p) => uni.navigateTo({ url: `/pages/post-detail/post-detail?id=${p.id}` })
 const goMine = () => uni.switchTab({ url: '/pages/mine/mine' })
 const goTab = (url) => uni.switchTab({ url })
+
+function changeBg() {
+  // #ifdef MP-WEIXIN
+  uni.chooseImage({
+    count: 1,
+    sizeType: ['compressed'],
+    success: async (res) => {
+      const path = res.tempFilePaths[0]
+      // mock 阶段直接更新 userInfo.spaceBg；后端图床就绪后改 wx.uploadFile
+      userStore.patchUser({ spaceBg: path })
+      try {
+        await (await import('@/api/user')).updateUserProfile({ spaceBg: path })
+        uni.showToast({ title: '背景已更新', icon: 'success' })
+      } catch (e) {
+        uni.showToast({ title: '保存失败', icon: 'none' })
+      }
+    },
+  })
+  // #endif
+  // #ifdef H5
+  uni.showToast({ title: 'H5 暂未支持', icon: 'none' })
+  // #endif
+}
 
 onShareAppMessage(() => ({
   title: `${user.value.nickname} 的耕读空间`,
@@ -218,6 +249,16 @@ onShareAppMessage(() => ({
     height: 460rpx;
     background: linear-gradient(160deg, #2e6b4f 0%, #3f7d5d 60%, #5c8f73 100%);
     border-radius: 0 0 40rpx 40rpx;
+  }
+  .header-tip {
+    position: absolute;
+    right: 24rpx;
+    bottom: 16rpx;
+    font-size: 20rpx;
+    color: rgba(255, 255, 255, 0.78);
+    background: rgba(0, 0, 0, 0.25);
+    padding: 6rpx 16rpx;
+    border-radius: 999rpx;
   }
 }
 
@@ -377,7 +418,7 @@ onShareAppMessage(() => ({
 
     .q-name {
       font-size: 22rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
     }
   }
 }

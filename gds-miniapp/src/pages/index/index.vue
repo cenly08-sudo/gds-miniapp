@@ -11,9 +11,15 @@
     <!-- 顶部 hero（透明导航时作为背景） -->
     <view class="hero" :style="{ paddingTop: appStore.navTotalHeight + 'px' }">
       <view class="hero-bg" />
-      <view class="search" @tap="goSearch">
-        <text class="ico">🔍</text>
-        <text class="ph">搜食材 / 院子 / 帖子</text>
+      <view class="search-row">
+        <view class="search" @tap="goSearch">
+          <text class="ico">🔍</text>
+          <text class="ph">搜食材 / 院子 / 帖子</text>
+        </view>
+        <view class="cart-entry" @tap="goCart">
+          <text class="ico">🛒</text>
+          <text v-if="cartStore.totalCount" class="badge">{{ cartStore.totalCount > 99 ? '99+' : cartStore.totalCount }}</text>
+        </view>
       </view>
     </view>
 
@@ -97,6 +103,7 @@
 
       <view class="footer-tip">
         <text>耕读社 · 内容聚人 · 食材变现 · 小院承载线下</text>
+        <text v-if="USE_MOCK" class="demo-role">演示身份：{{ roleLabel }} · 去「我的」可切换</text>
       </view>
     </view>
   </view>
@@ -106,11 +113,18 @@
 import { ref, computed } from 'vue'
 import { onLoad, onShow, onPullDownRefresh, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useAppStore } from '@/store/app'
+import { useUserStore } from '@/store/user'
+import { USE_MOCK } from '@/env'
+import { requireRole } from '@/utils/auth'
+import { useCartStore } from '@/store/cart'
 import { getPosts, toggleLike as apiToggleLike } from '@/api/post'
 import { getFoods } from '@/api/food'
 import { getYards } from '@/api/yard'
 
 const appStore = useAppStore()
+const userStore = useUserStore()
+const cartStore = useCartStore()
+const roleLabel = computed(() => userStore.roleLabel)
 
 const navSolid = ref(false)
 const plazaPosts = ref([])
@@ -177,9 +191,13 @@ function goSearch() {
 }
 
 const goPlaza = () => uni.switchTab({ url: '/pages/plaza/plaza' })
-const goPostEdit = () => uni.navigateTo({ url: '/pages/post-edit/post-edit' })
+const goPostEdit = () => {
+  if (!requireRole('post')) return
+  uni.navigateTo({ url: '/pages/post-edit/post-edit' })
+}
 const goFoods = () => uni.navigateTo({ url: '/pages/food/index/food-index' })
 const goYards = () => uni.navigateTo({ url: '/pages/yard/index/yard-index' })
+const goCart = () => uni.navigateTo({ url: '/pages/food/cart/food-cart' })
 
 function goPostDetail(p) {
   uni.navigateTo({ url: `/pages/post-detail/post-detail?id=${p.id}` })
@@ -194,6 +212,7 @@ function goYardDetail(y) {
 }
 
 async function onLike(p) {
+  if (!requireRole('interact')) return
   try {
     const res = await apiToggleLike(p.id)
     const target = plazaPosts.value.find((x) => x.id === p.id)
@@ -255,10 +274,18 @@ onShareTimeline(() => ({
     border-radius: 0 0 36rpx 36rpx;
   }
 
+  .search-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: 0 28rpx;
+  }
+
   .search {
     position: relative;
     z-index: 2;
-    margin: 0 28rpx;
+    flex: 1;
     height: 76rpx;
     border-radius: 999rpx;
     background-color: rgba(255, 255, 255, 0.95);
@@ -275,6 +302,41 @@ onShareTimeline(() => ({
     .ph {
       font-size: 26rpx;
       color: $gds-text-light;
+    }
+  }
+
+  .cart-entry {
+    position: relative;
+    z-index: 2;
+    margin-left: 18rpx;
+    width: 76rpx;
+    height: 76rpx;
+    flex-shrink: 0;
+    border-radius: 999rpx;
+    background-color: rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.08);
+
+    .ico {
+      font-size: 36rpx;
+    }
+
+    .badge {
+      position: absolute;
+      top: -4rpx;
+      right: -4rpx;
+      min-width: 32rpx;
+      height: 32rpx;
+      line-height: 32rpx;
+      padding: 0 6rpx;
+      border-radius: 999rpx;
+      background-color: #d9534f;
+      color: #fff;
+      font-size: 20rpx;
+      text-align: center;
+      box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.2);
     }
   }
 }
@@ -475,9 +537,15 @@ onShareTimeline(() => ({
   padding: 50rpx 0 20rpx;
 
   text {
+    display: block;
     font-size: 22rpx;
     color: $gds-text-light;
     letter-spacing: 1rpx;
+  }
+
+  .demo-role {
+    margin-top: 12rpx;
+    color: $gds-primary;
   }
 }
 </style>

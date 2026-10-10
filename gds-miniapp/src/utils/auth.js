@@ -8,6 +8,7 @@
 import { USE_MOCK } from '@/env'
 import { setToken, setUserInfo, getToken, getUserInfo, clearToken, clearUserInfo } from '@/utils/storage'
 import { loginApi } from '@/api/user'
+import { ROLE_PERMISSIONS, ROLE_LABELS } from '@/constants'
 
 /**
  * 静默登录（进入 App 即调用，不弹授权）
@@ -39,8 +40,38 @@ export async function silentLogin() {
   }
 }
 
-/** 是否已登录 */
-export const isLogin = () => !!getToken()
+/** 是否已登录（基于角色，游客=guest 视为未登录） */
+export const isLogin = () => {
+  const u = getUserInfo()
+  return !!(u && u.role && u.role !== 'guest')
+}
+
+/** 当前角色 */
+export const currentRole = () => {
+  const u = getUserInfo()
+  return (u && u.role) || 'guest'
+}
+
+/**
+ * 角色权限守卫：检查当前角色是否拥有某权限点。
+ * 无权限时弹提示（游客引导登录，其他角色提示无权限），返回 false。
+ * @param {string} perm 权限点：post | review | manageYard | manageMember | dashboard | order | book | interact
+ * @returns {boolean} 是否放行
+ */
+export function requireRole(perm, opts = {}) {
+  const role = currentRole()
+  const allowed = (ROLE_PERMISSIONS[role] || []).includes(perm)
+  if (allowed) return true
+  const isGuest = role === 'guest'
+  uni.showModal({
+    title: opts.title || (isGuest ? '需要登录' : '暂无权限'),
+    content: opts.content || (isGuest ? '该功能需要先登录，是否立即登录？' : '当前角色（' + (ROLE_LABELS[role] || '游客') + '）暂无该操作权限'),
+    success: ({ confirm }) => {
+      if (confirm && isGuest) silentLogin()
+    },
+  })
+  return false
+}
 
 /** 退出登录 */
 export function logout() {

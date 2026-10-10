@@ -40,6 +40,23 @@
       <view class="row"><text class="k">下单时间</text><text class="v">{{ $fmt.formatDateTime(order.createdAt) }}</text></view>
     </view>
 
+    <!-- 物流信息（已发货后展示） -->
+    <view v-if="order.status === 'shipped' && (order.expressCompany || order.expressNo)" class="block express">
+      <view class="row">
+        <text class="k">物流公司</text>
+        <text class="v">{{ order.expressCompany || '—' }}</text>
+      </view>
+      <view class="row">
+        <text class="k">运单号</text>
+        <text class="v mono">{{ order.expressNo || '—' }}</text>
+        <text class="copy" @tap="copyExpressNo">复制</text>
+      </view>
+      <view class="row">
+        <text class="k">物流状态</text>
+        <text class="v tip">商品已发出 · 暂未对接物流查询，请凭运单号到 {{ order.expressCompany || '快递公司' }} 官网或小程序查询</text>
+      </view>
+    </view>
+
     <!-- 进度时间线 -->
     <view class="block timeline" v-if="timeline.length">
       <view v-for="(t, i) in timeline" :key="i" class="tl-item">
@@ -67,6 +84,9 @@
         <view class="btn" @tap="confirmReceive">确认收货</view>
       </template>
     </view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -117,6 +137,8 @@ onLoad((opt) => {
 
 onPullDownRefresh(() => reload())
 
+const goHome = () => uni.switchTab({ url: '/pages/index/index' })
+
 async function goPay() {
   try {
     const res = await requestPayment(order.value)
@@ -157,6 +179,15 @@ async function mockShip() {
   await shipOrder(id.value)
   uni.showToast({ title: '已模拟发货', icon: 'success' })
   reload()
+}
+
+function copyExpressNo() {
+  const no = order.value && order.value.expressNo
+  if (!no) return
+  uni.setClipboardData({
+    data: no,
+    success: () => uni.showToast({ title: '运单号已复制', icon: 'none' }),
+  })
 }
 </script>
 
@@ -199,7 +230,7 @@ async function mockShip() {
     display: block;
     margin-top: 8rpx;
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
   }
 }
 
@@ -267,7 +298,7 @@ async function mockShip() {
     display: flex;
     justify-content: space-between;
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
     padding: 8rpx 0;
 
     &.total {
@@ -298,7 +329,52 @@ async function mockShip() {
     }
 
     .v {
-      color: $gds-text-sub;
+      color: $gds-text-light;
+    }
+  }
+}
+
+.express {
+  background: linear-gradient(180deg, #f9f7f1 0%, $gds-card 100%);
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 25rpx;
+    padding: 8rpx 0;
+
+    .k {
+      width: 140rpx;
+      color: $gds-text-light;
+      flex-shrink: 0;
+    }
+
+    .v {
+      flex: 1;
+      color: $gds-text-light;
+
+      &.mono {
+        font-family: 'Courier New', monospace;
+        letter-spacing: 1rpx;
+      }
+
+      &.tip {
+        color: $gds-text-light;
+        font-size: 22rpx;
+        line-height: 1.5;
+      }
+    }
+
+    .copy {
+      margin-left: 12rpx;
+      padding: 4rpx 16rpx;
+      border-radius: 999rpx;
+      background: $gds-primary-light;
+      color: $gds-primary;
+      font-size: 22rpx;
+      font-weight: 600;
+      flex-shrink: 0;
     }
   }
 }
@@ -368,9 +444,30 @@ async function mockShip() {
 
     &.is-plain {
       background-color: #fff;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       border: 2rpx solid #d8d4c8;
     }
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 </style>

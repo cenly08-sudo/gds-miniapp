@@ -155,6 +155,9 @@
       <view class="btn-plain" @tap="saveDraft">存草稿</view>
       <view class="btn-main" :class="{ disabled: !canPublish }" @tap="publish">发布</view>
     </view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -166,6 +169,8 @@ import { getFoods } from '@/api/food'
 import { getYards } from '@/api/yard'
 import { TOPICS } from '@/constants'
 import { getDraft, setDraft, clearDraft } from '@/utils/storage'
+import { requireRole } from '@/utils/auth'
+import { checkText } from '@/utils/security'
 
 const musicSources = [
   { key: 'library', name: '平台曲库' },
@@ -199,6 +204,11 @@ let yardsPool = []
 const canPublish = computed(() => form.title.trim().length > 0 || form.content.trim().length > 0)
 
 onLoad(async () => {
+  if (!requireRole('post')) {
+    uni.showToast({ title: '无发帖权限', icon: 'none' })
+    setTimeout(() => uni.navigateBack(), 800)
+    return
+  }
   // 恢复草稿
   const draft = getDraft()
   if (draft) {
@@ -231,6 +241,8 @@ watch(
 onUnload(() => {
   clearTimeout(draftTimer)
 })
+
+const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 
 function switchMusicSource(key) {
   musicSource.value = key
@@ -303,6 +315,12 @@ async function publish() {
   }
   if (musicSource.value === 'upload' && form.audio && !copyrightPromise.value) {
     uni.showToast({ title: '上传音乐需先勾选版权承诺', icon: 'none' })
+    return
+  }
+  // 内容安全校验（提审前必接）
+  const sec = await checkText(`${form.title}\n${form.content}`)
+  if (!sec.pass) {
+    uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
     return
   }
   uni.showLoading({ title: '发布中…', mask: true })
@@ -449,7 +467,7 @@ async function publish() {
     text-align: center;
     padding: 16rpx 0;
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
     border-radius: 10rpx;
 
     &.active {
@@ -511,7 +529,7 @@ async function publish() {
 
     .up-txt {
       font-size: 26rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
     }
   }
 
@@ -523,7 +541,7 @@ async function publish() {
     .p-txt {
       flex: 1;
       font-size: 22rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       line-height: 1.6;
       margin-left: 8rpx;
 
@@ -649,6 +667,27 @@ async function publish() {
     &.disabled {
       background-color: #cfcfcf;
     }
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 </style>

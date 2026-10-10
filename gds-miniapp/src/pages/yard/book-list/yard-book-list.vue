@@ -51,6 +51,9 @@
         <text class="s-txt">还没有预定记录</text>
         <view class="s-btn" @tap="goYards">去逛逛小院</view>
       </view>
+
+      <!-- 回首页 -->
+      <view class="home-fab" @tap="goHome">🏠</view>
     </view>
   </view>
 </template>
@@ -116,6 +119,8 @@ function goYards() {
   uni.navigateTo({ url: '/pages/yard/index/yard-index' })
 }
 
+const goHome = () => uni.switchTab({ url: '/pages/index/index' })
+
 onShow(() => {
   appStore.initSystemInfo && appStore.initSystemInfo()
   load()
@@ -141,7 +146,7 @@ onShow(() => {
     padding: 12rpx 30rpx;
     margin-right: 16rpx;
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
     background-color: $gds-card;
     border-radius: 999rpx;
 
@@ -207,7 +212,7 @@ onShow(() => {
     .sub {
       display: block;
       font-size: 22rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       margin-top: 12rpx;
     }
 
@@ -261,6 +266,27 @@ onShow(() => {
     background: linear-gradient(90deg, $gds-primary, $gds-primary-deep);
     color: #fff;
     font-size: 28rpx;
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 </style>

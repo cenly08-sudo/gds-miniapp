@@ -32,8 +32,8 @@ exports.main = async (event) => {
   if (!contactName) throw new Error('缺少联系人姓名')
   if (!/^\d{11}$/.test(String(contactPhone || ''))) throw new Error('手机号格式不正确')
 
-  // ---- 取院子 ----
-  const yardRes = await db.collection(COLLECTION_YARDS).where({ yardId }).limit(1).get()
+  // ---- 取院子（只认 status=available，下架/已删除拒绝下单）----
+  const yardRes = await db.collection(COLLECTION_YARDS).where({ yardId, status: 'available' }).limit(1).get()
   const yard = (yardRes.data || [])[0]
   if (!yard) throw new Error('院子不存在或已下架')
 
@@ -44,10 +44,21 @@ exports.main = async (event) => {
     .get()
 
   const conflicts = (bookedRes.data || []).filter(b => {
+    // 同一用户的同院子同区间订单不算冲突（允许补件/修改），但一期场景下基本不重复提交
+    if (b.openid === OPENID && b.startDate === startDate && b.endDate === endDate) return false
     return !(endDate <= b.startDate || startDate >= b.endDate)
   })
   if (conflicts.length) {
     throw new Error('该时间段已被预订，请更换时间段')
+  }
+
+  // ---- 防重复提交：同一用户、同一院子、同一区间已有 pending/confirmed 单则拒绝 ----
+  const dupRes = await db.collection(COLLECTION_BOOKINGS)
+    .where({ openid: OPENID, yardId, startDate, endDate, status: _.in(['pending', 'confirmed']) })
+    .limit(1)
+    .get()
+  if ((dupRes.data || []).length) {
+    throw new Error('您已提交过相同时段的预订申请，请勿重复提交')
   }
 
   // ---- 落库 ----

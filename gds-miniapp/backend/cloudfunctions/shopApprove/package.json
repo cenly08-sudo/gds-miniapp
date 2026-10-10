@@ -1,0 +1,9 @@
+{
+  "name": "shopApprove",
+  "version": "1.0.0",
+  "description": "admin 审核店铺申请（通过 / 拒绝）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,16 +1,60 @@
 <script setup>
 import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
+import { bindInviter } from '@/api/user'
 
-onLaunch(() => {
+/** 同一次 session 内只提示一次 */
+let inviterPrompted = false
+
+/** 读取启动/显示参数里的 inviter，邀请码 → 弹窗确认 → 绑定推荐人 */
+async function handleInviter() {
+  if (inviterPrompted) return
+  let inviter = ''
+  try {
+    const launch = wx.getLaunchOptionsSync && wx.getLaunchOptionsSync()
+    if (launch && launch.query) inviter = launch.query.inviter || ''
+  } catch (e) {
+    /* ignore */
+  }
+  if (!inviter) return
+  inviterPrompted = true
+
+  const userStore = useUserStore()
+  // 已绑定过就不弹
+  const inviterId = userStore.userInfo && userStore.userInfo.inviterId
+  if (inviterId) return
+
+  uni.showModal({
+    title: '邀请确认',
+    content: `你通过「${inviter}」的邀请进入，是否接受他的推荐关系？接受后，他能在你后续消费时获得分享奖励。`,
+    confirmText: '接受',
+    cancelText: '暂不接受',
+    success: async (r) => {
+      if (!r.confirm) return
+      try {
+        await bindInviter(inviter)
+        uni.showToast({ title: '已接受邀请', icon: 'success' })
+        // 刷新 user 信息（inviterId 落地）
+        userStore.silentLogin()
+      } catch (e) {
+        uni.showToast({ title: e.message || '绑定失败', icon: 'none' })
+      }
+    },
+  })
+}
+
+onLaunch(async () => {
   console.log('[gds] App Launch')
   // 静默登录（mock 阶段直接给一个本地用户；真实阶段走 uni.login + 后端 code2session）
   const userStore = useUserStore()
-  userStore.silentLogin()
+  await userStore.silentLogin()
+  handleInviter()
 })
 
 onShow(() => {
   console.log('[gds] App Show')
+  // 热启动时也检查 inviter（用户从分享链接再次进入）
+  handleInviter()
 })
 
 onHide(() => {

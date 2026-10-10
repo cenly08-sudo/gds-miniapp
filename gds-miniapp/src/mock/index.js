@@ -10,6 +10,16 @@ import mockYards from './yards'
 import { mockUser, mockMyPosts } from './user'
 import { PLAZA_THRESHOLD } from '@/constants'
 
+/** 提现门槛（分）— 50 元 */
+const WITHDRAW_THRESHOLD = 5000
+
+/** 计算单笔分享奖励：商家让利比例 × 30%，商家未让利则返回 0（依用户需求） */
+const calcShareRebate = (food) => {
+  if (!food || !food.shareRebateRate || food.shareRebateRate <= 0) return 0
+  // 按商品总价计算（而非单件单价），需要总价作为参数
+  return Math.floor(food.subtotal * food.shareRebateRate * 0.3)
+}
+
 const clone = (v) => JSON.parse(JSON.stringify(v))
 
 // 可变副本：让点赞、发帖等写操作在本次会话内"看起来是真的"
@@ -22,6 +32,68 @@ const yardComments = {}
 yards.forEach((y) => {
   yardComments[y.id] = clone(y.commentList || [])
 })
+
+// 食材全部归属到当前 mockUser 名下（演示用：所有商品都视为"我开的店"）
+foods.forEach((f) => {
+  f.createdBy = mockUser.id
+  f.shopStatus = 'open'
+})
+// 院子归属：按 ownerType 把 ownerId 也填上（mock 阶段全部归 u1000，方便后台看自己院子）
+yards.forEach((y) => {
+  y.ownerId = y.ownerId || mockUser.id
+})
+
+/* ---------------- 扩展：店铺申请 / 操作日志 / 钱包流水 ---------------- */
+// 店铺申请队列
+const MOCK_SHOP_APPS = [
+  { id: 'sa1', userId: 'u1002', name: '小李健康食材', category: '健康食材', contact: '13900001002', intro: '做云南野生菌的，想加入平台', licenseUrl: '', status: 'pending', createdAt: Date.now() - 2 * 86400000 },
+  { id: 'sa2', userId: 'u1003', name: '王姐的米', category: '健康食材', contact: '13900001003', intro: '自家种的大米', licenseUrl: '', status: 'pending', createdAt: Date.now() - 1 * 86400000 },
+]
+// 操作日志（admin 端可见）
+const MOCK_LOGS = [
+  { id: 'l1', actor: 'u1000', actorName: '大卫哥哥', action: '审核通过帖子', target: 'p1003', createdAt: Date.now() - 5 * 3600000 },
+  { id: 'l2', actor: 'u1000', actorName: '大卫哥哥', action: '上下架商品', target: 'f3002', createdAt: Date.now() - 4 * 3600000 },
+  { id: 'l3', actor: 'u1000', actorName: '大卫哥哥', action: '发货', target: 'o1003', createdAt: Date.now() - 2 * 3600000 },
+  { id: 'l4', actor: 'u1000', actorName: '大卫哥哥', action: '确认收货', target: 'o1002', createdAt: Date.now() - 1 * 3600000 },
+]
+// 钱包流水（按时间倒序显示）
+const MOCK_WALLET_LEDGER = []
+
+/** 记录操作日志（写入 MOCK_LOGS） */
+const pushLog = (action, target = '') => {
+  MOCK_LOGS.unshift({
+    id: 'l' + Date.now() + Math.floor(Math.random() * 1000),
+    actor: mockUser.id,
+    actorName: mockUser.nickname,
+    action,
+    target,
+    createdAt: Date.now(),
+  })
+  // 演示期保留 100 条
+  if (MOCK_LOGS.length > 100) MOCK_LOGS.length = 100
+}
+
+/** 写一条钱包流水 + 更新余额（金额单位：分） */
+const appendLedger = ({ type, amount, memo }) => {
+  const before = mockUser.wallet.pending
+  MOCK_WALLET_LEDGER.unshift({
+    id: 'wl' + Date.now() + Math.floor(Math.random() * 1000),
+    type,                              // reward / withdraw / refund
+    amount,                            // 正数入账、负数出账
+    before,
+    after: Math.max(0, before + amount),
+    memo,
+    createdAt: Date.now(),
+  })
+  if (type === 'reward' || type === 'refund') {
+    mockUser.wallet.pending = Math.max(0, before + amount)
+    if (amount > 0) mockUser.wallet.total += amount
+  } else if (type === 'withdraw') {
+    mockUser.wallet.pending = Math.max(0, before + amount)
+    if (amount < 0) mockUser.wallet.withdrawn += -amount
+  }
+  if (MOCK_WALLET_LEDGER.length > 200) MOCK_WALLET_LEDGER.length = 200
+}
 let bookings = []
 let bookingSeq = 5000
 
@@ -50,6 +122,18 @@ const heatOf = (p) => p.views + p.likes * 2 + p.shares * 3
 const qualifyPlaza = (p) =>
   p.likes >= PLAZA_THRESHOLD || p.shares >= PLAZA_THRESHOLD || p.views >= PLAZA_THRESHOLD
 
+/** 管理后台演示数据：成员 / 用户 */
+const MOCK_MEMBERS = [
+  { id: 'u1001', name: '耕读小院·青山', role: 'owner', community: '青山社区', joinedAt: Date.now() - 86400000 * 40, posts: 12, status: '正常' },
+  { id: 'u1002', name: '社员小李', role: 'member', community: '青山社区', joinedAt: Date.now() - 86400000 * 20, posts: 3, status: '正常' },
+  { id: 'u1003', name: '社员王姐', role: 'member', community: '书院社区', joinedAt: Date.now() - 86400000 * 12, posts: 5, status: '正常' },
+  { id: 'u1004', name: '待审申请人', role: 'member', community: '—', joinedAt: Date.now() - 86400000 * 2, posts: 0, status: '待审核' },
+]
+const MOCK_USERS = [
+  { id: 'u1000', name: '大卫哥哥', role: 'admin', phone: '138****0000', posts: 8, banned: false },
+  ...MOCK_MEMBERS.map((m) => ({ id: m.id, name: m.name, role: m.role, phone: '139****' + m.id.slice(-4), posts: m.posts, banned: false })),
+]
+
 const routes = [
   /* ---------------- 用户 ---------------- */
   {
@@ -69,6 +153,68 @@ const routes = [
     method: 'PUT',
     pattern: /^\/users\/me$/,
     handler: ({ data }) => Object.assign(mockUser, data, { id: mockUser.id }),
+  },
+  /* 邀请信息：邀请码 + 已邀请人数 + 累计奖励（统计历史订单 shareRebateAmount） */
+  {
+    method: 'GET',
+    pattern: /^\/users\/me\/invite$/,
+    handler: () => {
+      const totalInviteReward = orders
+        .filter((o) => o.shareRebateAmount > 0)
+        .reduce((s, o) => s + o.shareRebateAmount, 0)
+      return {
+        inviteCode: mockUser.inviteCode,
+        inviteUrl: `pages/index/index?inviter=${mockUser.inviteCode}`,
+        inviterId: mockUser.inviterId || '',
+        invitedCount: mockMyPosts.length, // mock 演示用真实字段：已邀请人=自己发帖被浏览的次数无意义，这里借代 0
+        // 真实环境：另建 MOCK_INVITED 数组记录被邀请的 user id
+        totalInviteReward,
+        wallet: clone(mockUser.wallet || { pending: 0, total: 0, withdrawn: 0 }),
+      }
+    },
+  },
+  /* 绑定推荐人（一次性） */
+  {
+    method: 'POST',
+    pattern: /^\/users\/me\/bind-inviter$/,
+    handler: ({ data }) => {
+      if (mockUser.inviterId) {
+        return { __error: true, code: 409, message: '已绑定过推荐人，不可更换' }
+      }
+      const code = (data && data.inviteCode) || ''
+      if (!code) return { __error: true, code: 400, message: '邀请码不能为空' }
+      if (code === mockUser.inviteCode) {
+        return { __error: true, code: 400, message: '不能填写自己的邀请码' }
+      }
+      // mock 阶段：直接记为 inviterId（真实环境应调 GET /users?inviteCode=code 拿 user id）
+      mockUser.inviterId = `inviter-of-${code}`
+      return clone({ inviterId: mockUser.inviterId })
+    },
+  },
+  /* 提现申请（满 50 元） */
+  {
+    method: 'POST',
+    pattern: /^\/users\/me\/wallet\/withdraw$/,
+    handler: ({ data = {} }) => {
+      const amount = Math.max(0, Number(data.amount) || 0)
+      if (amount < WITHDRAW_THRESHOLD) {
+        return { __error: true, code: 400, message: `提现金额需满 ${WITHDRAW_THRESHOLD / 100} 元` }
+      }
+      const pending = (mockUser.wallet && mockUser.wallet.pending) || 0
+      if (amount > pending) {
+        return { __error: true, code: 400, message: '可提现余额不足' }
+      }
+      // 模拟扣减 + 累计
+      mockUser.wallet.pending -= amount
+      mockUser.wallet.withdrawn = (mockUser.wallet.withdrawn || 0) + amount
+      return {
+        success: true,
+        withdrawAmount: amount,
+        pending: mockUser.wallet.pending,
+        withdrawn: mockUser.wallet.withdrawn,
+        message: '已提交提现申请，预计 1-3 个工作日到账',
+      }
+    },
   },
   {
     method: 'GET',
@@ -222,6 +368,7 @@ const routes = [
         const sku = f && (f.skus || []).find((s) => s.id === it.skuId)
         const price = sku ? sku.price : f ? f.price : 0
         const qty = Math.max(1, Number(it.qty) || 1)
+        const subtotal = price * qty
         return {
           foodId: it.foodId,
           name: f ? f.name : '商品',
@@ -230,16 +377,37 @@ const routes = [
           skuName: sku ? sku.name : '',
           price,
           qty,
-          subtotal: price * qty,
+          subtotal,
+          // 分享奖励：商家让利 × 30%，无让利=0
+          shareRebate: f ? calcShareRebate({ ...f, subtotal }) : 0,
         }
       })
       const totalAmount = items.reduce((s, it) => s + it.subtotal, 0)
+      // 整单累计分享奖励（邀请者实际到账金额）
+      const totalShareRebate = items.reduce((s, it) => s + (it.shareRebate || 0), 0)
       if (!items.length) return { __error: true, code: 400, message: '订单中没有商品' }
+
+      // 订单 owner：取本单第一件商品的创建人作为店铺主
+      const firstFood = foods.find((x) => x.id === data.items[0].foodId)
+      const ownerId = firstFood ? firstFood.createdBy : mockUser.id
+
+      // 推荐关系：取本次请求的 inviterId（如有）作为本次订单的邀请人
+      // 一次性绑定：mockUser.inviterId 未设置时才生效
+      let inviterId = data.inviterId || ''
+      if (inviterId && !mockUser.inviterId) {
+        mockUser.inviterId = inviterId
+      }
+      // 实际订单上的邀请人：取已绑定的
+      const effectiveInviter = mockUser.inviterId || inviterId || ''
+
       const order = {
         id: 'o' + orderSeq++,
         orderNo: 'GD' + Date.now(),
         items,
         totalAmount,
+        ownerId,                              // 店铺主 userId（决定哪个 owner 能在后台看到这单）
+        inviterId: effectiveInviter,          // 邀请人 user id（用于结算）
+        shareRebateAmount: totalShareRebate,  // 实际分享奖励金额（分）
         address: data.address || { name: '', phone: '', detail: '' },
         remark: data.remark || '',
         payMethod: data.payMethod || 'wechat',
@@ -277,6 +445,11 @@ const routes = [
       if (o.status !== 'unpaid') return { __error: true, code: 409, message: '订单状态异常，无法支付' }
       o.status = 'paid'
       o.paidAt = Date.now()
+      // 分享奖励入账（统一走 appendLedger，方便流水页展示）
+      if (o.shareRebateAmount && o.shareRebateAmount > 0) {
+        appendLedger({ type: 'reward', amount: o.shareRebateAmount, memo: `订单 ${o.orderNo} 分享奖励` })
+      }
+      pushLog('支付订单', o.orderNo)
       return clone(o)
     },
   },
@@ -295,12 +468,15 @@ const routes = [
   {
     method: 'POST',
     pattern: /^\/orders\/([^/]+)\/ship$/,
-    handler: ({ params }) => {
+    handler: ({ params, data = {} }) => {
       const o = orders.find((x) => x.id === params[0])
       if (!o) return { __error: true, code: 404, message: '订单不存在' }
       if (o.status !== 'paid') return { __error: true, code: 409, message: '仅「待发货」订单可发货' }
       o.status = 'shipped'
       o.shippedAt = Date.now()
+      o.expressCompany = data.expressCompany || '顺丰速运'
+      o.expressNo = data.expressNo || ('SF' + Math.floor(100000000 + Math.random() * 899999999))
+      pushLog('发货', o.orderNo)
       return clone(o)
     },
   },
@@ -313,6 +489,7 @@ const routes = [
       if (o.status !== 'shipped') return { __error: true, code: 409, message: '订单尚未发货，无法确认收货' }
       o.status = 'done'
       o.doneAt = Date.now()
+      pushLog('确认收货', o.orderNo)
       return clone(o)
     },
   },
@@ -412,11 +589,14 @@ const routes = [
     handler: ({ data = {} }) => {
       const y = yards.find((x) => x.id === data.yardId)
       if (!y) return { __error: true, code: 404, message: '院子不存在' }
+      // 院满/下架的不可下单（与页面「已订满」角标一致）
+      if (y.available === false) return { __error: true, code: 409, message: '该院子已订满，请更换院子或时段' }
       const booking = {
         id: 'b' + bookingSeq++,
         yardId: y.id,
         yardName: y.name,
         cover: y.cover,
+        ownerId: y.ownerId,                          // 院主 userId（决定哪个 owner 在后台看这单）
         period: data.period || 'month',
         startDate: data.startDate || '',
         months: data.months || 1,
@@ -436,6 +616,423 @@ const routes = [
     method: 'GET',
     pattern: /^\/bookings$/,
     handler: () => bookings.map(clone),
+  },
+
+  /* ---------------- 管理后台 ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/posts$/,
+    handler: ({ data = {} }) => {
+      const { status } = data
+      let list = posts.map((p) => ({ ...clone(p), status: p.status || 'pending' }))
+      if (status && status !== 'all') list = list.filter((p) => (p.status || 'pending') === status)
+      return list.sort((a, b) => b.createdAt - a.createdAt)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/posts\/([^/]+)\/approve$/,
+    handler: ({ params }) => {
+      const p = posts.find((x) => x.id === params[0])
+      if (!p) return { __error: true, code: 404, message: '帖子不存在' }
+      p.status = 'approved'
+      p.pinned = false
+      return { id: p.id, status: p.status }
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/posts\/([^/]+)\/reject$/,
+    handler: ({ params }) => {
+      const p = posts.find((x) => x.id === params[0])
+      if (!p) return { __error: true, code: 404, message: '帖子不存在' }
+      p.status = 'rejected'
+      return { id: p.id, status: p.status }
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/posts\/([^/]+)\/pin$/,
+    handler: ({ params }) => {
+      const p = posts.find((x) => x.id === params[0])
+      if (!p) return { __error: true, code: 404, message: '帖子不存在' }
+      p.pinned = !p.pinned
+      return { id: p.id, pinned: p.pinned }
+    },
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/mgmt\/posts\/([^/]+)$/,
+    handler: ({ params }) => {
+      const i = posts.findIndex((x) => x.id === params[0])
+      if (i < 0) return { __error: true, code: 404, message: '帖子不存在' }
+      posts.splice(i, 1)
+      return { id: params[0] }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/yards$/,
+    handler: () => yards.map((y) => ({ ...clone(y), onShelf: y.onShelf !== false })),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/yards\/([^/]+)\/toggle-shelf$/,
+    handler: ({ params }) => {
+      const y = yards.find((x) => x.id === params[0])
+      if (!y) return { __error: true, code: 404, message: '院子不存在' }
+      y.onShelf = y.onShelf === false
+      return { id: y.id, onShelf: y.onShelf }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/goods$/,
+    handler: () => foods.map((f) => ({ ...clone(f), onShelf: f.onShelf !== false })),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/goods\/([^/]+)\/toggle-shelf$/,
+    handler: ({ params }) => {
+      const f = foods.find((x) => x.id === params[0])
+      if (!f) return { __error: true, code: 404, message: '商品不存在' }
+      f.onShelf = f.onShelf === false
+      pushLog(f.onShelf ? '上架商品' : '下架商品', f.name)
+      return { id: f.id, onShelf: f.onShelf }
+    },
+  },
+  /* 商品管理：详情 / 更新 / 新建（后台独立接口，便于将来权限分离） */
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/goods\/([^/]+)$/,
+    handler: ({ params }) => {
+      const f = foods.find((x) => x.id === params[0])
+      if (!f) return { __error: true, code: 404, message: '商品不存在' }
+      return clone(f)
+    },
+  },
+  {
+    method: 'PUT',
+    pattern: /^\/mgmt\/goods\/([^/]+)$/,
+    handler: ({ params, data = {} }) => {
+      const f = foods.find((x) => x.id === params[0])
+      if (!f) return { __error: true, code: 404, message: '商品不存在' }
+      const allow = ['name', 'category', 'price', 'originPrice', 'unit', 'stock', 'origin', 'spec', 'tags', 'desc', 'onShelf', 'isGroup', 'groupPrice', 'groupMin']
+      allow.forEach((k) => {
+        if (data[k] !== undefined) f[k] = data[k]
+      })
+      if (typeof data.cover === 'string' && data.cover) {
+        f.images = [data.cover, ...((f.images || []).slice(1))]
+      }
+      return clone(f)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/goods$/,
+    handler: ({ data = {} }) => {
+      const id = 'f' + (4000 + foods.length)
+      const f = {
+        id,
+        name: data.name || '新商品',
+        category: data.category || 'gonggang',
+        price: Number(data.price) || 0,
+        originPrice: Number(data.originPrice) || 0,
+        unit: data.unit || '份',
+        stock: Number(data.stock) || 0,
+        origin: data.origin || '',
+        spec: data.spec || '',
+        images: data.cover ? [data.cover] : [`https://picsum.photos/seed/${id}/640/640`],
+        tags: data.tags || [],
+        cert: { org: '勤邦检测', reportNo: '', items: '' },
+        reports: data.testReport ? [{ title: '勤邦检测', org: '勤邦检测', reportNo: '', date: '', result: '合格', items: data.testReport }] : [],
+        skus: [{ id: id + '-s1', name: '默认规格', price: Number(data.price) || 0, stock: Number(data.stock) || 0 }],
+        isGroup: !!data.isGroup,
+        groupPrice: Number(data.groupPrice) || 0,
+        groupMin: Number(data.groupMin) || 0,
+        desc: data.desc || '',
+        onShelf: data.onShelf !== false,
+        sales: 0,
+      }
+      foods.unshift(f)
+      return clone(f)
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/members$/,
+    handler: () => clone(MOCK_MEMBERS),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/members\/([^/]+)\/role$/,
+    handler: ({ params, data }) => {
+      const m = MOCK_MEMBERS.find((x) => x.id === params[0])
+      if (!m) return { __error: true, code: 404, message: '成员不存在' }
+      m.role = data.role || m.role
+      return clone(m)
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/dashboard$/,
+    handler: () => ({
+      posts: posts.length,
+      yards: yards.length,
+      goods: foods.length,
+      orders: orders.length,
+      bookings: bookings.length,
+      gmv: orders.filter((o) => o.status !== 'closed').reduce((s, o) => s + (o.totalAmount || 0), 0),
+      pendingBookings: bookings.filter((b) => b.status === 'pending').length,
+      pendingOrders: orders.filter((o) => o.status === 'paid').length,
+      pendingPosts: posts.filter((p) => (p.status || 'pending') === 'pending').length,
+      pendingShopApps: MOCK_SHOP_APPS.filter((a) => a.status === 'pending').length,
+    }),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/users$/,
+    handler: () => clone(MOCK_USERS),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/users\/([^/]+)\/ban$/,
+    handler: ({ params }) => {
+      const u = MOCK_USERS.find((x) => x.id === params[0])
+      if (!u) return { __error: true, code: 404, message: '用户不存在' }
+      u.banned = !u.banned
+      return clone(u)
+    },
+  },
+  /* ---------------- 后台订单管理 ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/orders$/,
+    handler: ({ data = {} }) => {
+      let list = orders.slice()
+      if (data.status) list = list.filter((o) => o.status === data.status)
+      // scope=self：owner/member 仅看自己店铺+院子的订单
+      // （mock 阶段所有商品的 ownerId 都是 u1000，所以 self 几乎等于全部；admin 看全量）
+      if (data.scope === 'self' && mockUser.role !== 'admin') {
+        list = list.filter((o) => o.ownerId === mockUser.id)
+      }
+      return list.map(clone).sort((a, b) => b.createdAt - a.createdAt)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/orders\/([^/]+)\/ship$/,
+    handler: ({ params, data = {} }) => {
+      const o = orders.find((x) => x.id === params[0])
+      if (!o) return { __error: true, code: 404, message: '订单不存在' }
+      if (o.status !== 'paid') return { __error: true, code: 409, message: '仅「待发货」订单可发货' }
+      o.status = 'shipped'
+      o.shippedAt = Date.now()
+      o.expressCompany = data.expressCompany || '顺丰速运'
+      o.expressNo = data.expressNo || ('SF' + Math.floor(100000000 + Math.random() * 899999999))
+      return clone(o)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/orders\/([^/]+)\/confirm-receive$/,
+    handler: ({ params }) => {
+      const o = orders.find((x) => x.id === params[0])
+      if (!o) return { __error: true, code: 404, message: '订单不存在' }
+      if (o.status !== 'shipped') return { __error: true, code: 409, message: '订单尚未发货，无法确认收货' }
+      o.status = 'done'
+      o.doneAt = Date.now()
+      return clone(o)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/orders\/([^/]+)\/close$/,
+    handler: ({ params }) => {
+      const o = orders.find((x) => x.id === params[0])
+      if (!o) return { __error: true, code: 404, message: '订单不存在' }
+      if (o.status !== 'unpaid') return { __error: true, code: 409, message: '仅「待支付」订单可关闭' }
+      o.status = 'closed'
+      o.closedAt = Date.now()
+      pushLog('关闭订单', o.orderNo)
+      return clone(o)
+    },
+  },
+
+  /* ---------------- admin：店铺申请审核 ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/admin\/shop-apps$/,
+    handler: ({ data = {} }) => {
+      let list = MOCK_SHOP_APPS.slice()
+      if (data.status) list = list.filter((a) => a.status === data.status)
+      return list.map(clone)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/admin\/shop-apps\/([^/]+)\/approve$/,
+    handler: ({ params }) => {
+      const a = MOCK_SHOP_APPS.find((x) => x.id === params[0])
+      if (!a) return { __error: true, code: 404, message: '申请不存在' }
+      if (a.status !== 'pending') return { __error: true, code: 409, message: '该申请已处理' }
+      a.status = 'approved'
+      a.approvedAt = Date.now()
+      // 把通过申请的用户店铺状态改成 open
+      const u = MOCK_USERS.find((x) => x.id === a.userId)
+      if (u) u.shopStatus = 'open'
+      pushLog('审核通过店铺申请', a.name)
+      return clone(a)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/admin\/shop-apps\/([^/]+)\/reject$/,
+    handler: ({ params, data = {} }) => {
+      const a = MOCK_SHOP_APPS.find((x) => x.id === params[0])
+      if (!a) return { __error: true, code: 404, message: '申请不存在' }
+      if (a.status !== 'pending') return { __error: true, code: 409, message: '该申请已处理' }
+      a.status = 'rejected'
+      a.rejectedAt = Date.now()
+      a.rejectReason = data.reason || '资质不符'
+      const u = MOCK_USERS.find((x) => x.id === a.userId)
+      if (u) u.shopStatus = 'rejected'
+      pushLog('拒绝店铺申请', a.name)
+      return clone(a)
+    },
+  },
+
+  /* ---------------- 店铺申请（普通用户提交） ---------------- */
+  {
+    method: 'POST',
+    pattern: /^\/users\/me\/shop-apply$/,
+    handler: ({ data = {} }) => {
+      if (mockUser.shopStatus === 'pending') return { __error: true, code: 409, message: '你已有待审申请，请等待审核' }
+      if (mockUser.shopStatus === 'open') return { __error: true, code: 409, message: '你已开通店铺' }
+      const app = {
+        id: 'sa' + Date.now(),
+        userId: mockUser.id,
+        name: data.name || mockUser.nickname + '的店',
+        category: data.category || '健康食材',
+        contact: data.contact || '',
+        intro: data.intro || '',
+        licenseUrl: data.licenseUrl || '',
+        status: 'pending',
+        createdAt: Date.now(),
+      }
+      MOCK_SHOP_APPS.unshift(app)
+      mockUser.shopStatus = 'pending'
+      mockUser.shopInfo = { ...(mockUser.shopInfo || {}), ...data }
+      pushLog('提交店铺申请', app.name)
+      return clone(app)
+    },
+  },
+
+  /* ---------------- 钱包流水 ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/wallet\/ledger$/,
+    handler: () => MOCK_WALLET_LEDGER.map(clone),
+  },
+
+  /* ---------------- admin：操作日志 ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/admin\/logs$/,
+    handler: () => MOCK_LOGS.map(clone),
+  },
+
+  /* ---------------- admin：订单导出 ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/admin\/orders\/export$/,
+    handler: ({ data = {} }) => {
+      pushLog('导出订单数据', data.range || 'all')
+      // mock：返回下载元数据（真实环境会返回 xlsx URL）
+      return {
+        url: '',
+        filename: `耕读社订单_${data.range || 'all'}_${new Date().toISOString().slice(0, 10)}.xlsx`,
+        count: orders.length,
+        generatedAt: Date.now(),
+        note: '后端就绪后此处返回真实 xlsx 下载链接（mock 仅占位）',
+      }
+    },
+  },
+
+  /* ---------------- mgmt：院子 CRUD（admin 也能用） ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/yards$/,
+    handler: ({ data = {} }) => {
+      let list = yards.slice()
+      if (data.scope === 'self') list = list.filter((y) => y.ownerId === mockUser.id)
+      return list.map(clone)
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/mgmt\/yards\/([^/]+)$/,
+    handler: ({ params }) => {
+      const y = yards.find((x) => x.id === params[0])
+      if (!y) return { __error: true, code: 404, message: '院子不存在' }
+      return clone(y)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/yards$/,
+    handler: ({ data = {} }) => {
+      const id = 'y' + (2000 + yards.length)
+      const y = {
+        id,
+        name: data.name || '新院子',
+        type: data.type || 'villa',
+        city: data.city || '',
+        area: data.area || '',
+        cover: data.cover || `https://picsum.photos/seed/${id}/800/600`,
+        images: data.images || [data.cover || `https://picsum.photos/seed/${id}/800/600`],
+        tags: data.tags || [],
+        priceWeek: Number(data.priceWeek) || 0,
+        priceMonth: Number(data.priceMonth) || 0,
+        priceYear: Number(data.priceYear) || 0,
+        ownerType: data.ownerType || '园主',
+        ownerId: mockUser.id,
+        copy: data.copy || '',
+        bgm: data.bgm || '',
+        onShelf: data.onShelf !== false,
+        available: true,
+        likes: 0,
+        shares: 0,
+        comments: 0,
+        liked: false,
+        createdAt: Date.now(),
+      }
+      yards.unshift(y)
+      pushLog('上架院子', y.name)
+      return clone(y)
+    },
+  },
+  {
+    method: 'PUT',
+    pattern: /^\/mgmt\/yards\/([^/]+)$/,
+    handler: ({ params, data = {} }) => {
+      const y = yards.find((x) => x.id === params[0])
+      if (!y) return { __error: true, code: 404, message: '院子不存在' }
+      Object.assign(y, data, { id: y.id, ownerId: y.ownerId })
+      pushLog('编辑院子', y.name)
+      return clone(y)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/mgmt\/yards\/([^/]+)\/toggle-shelf$/,
+    handler: ({ params }) => {
+      const y = yards.find((x) => x.id === params[0])
+      if (!y) return { __error: true, code: 404, message: '院子不存在' }
+      y.onShelf = y.onShelf === false
+      pushLog(y.onShelf ? '上架院子' : '下架院子', y.name)
+      return { id: y.id, onShelf: y.onShelf }
+    },
   },
 ]
 

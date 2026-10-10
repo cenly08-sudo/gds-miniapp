@@ -46,13 +46,21 @@ async function checkAvailability(args) {
     const conflicts = await fetchConflicts(yardId, startDate, endDate)
     const available = conflicts.length === 0
 
-    // 若不可订，给出建议时间段：从最后一个冲突区间的次日开始，住同样天数
+    // 若不可订，给出建议时间段：取最后一段冲突的结束日 +1 作为起点（用户通常希望最早可入住）
     let suggestedRanges = []
     if (!available) {
       const stay = daysBetween(startDate, endDate) || 30
-      const latestEnd = conflicts.map(function (c) { return c.endDate }).sort().pop()
-      const s1 = addDays(latestEnd, 1)
-      suggestedRanges = [humanDate(s1) + ' 起，住 ' + stay + ' 天']
+      const sorted = conflicts.slice().sort(function (a, b) {
+        return a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : 0
+      })
+      // 建议 1：从今天起顺延 stay 天（避开所有历史冲突之外的空闲期）
+      const today = new Date()
+      const ts = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0')
+      const s0 = addDays(ts, 1)
+      suggestedRanges.push(humanDate(s0) + ' 起，住 ' + stay + ' 天（避开当前冲突）')
+      // 建议 2：最晚冲突结束次日
+      const latestEnd = sorted[sorted.length - 1].endDate
+      suggestedRanges.push(humanDate(addDays(latestEnd, 1)) + ' 起，住 ' + stay + ' 天（最晚冲突之后）')
     }
 
     const days = daysBetween(startDate, endDate)

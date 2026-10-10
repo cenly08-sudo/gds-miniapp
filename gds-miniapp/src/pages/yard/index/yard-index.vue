@@ -25,6 +25,12 @@
       </view>
     </view>
 
+    <!-- 上架院子（管理员 / 社长专属） -->
+    <view v-if="userStore.can('manageYard')" class="mgmt-bar" @tap="goMgmt">
+      <text class="m-ico">＋</text>
+      <text class="m-txt">上架院子（管理员 / 社长）</text>
+    </view>
+
     <view class="list" :style="{ marginTop: filterH + 'px' }">
       <view v-if="list.length" class="waterfall">
         <view class="col">
@@ -60,6 +66,9 @@
       <view v-if="loading" class="loading">加载中…</view>
       <view v-else-if="!hasMore && list.length" class="nomore">— 没有更多了 —</view>
     </view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -67,10 +76,13 @@
 import { ref, computed } from 'vue'
 import { onLoad, onShow, onPageScroll, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dcloudio/uni-app'
 import { useAppStore } from '@/store/app'
+import { useUserStore } from '@/store/user'
 import { getYards, toggleLike } from '@/api/yard'
 import { YARD_TYPES } from '@/constants'
+import { requireRole } from '@/utils/auth'
 
 const appStore = useAppStore()
+const userStore = useUserStore()
 
 const navSolid = ref(false)
 const type = ref('all')
@@ -139,7 +151,14 @@ function goImmersive(y) {
   uni.navigateTo({ url: `/pages/yard/immersive/yard-immersive?id=${y.id}` })
 }
 
+function goMgmt() {
+  uni.navigateTo({
+    url: `/pages/module-placeholder/module-placeholder?module=mgmt&name=${encodeURIComponent('上架院子')}`,
+  })
+}
+
 async function onLike(y) {
+  if (!requireRole('interact')) return
   try {
     const res = await toggleLike(y.id)
     const target = list.value.find((x) => x.id === y.id)
@@ -154,6 +173,10 @@ async function onLike(y) {
 
 function onSearch() {
   uni.showToast({ title: '搜索即将上线', icon: 'none' })
+}
+
+function goHome() {
+  uni.switchTab({ url: '/pages/index/index' })
 }
 
 onLoad(() => {
@@ -228,7 +251,7 @@ onShareTimeline(() => ({
       margin-right: 14rpx;
       border-radius: 999rpx;
       background-color: $gds-card;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       font-size: 25rpx;
 
       &.active {
@@ -244,7 +267,7 @@ onShareTimeline(() => ({
     align-items: center;
     margin-left: 12rpx;
     font-size: 25rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
 
     .arr {
       margin-left: 6rpx;
@@ -275,6 +298,54 @@ onShareTimeline(() => ({
     font-size: 22rpx;
     color: $gds-text-light;
     padding: 30rpx 0;
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.mgmt-bar {
+  display: flex;
+  align-items: center;
+  margin: 16rpx 28rpx 0;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(90deg, rgba(46, 107, 79, 0.12), rgba(200, 161, 90, 0.12));
+
+  .m-ico {
+    width: 44rpx;
+    height: 44rpx;
+    line-height: 44rpx;
+    text-align: center;
+    border-radius: 50%;
+    background-color: $gds-primary;
+    color: #fff;
+    font-size: 32rpx;
+    margin-right: 16rpx;
+  }
+
+  .m-txt {
+    font-size: 25rpx;
+    color: $gds-primary;
+    font-weight: 600;
   }
 }
 </style>

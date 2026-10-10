@@ -2,6 +2,7 @@
   <view class="gds-empty">
     <text class="icon">{{ icon }}</text>
     <text class="text">{{ text }}</text>
+    <text v-if="subText" class="sub">{{ subText }}</text>
     <view v-if="btnText" class="btn" @tap="$emit('action')">{{ btnText }}</view>
   </view>
 </template>
@@ -10,6 +11,7 @@
 defineProps({
   icon: { type: String, default: '🌾' },
   text: { type: String, default: '暂无内容' },
+  subText: { type: String, default: '' },
   btnText: { type: String, default: '' },
 })
 defineEmits(['action'])
@@ -32,7 +34,19 @@ defineEmits(['action'])
   .text {
     font-size: 26rpx;
     color: $gds-text-light;
-    margin-bottom: 32rpx;
+    margin-bottom: 12rpx;
+  }
+
+  .sub {
+    font-size: 22rpx;
+    color: #c0392b;
+    background: rgba(192, 57, 43, 0.06);
+    padding: 8rpx 18rpx;
+    border-radius: 8rpx;
+    margin-bottom: 24rpx;
+    text-align: center;
+    line-height: 1.5;
+    max-width: 600rpx;
   }
 
   .btn {

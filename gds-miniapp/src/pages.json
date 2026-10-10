@@ -118,6 +118,104 @@
         "navigationBarTitleText": "我的预定",
         "navigationStyle": "custom"
       }
+    },
+    {
+      "path": "pages/mgmt/index/mgmt-index",
+      "style": {
+        "navigationBarTitleText": "管理后台"
+      }
+    },
+    {
+      "path": "pages/mgmt/posts/mgmt-posts",
+      "style": {
+        "navigationBarTitleText": "内容管理"
+      }
+    },
+    {
+      "path": "pages/mgmt/yards/mgmt-yards",
+      "style": {
+        "navigationBarTitleText": "院子管理"
+      }
+    },
+    {
+      "path": "pages/mgmt/orders/mgmt-orders",
+      "style": {
+        "navigationBarTitleText": "订单管理",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/mgmt/goods-edit/mgmt-goods-edit",
+      "style": {
+        "navigationBarTitleText": "编辑商品",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mgmt/goods/mgmt-goods",
+      "style": {
+        "navigationBarTitleText": "商品管理"
+      }
+    },
+    {
+      "path": "pages/mgmt/members/mgmt-members",
+      "style": {
+        "navigationBarTitleText": "成员管理"
+      }
+    },
+    {
+      "path": "pages/mgmt/dashboard/mgmt-dashboard",
+      "style": {
+        "navigationBarTitleText": "数据看板"
+      }
+    },
+    {
+      "path": "pages/mgmt/users/mgmt-users",
+      "style": {
+        "navigationBarTitleText": "用户管理"
+      }
+    },
+    {
+      "path": "pages/mgmt/settings/mgmt-settings",
+      "style": {
+        "navigationBarTitleText": "系统设置"
+      }
+    },
+    {
+      "path": "pages/mgmt/profile/mgmt-profile",
+      "style": {
+        "navigationBarTitleText": "个人信息"
+      }
+    },
+    {
+      "path": "pages/mgmt/wallet-detail/mgmt-wallet-detail",
+      "style": {
+        "navigationBarTitleText": "钱包流水"
+      }
+    },
+    {
+      "path": "pages/mgmt/shop-apply/mgmt-shop-apply",
+      "style": {
+        "navigationBarTitleText": "店铺资质申请"
+      }
+    },
+    {
+      "path": "pages/mgmt/shops/mgmt-shops",
+      "style": {
+        "navigationBarTitleText": "店铺申请审核"
+      }
+    },
+    {
+      "path": "pages/mgmt/yard-edit/mgmt-yard-edit",
+      "style": {
+        "navigationBarTitleText": "上架院子"
+      }
+    },
+    {
+      "path": "pages/mgmt/logs/mgmt-logs",
+      "style": {
+        "navigationBarTitleText": "操作日志"
+      }
     }
   ],
   "tabBar": {

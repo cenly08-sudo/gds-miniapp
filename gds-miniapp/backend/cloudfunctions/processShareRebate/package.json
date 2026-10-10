@@ -1,0 +1,9 @@
+{
+  "name": "processShareRebate",
+  "version": "1.0.0",
+  "description": "订单支付后异步处理分享奖励（推荐使用：放在 wx.cloud.callFunction 触发，参数 = 订单 id）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

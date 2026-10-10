@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { silentLogin as loginFlow, logout as logoutFlow, isLogin as checkLogin } from '@/utils/auth'
 import { getUserInfo, setUserInfo } from '@/utils/storage'
+import { ROLE_LABELS, ROLE_PERMISSIONS, ROLE_BADGE } from '@/constants'
 
 export const useUserStore = defineStore('user', {
   state: () => ({
@@ -9,8 +10,19 @@ export const useUserStore = defineStore('user', {
   }),
 
   getters: {
-    isLogin: () => checkLogin(),
-    nickname: (s) => (s.userInfo && s.userInfo.nickname) || '未登录',
+    isLogin: (s) => !!(s.userInfo && s.userInfo.role && s.userInfo.role !== 'guest'),
+    // 角色
+    role: (s) => (s.userInfo && s.userInfo.role) || 'guest',
+    roleLabel: (s) => ROLE_LABELS[(s.userInfo && s.userInfo.role) || 'guest'] || '游客',
+    roleBadge: (s) => ROLE_BADGE[(s.userInfo && s.userInfo.role) || 'guest'] || ROLE_BADGE.guest,
+    isAdmin: (s) => (s.userInfo && s.userInfo.role) === 'admin',
+    isOwner: (s) => (s.userInfo && s.userInfo.role) === 'owner',
+    isMemberRole: (s) => (s.userInfo && s.userInfo.role) === 'member',
+    isGuest: (s) => (s.userInfo && s.userInfo.role) === 'guest',
+    /** 权限判定：can('post' | 'review' | 'manageYard' | 'manageMember' | 'dashboard' | 'order' | 'book' | 'interact') */
+    can: (s) => (perm) => (ROLE_PERMISSIONS[(s.userInfo && s.userInfo.role) || 'guest'] || []).includes(perm),
+    // 资料
+    nickname: (s) => (s.userInfo && s.userInfo.nickname) || '游客',
     avatar: (s) => (s.userInfo && s.userInfo.avatar) || '',
     bio: (s) => (s.userInfo && s.userInfo.bio) || '',
     level: (s) => (s.userInfo && s.userInfo.level) || '普通用户',
@@ -21,7 +33,8 @@ export const useUserStore = defineStore('user', {
   actions: {
     /** 进入 App 静默登录 */
     async silentLogin() {
-      if (this.userInfo && checkLogin()) return this.userInfo
+      // 已有本地态（含「游客」演示态）则不覆盖，避免退出演示后被自动登录
+      if (this.userInfo) return this.userInfo
       this.loading = true
       try {
         const u = await loginFlow()

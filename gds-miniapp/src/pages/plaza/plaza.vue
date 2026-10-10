@@ -52,6 +52,13 @@
       <text class="txt">浏览 / 点赞 / 分享 <text class="hl">任一 ≥ {{ threshold }}</text> 即自动进入广场</text>
     </view>
 
+    <!-- 内容审核台（管理员 / 社长专属） -->
+    <view v-if="userStore.can('review')" class="review-bar" @tap="goReview">
+      <text class="r-ico">🛡️</text>
+      <text class="r-txt">内容审核台 · 置顶 / 删除 / 加精</text>
+      <text class="r-arrow">›</text>
+    </view>
+
     <!-- 内容列表 -->
     <view class="list">
       <gds-post-card
@@ -89,8 +96,11 @@ import { onShow, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dc
 import { getPosts, toggleLike as apiToggleLike } from '@/api/post'
 import { TOPICS, PLAZA_SORTS, PLAZA_THRESHOLD } from '@/constants'
 import { useAppStore } from '@/store/app'
+import { useUserStore } from '@/store/user'
+import { requireRole } from '@/utils/auth'
 
 const appStore = useAppStore()
+const userStore = useUserStore()
 
 const list = ref([])
 const loading = ref(false)
@@ -174,6 +184,7 @@ function clearKeyword() {
 }
 
 async function onLike(p) {
+  if (!requireRole('interact')) return
   try {
     const res = await apiToggleLike(p.id)
     const target = list.value.find((x) => x.id === p.id)
@@ -192,7 +203,16 @@ async function onLike(p) {
 }
 
 const goDetail = (p) => uni.navigateTo({ url: `/pages/post-detail/post-detail?id=${p.id}` })
-const goPostEdit = () => uni.navigateTo({ url: '/pages/post-edit/post-edit' })
+const goPostEdit = () => {
+  if (!requireRole('post')) return
+  uni.navigateTo({ url: '/pages/post-edit/post-edit' })
+}
+
+function goReview() {
+  uni.navigateTo({
+    url: `/pages/module-placeholder/module-placeholder?module=mgmt&name=${encodeURIComponent('内容审核')}`,
+  })
+}
 
 onShareAppMessage(() => ({
   title: '耕读广场 · 优质耕读内容',
@@ -251,7 +271,7 @@ onShareAppMessage(() => ({
 
     .sort {
       font-size: 28rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       margin-right: 40rpx;
       padding-bottom: 8rpx;
       position: relative;
@@ -289,7 +309,7 @@ onShareAppMessage(() => ({
       border-radius: 999rpx;
       background-color: #f4f2ed;
       font-size: 24rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
 
       &.active {
         background-color: $gds-primary;
@@ -363,6 +383,32 @@ onShareAppMessage(() => ({
 
   &:active {
     transform: scale(0.94);
+  }
+}
+
+.review-bar {
+  display: flex;
+  align-items: center;
+  margin: 20rpx 28rpx 0;
+  padding: 18rpx 22rpx;
+  border-radius: 14rpx;
+  background: linear-gradient(90deg, rgba(46, 107, 79, 0.12), rgba(200, 161, 90, 0.12));
+
+  .r-ico {
+    font-size: 26rpx;
+    margin-right: 12rpx;
+  }
+
+  .r-txt {
+    flex: 1;
+    font-size: 24rpx;
+    color: $gds-primary;
+    font-weight: 600;
+  }
+
+  .r-arrow {
+    font-size: 30rpx;
+    color: $gds-primary;
   }
 }
 </style>

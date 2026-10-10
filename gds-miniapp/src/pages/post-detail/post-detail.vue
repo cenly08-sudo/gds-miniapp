@@ -63,6 +63,7 @@
           <view class="lc-txt">
             <text class="lc-name">{{ post.linkedGoods.name }}</text>
             <text class="lc-sub">耕读社 · 健康食材</text>
+            <text v-if="shareRebateRate" class="lc-rebate">分享得 {{ (shareRebateRate * 100).toFixed(0) }}% 商家让利</text>
           </view>
           <text v-if="post.linkedGoods.price" class="lc-price">¥{{ $fmt.formatPrice(post.linkedGoods.price) }}</text>
           <text class="lc-arrow">›</text>
@@ -134,7 +135,17 @@
       <text>加载中…</text>
     </view>
 
-    <gds-empty v-else icon="🌾" text="帖子不存在或已删除" btn-text="返回首页" @action="goHome" />
+    <gds-empty
+      v-else
+      icon="🌾"
+      text="帖子不存在或已删除"
+      :sub-text="`id: ${postId.value || '(空)'}${loadError ? '\n错误：' + loadError : ''}`"
+      btn-text="返回首页"
+      @action="goHome"
+    />
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -143,6 +154,11 @@ import { ref, computed } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getPostDetail, getComments, addComment, toggleLike as apiToggleLike, reportShare } from '@/api/post'
 import { TOPIC_MAP } from '@/constants'
+import { requireRole } from '@/utils/auth'
+import { checkText } from '@/utils/security'
+import { useUserStore } from '@/store/user'
+
+const userStore = useUserStore()
 
 const post = ref(null)
 const comments = ref([])
@@ -150,28 +166,46 @@ const loading = ref(true)
 const currentImg = ref(0)
 const commentBox = ref(false)
 const commentText = ref('')
-let postId = ''
+const postId = ref('')
+const loadError = ref(null)
 
 const topic = computed(() =>
   post.value ? TOPIC_MAP[post.value.topicKey] || { name: '耕读', color: '#2e6b4f' } : { name: '', color: '' }
 )
 
+/** 挂载商品的商家让利比例（0 表示无让利） */
+const shareRebateRate = computed(() => {
+  const lg = post.value && post.value.linkedGoods
+  return lg && lg.shareRebateRate && lg.shareRebateRate > 0 ? lg.shareRebateRate : 0
+})
+
 onLoad(async (options) => {
-  postId = options.id
-  if (!postId) {
+  console.log('[gds-post-detail] onLoad options:', options)
+  postId.value = options && options.id ? String(options.id) : ''
+  if (!postId.value) {
     loading.value = false
+    loadError.value = '未传入帖子 id'
     return
   }
+  // 先加载主帖（评论失败不影响主帖展示）
   try {
-    const [p, c] = await Promise.all([getPostDetail(postId), getComments(postId)])
+    const p = await getPostDetail(postId.value)
+    console.log('[gds-post-detail] getPostDetail ok:', p && p.id)
     post.value = p
-    comments.value = c || []
   } catch (e) {
-    console.warn('[gds] 帖子详情加载失败', e)
+    console.error('[gds-post-detail] getPostDetail 失败:', e, 'id:', postId.value)
+    loadError.value = (e && (e.message || e.code)) || '加载失败'
     post.value = null
-  } finally {
-    loading.value = false
   }
+  if (post.value) {
+    try {
+      comments.value = (await getComments(postId.value)) || []
+    } catch (e) {
+      console.warn('[gds-post-detail] getComments 失败（不影响主帖）:', e)
+      comments.value = []
+    }
+  }
+  loading.value = false
 })
 
 function onSwiperChange(e) {
@@ -183,8 +217,9 @@ function previewImage(i) {
 }
 
 async function onLike() {
+  if (!requireRole('interact')) return
   try {
-    const res = await apiToggleLike(postId)
+    const res = await apiToggleLike(postId.value)
     post.value.liked = res.liked
     post.value.likes = res.likes
     post.value.isInPlaza = res.isInPlaza
@@ -201,10 +236,17 @@ function focusComment() {
 }
 
 async function sendComment() {
+  if (!requireRole('interact')) return
   const text = commentText.value.trim()
   if (!text) return
+  // 内容安全校验（提审前必接）
+  const sec = await checkText(text)
+  if (!sec.pass) {
+    uni.showToast({ title: sec.reason || '评论不合规', icon: 'none' })
+    return
+  }
   try {
-    const c = await addComment(postId, text)
+    const c = await addComment(postId.value, text)
     comments.value.unshift(c)
     post.value.comments = (post.value.comments || 0) + 1
     commentText.value = ''
@@ -227,17 +269,20 @@ const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 
 onShareAppMessage(() => {
   // 分享计数（入池指标之一）
-  if (postId) reportShare(postId).catch(() => {})
+  if (postId.value) reportShare(postId.value).catch(() => {})
+  // 分享路径带 inviter（邀请人邀请码），让好友通过此链接下单时建立推荐关系
+  const inviter = (userStore.userInfo && userStore.userInfo.inviteCode) || ''
+  const inviterQuery = inviter ? `&inviter=${inviter}` : ''
   return {
     title: post.value ? post.value.title : '耕读社',
-    path: `/pages/post-detail/post-detail?id=${postId}`,
+    path: `/pages/post-detail/post-detail?id=${postId.value}${inviterQuery}`,
     imageUrl: post.value && post.value.images ? post.value.images[0] : '',
   }
 })
 
 onShareTimeline(() => ({
   title: post.value ? post.value.title : '耕读社',
-  query: `id=${postId}`,
+  query: `id=${postId.value}`,
   imageUrl: post.value && post.value.images ? post.value.images[0] : '',
 }))
 </script>
@@ -395,6 +440,14 @@ onShareTimeline(() => ({
       color: $gds-text-light;
       margin-top: 4rpx;
     }
+
+    .lc-rebate {
+      display: block;
+      font-size: 20rpx;
+      color: #d97706;
+      font-weight: 600;
+      margin-top: 6rpx;
+    }
   }
 
   .lc-price {
@@ -439,7 +492,7 @@ onShareTimeline(() => ({
     .c-name {
       display: block;
       font-size: 24rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       font-weight: 500;
     }
 
@@ -503,7 +556,7 @@ onShareTimeline(() => ({
 
     .a-ico {
       font-size: 34rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       line-height: 1;
     }
 
@@ -578,6 +631,27 @@ onShareTimeline(() => ({
   text {
     font-size: 26rpx;
     color: $gds-text-light;
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 </style>

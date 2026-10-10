@@ -12,6 +12,10 @@
           @confirm="onSearch"
         />
       </view>
+      <view class="cart-entry" @tap="goCart">
+        <text class="ico">🛒</text>
+        <text v-if="cartStore.totalCount" class="badge">{{ cartStore.totalCount > 99 ? '99+' : cartStore.totalCount }}</text>
+      </view>
     </view>
 
     <!-- 分类 -->
@@ -61,6 +65,9 @@
 
     <view v-if="loading" class="loading">加载中…</view>
     <view v-else-if="!hasMore && list.length" class="nomore">— 没有更多了 —</view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -69,8 +76,10 @@ import { ref } from 'vue'
 import { onLoad, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dcloudio/uni-app'
 import { FOOD_CATEGORIES } from '@/constants'
 import { getFoods } from '@/api/food'
+import { useCartStore } from '@/store/cart'
 
 const categories = FOOD_CATEGORIES
+const cartStore = useCartStore()
 const activeCat = ref('all')
 const keyword = ref('')
 const sort = ref('default')
@@ -131,6 +140,14 @@ function goDetail(f) {
   uni.navigateTo({ url: `/pages/food/detail/food-detail?id=${f.id}` })
 }
 
+function goCart() {
+  uni.navigateTo({ url: '/pages/food/cart/food-cart' })
+}
+
+function goHome() {
+  uni.switchTab({ url: '/pages/index/index' })
+}
+
 onLoad(() => load(true))
 
 onPullDownRefresh(() => load(true))
@@ -156,8 +173,11 @@ onShareAppMessage(() => ({
   z-index: 20;
   background-color: #fff;
   padding: 18rpx 28rpx;
+  display: flex;
+  align-items: center;
 
   .search-box {
+    flex: 1;
     display: flex;
     align-items: center;
     height: 72rpx;
@@ -176,6 +196,38 @@ onShareAppMessage(() => ({
       color: $gds-text;
     }
   }
+
+  .cart-entry {
+    position: relative;
+    margin-left: 18rpx;
+    width: 72rpx;
+    height: 72rpx;
+    flex-shrink: 0;
+    border-radius: 999rpx;
+    background-color: #f3f1ea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .ico {
+      font-size: 36rpx;
+    }
+
+    .badge {
+      position: absolute;
+      top: -4rpx;
+      right: -4rpx;
+      min-width: 30rpx;
+      height: 30rpx;
+      line-height: 30rpx;
+      padding: 0 6rpx;
+      border-radius: 999rpx;
+      background-color: #d9534f;
+      color: #fff;
+      font-size: 20rpx;
+      text-align: center;
+    }
+  }
 }
 
 .cat-bar {
@@ -189,7 +241,7 @@ onShareAppMessage(() => ({
     padding: 12rpx 30rpx;
     border-radius: 999rpx;
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
     background-color: #f3f1ea;
 
     &.active {
@@ -209,7 +261,7 @@ onShareAppMessage(() => ({
   .sort {
     margin-right: 44rpx;
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
 
     &.active {
       color: $gds-primary;
@@ -242,5 +294,26 @@ onShareAppMessage(() => ({
   font-size: 22rpx;
   color: $gds-text-light;
   padding: 30rpx 0;
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
+  }
 }
 </style>

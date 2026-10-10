@@ -95,6 +95,9 @@
         </view>
       </view>
     </view>
+
+    <!-- 回首页 -->
+    <view class="home-fab" @tap="goHome">🏠</view>
   </view>
 </template>
 
@@ -104,6 +107,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { useAppStore } from '@/store/app'
 import { getYardDetail, createBooking } from '@/api/yard'
 import { YARD_PERIODS } from '@/constants'
+import { requireRole } from '@/utils/auth'
 
 const appStore = useAppStore()
 
@@ -144,6 +148,7 @@ function onDate(e) {
 }
 
 async function submit() {
+  if (!requireRole('book')) return
   if (!startDate.value) {
     uni.showToast({ title: '请选择入住日期', icon: 'none' })
     return
@@ -185,6 +190,8 @@ function goImmersive() {
   done.value = false
   uni.redirectTo({ url: `/pages/yard/immersive/yard-immersive?id=${yardId.value}` })
 }
+
+const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 
 onLoad((options) => {
   appStore.initSystemInfo()
@@ -266,7 +273,7 @@ onLoad((options) => {
   .b-title {
     display: block;
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
     margin-bottom: 18rpx;
   }
 }
@@ -388,7 +395,7 @@ onLoad((options) => {
 
   .a-label {
     font-size: 26rpx;
-    color: $gds-text-sub;
+    color: $gds-text-light;
   }
 
   .a-num {
@@ -487,7 +494,7 @@ onLoad((options) => {
 
     .d-sub {
       font-size: 24rpx;
-      color: $gds-text-sub;
+      color: $gds-text-light;
       margin-top: 12rpx;
     }
 
@@ -520,6 +527,27 @@ onLoad((options) => {
         }
       }
     }
+  }
+}
+
+.home-fab {
+  position: fixed;
+  right: 30rpx;
+  bottom: 140rpx;
+  z-index: 60;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border: 1rpx solid #f0eee8;
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 </style>
