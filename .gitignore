@@ -39,6 +39,8 @@ project.private.config.json
 .env
 **/.env
 **/.env.*
+# 前端云开发密钥文件（含 CLOUD_ENV + AI Key/Base URL），复制 .env.example 即可
+**/src/env.js
 # 本地 SQLite 数据库（含个人钱包数据，不入库）
 **/data/*.db
 **/data/*.db-journal

@@ -1,5 +1,8 @@
 /**
- * 环境与开关配置
+ * 环境与开关配置（模板 · 不含任何密钥）
+ *
+ * 复制本文件为 env.js，按需填值：
+ *   cp src/env.example.js src/env.js
  *
  * 三种模式：
  *  1. USE_MOCK = true        → 全站走本地 mock（默认，骨架期/离线演示）
@@ -29,8 +32,14 @@ export const USE_MOCK = true
 /** 写操作（下单 / 订院子）是否走微信云函数（真实阶段开启） */
 export const USE_CLOUD = false
 
-/** 微信云开发环境 ID（USE_CLOUD 打开后填写） */
+/** 微信云开发环境 ID（USE_CLOUD 打开后填写）—— 申请方式见 README.md「AI 小程序成长计划」章节 */
 export const CLOUD_ENV = ''
+
+/** 腾讯云 CloudBase Base URL（混元模型 OpenAI 协议入口）—— 申请后在控制台 → AI → 快速开始页复制 */
+export const CLOUD_BASE_URL = 'https://YOUR-ENV-ID.api.tcloudbasegateway.com/v1/ai/cloudbase'
+
+/** 腾讯云 CloudBase API Key（混元模型鉴权）—— 控制台 → 环境管理 → API Key → 新建 */
+export const CLOUD_API_KEY = ''
 
 /** 请求超时（ms） */
 export const TIMEOUT = 15000
