@@ -1,18 +1,43 @@
 import request from '@/utils/request'
+import { USE_MOCK } from '@/env'
+import { cloudQuery } from '@/utils/cloud-query'
+import { cloudCall } from '@/utils/cloud'
+
+function mapOrder(doc) {
+  if (!doc) return doc
+  const { _id, ...rest } = doc
+  return { ...rest, id: _id }
+}
 
 /* ---------------- 订单管理（后台） ---------------- */
 
 /** 订单列表（可按 status 过滤：unpaid/paid/shipped/done/closed；scope=self 仅看自己店铺+院子） */
-export const getMgmtOrders = (params) => request({ url: '/mgmt/orders', data: params })
+export const getMgmtOrders = (params) => {
+  if (USE_MOCK) return request({ url: '/mgmt/orders', data: params })
+  const where = params && params.status ? { status: params.status } : {}
+  return cloudQuery('orders', { where, limit: 100 }).then((r) => ({
+    list: (r.list || []).map(mapOrder),
+    total: r.total || (r.list ? r.list.length : 0),
+  }))
+}
 
 /** 后台发货（待发货 → 已发货），data: { expressCompany, expressNo } */
-export const shipMgmtOrder = (id, data) => request({ url: `/mgmt/orders/${id}/ship`, method: 'POST', data })
+export const shipMgmtOrder = (id, data) => {
+  if (USE_MOCK) return request({ url: `/mgmt/orders/${id}/ship`, method: 'POST', data })
+  return cloudCall('orderAdmin', { action: 'ship', orderId: id, ...data })
+}
 
 /** 后台代客确认收货（已发货 → 已完成） */
-export const confirmReceiveMgmtOrder = (id) => request({ url: `/mgmt/orders/${id}/confirm-receive`, method: 'POST' })
+export const confirmReceiveMgmtOrder = (id) => {
+  if (USE_MOCK) return request({ url: `/mgmt/orders/${id}/confirm-receive`, method: 'POST' })
+  return cloudCall('orderAdmin', { action: 'confirmReceive', orderId: id })
+}
 
 /** 后台关闭订单（仅未支付） */
-export const closeMgmtOrder = (id) => request({ url: `/mgmt/orders/${id}/close`, method: 'POST' })
+export const closeMgmtOrder = (id) => {
+  if (USE_MOCK) return request({ url: `/mgmt/orders/${id}/close`, method: 'POST' })
+  return cloudCall('orderAdmin', { action: 'close', orderId: id })
+}
 
 /* ---------------- 商品管理（后台） ---------------- */
 

@@ -28,6 +28,7 @@ exports.main = async (event, context) => {
   await db.collection('bookings').add({
     data: {
       _id: id,
+      openid: OPENID,
       yard_id: yardId,
       yard_name: yardRes.data.name,
       cover: yardRes.data.cover,

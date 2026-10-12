@@ -1,6 +1,7 @@
 import request from '@/utils/request'
 import { USE_MOCK } from '@/env'
 import { cloudQuery } from '@/utils/cloud-query'
+import { cloudCall } from '@/utils/cloud'
 
 /** 小院列表 @param {object} params { type, keyword, sort, page, pageSize } */
 export const getYards = (params) =>
@@ -17,10 +18,19 @@ export const checkAvailability = (id, data) =>
   request({ url: `/yards/${id}/availability`, method: 'POST', data })
 
 /** 提交预定（一期：线下收款，后台人工确认） */
-export const createBooking = (data) => request({ url: '/bookings', method: 'POST', data })
+export const createBooking = (data) =>
+  USE_MOCK ? request({ url: '/bookings', method: 'POST', data }) : cloudCall('createBooking', data)
 
-/** 我的预定 */
-export const getMyBookings = () => request({ url: '/bookings' })
+/** 我的预定（按 openid 过滤，走云函数 myData） */
+export const getMyBookings = () => {
+  if (USE_MOCK) return request({ url: '/bookings' })
+  return cloudCall('myData', { collection: 'bookings' }).then((r) =>
+    (r.list || []).map((b) => {
+      const { _id, ...rest } = b
+      return { ...rest, id: _id }
+    })
+  )
+}
 
 /** 点赞 / 取消点赞 @returns { id, liked, likes } */
 export const toggleLike = (id) => request({ url: `/yards/${id}/like`, method: 'POST' })

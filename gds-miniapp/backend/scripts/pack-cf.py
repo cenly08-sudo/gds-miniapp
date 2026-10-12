@@ -1,4 +1,4 @@
-import zipfile, os
+import zipfile, os, shutil, json
 
 # pack-cf.py 位于 backend/scripts，往上三层即 gds-miniapp 根
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -6,20 +6,34 @@ base = os.path.join(ROOT, 'backend', 'cloudfunctions')
 out_dir = os.path.join(ROOT, 'backend', 'dist', 'cloudfunctions')
 os.makedirs(out_dir, exist_ok=True)
 
+# 每个云函数所需的文件清单；needs_shared=True 会把 _shared 目录合并进 zip（便于 require('./wxpay')）
 specs = {
-    'seedTestData': ['index.js', 'package.json', 'data.json'],
-    'dataQuery': ['index.js', 'package.json'],
-    'csSync': ['index.js', 'package.json'],
+    'seedTestData': {'files': ['index.js', 'package.json', 'data.json'], 'shared': False},
+    'dataQuery': {'files': ['index.js', 'package.json'], 'shared': False},
+    'csSync': {'files': ['index.js', 'package.json'], 'shared': False},
+    'createBooking': {'files': ['index.js', 'package.json'], 'shared': False},
+    'myData': {'files': ['index.js', 'package.json'], 'shared': False},
+    'orderCreate': {'files': ['index.js', 'package.json'], 'shared': False},
+    'orderPay': {'files': ['index.js', 'package.json'], 'shared': True},
+    'payNotify': {'files': ['index.js', 'package.json'], 'shared': True},
+    'orderAdmin': {'files': ['index.js', 'package.json'], 'shared': False},
 }
 
-for fn, files in specs.items():
+shared_dir = os.path.join(base, '_shared')
+
+for fn, spec in specs.items():
     src = os.path.join(base, fn)
     out = os.path.join(out_dir, fn + '.zip')
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-        for f in files:
+        for f in spec['files']:
             fp = os.path.join(src, f)
             if os.path.exists(fp):
                 z.write(fp, f)
             else:
                 print('MISSING', fp)
+        if spec['shared'] and os.path.isdir(shared_dir):
+            for sf in os.listdir(shared_dir):
+                sfp = os.path.join(shared_dir, sf)
+                if os.path.isfile(sfp):
+                    z.write(sfp, os.path.join('_shared', sf))
     print('zipped', out, os.path.getsize(out), 'bytes')

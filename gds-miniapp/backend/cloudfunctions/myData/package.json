@@ -1,0 +1,9 @@
+{
+  "name": "myData",
+  "version": "1.0.0",
+  "description": "耕读社我的订单/预定",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,18 +1,21 @@
 /**
  * 支付封装
  * - 骨架期（USE_MOCK）：不调微信支付，直接标记订单为已支付，便于走通全流程。
- * - 真实环境：服务端下发 prepay 参数，调 wx.requestPayment 拉起微信支付。
+ * - 真实环境：调用云函数 orderPay
+ *     · 商户号已配置 → 返回 prepay 参数，调 wx.requestPayment 拉起微信支付（真扣款）
+ *     · 商户号未配置（WX_PAY_ENABLED=false 或云函数无环境变量）→ 云端演示标记已支付，
+ *       仍返回 success，保证「没有支付号也能跑通下单→支付→发货」全链路
  *
- * ⚠️ 上线前置：需微信支付商户号 + 食品经营许可，并在小程序后台配置 request 合法域名。
- *    一期若资质未齐，可暂用「货到付款 / 线下转账」并在订单备注，二期再切真支付。
+ * ⚠️ 上线前置（支付号到手后）：见 src/config/payment.js 顶部说明。
  */
 import { USE_MOCK } from '@/env'
+import { cloudCall } from '@/utils/cloud'
 import { post } from '@/utils/request'
 
 /**
  * 请求支付
- * @param {object} order 订单对象（含 id / totalAmount）
- * @returns {Promise<{success:boolean, reason?:string}>}
+ * @param {object} order 订单对象（含 id）
+ * @returns {Promise<{success:boolean, reason?:string, demo?:boolean}>}
  */
 export async function requestPayment(order) {
   if (USE_MOCK) {
@@ -21,27 +24,32 @@ export async function requestPayment(order) {
     return { success: true }
   }
 
-  // === 真实环境接入点 ===
-  // 1) 服务端创建支付单，下发 prepay 参数
-  // const prepay = await post(`/orders/${order.id}/prepay`)
-  //   // 返回 { timeStamp, nonceStr, package, signType, paySign }
-  //
-  // 2) 拉起微信支付
-  // return new Promise((resolve) => {
-  //   uni.requestPayment({
-  //     timeStamp: prepay.timeStamp,
-  //     nonceStr: prepay.nonceStr,
-  //     package: prepay.package,
-  //     signType: prepay.signType, // 'RSA' | 'MD5'
-  //     paySign: prepay.paySign,
-  //     success: () => resolve({ success: true }),
-  //     fail: (err) => {
-  //       const cancelled = String(err.errMsg || '').includes('cancel')
-  //       resolve({ success: false, reason: cancelled ? 'cancelled' : 'failed' })
-  //     },
-  //   })
-  // })
+  // === 真实环境：云函数 orderPay 决定走真支付还是演示 ===
+  let r
+  try {
+    r = await cloudCall('orderPay', { orderId: order.id })
+  } catch (e) {
+    return { success: false, reason: 'cloud_error', message: (e && e.message) || '' }
+  }
 
-  // 占位：真实分支未开启时，禁止静默成功
-  return { success: false, reason: 'payment_not_configured' }
+  if (r.prepay) {
+    // 真支付：拉起微信支付
+    return await new Promise((resolve) => {
+      uni.requestPayment({
+        timeStamp: r.prepay.timeStamp,
+        nonceStr: r.prepay.nonceStr,
+        package: r.prepay.package,
+        signType: r.prepay.signType, // 'RSA'
+        paySign: r.prepay.paySign,
+        success: () => resolve({ success: true }),
+        fail: (err) => {
+          const cancelled = String((err && err.errMsg) || '').includes('cancel')
+          resolve({ success: false, reason: cancelled ? 'cancelled' : 'failed' })
+        },
+      })
+    })
+  }
+
+  // 未配置真支付：云端已标记已支付（演示）
+  return { success: true, demo: true }
 }
