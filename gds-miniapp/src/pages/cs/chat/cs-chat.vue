@@ -258,12 +258,12 @@ async function send() {
   }
 }
 
-/** 转人工客服：在会话内留一条系统提示，并拉起企微微信客服 */
+/** 转人工客服：在会话内留一条系统提示，再走 微信客服 → 真人客服兜底（有序列表） */
 function goHuman() {
   showTransfer.value = false
   messages.value.push({
     role: 'assistant',
-    content: '正在为你转接人工客服（企微微信客服）… 请在弹出的会话中描述你的问题。',
+    content: '正在为你转接人工客服～ 请按弹出的提示联系（微信客服或真人客服企微号）。',
   })
   scrollAnchor.value = 'anchor-bottom'
   persist()

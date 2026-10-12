@@ -1,6 +1,8 @@
 <template>
   <!-- 全局浮动客服入口（右下角，可收缩到侧边栏；客服会话页内自动隐藏） -->
   <gds-cs-fab />
+  <!-- 真人客服兜底弹层（按顺序：尹志辉首选 / 岑德东备选） -->
+  <gds-cs-agents />
 </template>
 
 <script setup>
