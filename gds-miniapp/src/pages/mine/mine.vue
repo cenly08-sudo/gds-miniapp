@@ -91,6 +91,11 @@
           <text class="c-name">我的点赞</text>
           <text class="c-arrow">›</text>
         </view>
+        <view class="cell" @tap="goTab('/pages/ai/chat/ai-chat')">
+          <text class="c-ico">🤖</text>
+          <text class="c-name">AI 助手 · 耕读小知</text>
+          <text class="c-arrow">›</text>
+        </view>
       </view>
 
       <!-- 设置 -->
@@ -108,9 +113,9 @@
           <text class="c-name">隐私政策与用户协议</text>
           <text class="c-arrow">›</text>
         </view>
-        <view class="cell" @tap="open({ name: '联系客服' })">
+        <view class="cell" @tap="open({ name: 'AI 客服', url: '/pages/cs/chat/cs-chat' })">
           <text class="c-ico">💬</text>
-          <text class="c-name">联系客服</text>
+          <text class="c-name">AI 客服 · 在线咨询</text>
           <text class="c-arrow">›</text>
         </view>
         <view class="cell" @tap="open({ name: '关于耕读社' })">

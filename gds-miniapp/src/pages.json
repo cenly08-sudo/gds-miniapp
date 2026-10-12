@@ -216,6 +216,18 @@
       "style": {
         "navigationBarTitleText": "操作日志"
       }
+    },
+    {
+      "path": "pages/ai/chat/ai-chat",
+      "style": {
+        "navigationBarTitleText": "耕读 AI 助手"
+      }
+    },
+    {
+      "path": "pages/cs/chat/cs-chat",
+      "style": {
+        "navigationBarTitleText": "AI 客服"
+      }
     }
   ],
   "tabBar": {

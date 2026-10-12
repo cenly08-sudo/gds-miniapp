@@ -19,6 +19,7 @@
 const fs = require('fs')
 const path = require('path')
 const { execSync, spawnSync } = require('child_process')
+const archiver = require('archiver')
 
 const C = {
   reset: '\x1b[0m',
@@ -96,25 +97,39 @@ function installTcb() {
 
 /* ---------- 工具：打包单个云函数 ---------- */
 function packFn(fnName) {
-  const srcDir = path.join(CF_DIR, fnName)
-  const dstZip = path.join(DIST_DIR, `${fnName}.zip`)
-  if (!fs.existsSync(srcDir)) {
-    printErr(`云函数目录不存在：${srcDir}`)
-    return null
-  }
-  fs.mkdirSync(DIST_DIR, { recursive: true })
-  // 排除 node_modules + .env 让包体积小
-  const cmd = process.platform === 'win32'
-    ? `powershell -Command "Compress-Archive -Path '${srcDir}\\*' -DestinationPath '${dstZip}' -Force"`
-    : `cd "${srcDir}" && zip -r "${dstZip}" . -x 'node_modules/*'`
-  const r = spawnSync(cmd, { shell: true, encoding: 'utf-8' })
-  if (r.status !== 0) {
-    printErr(`打包 ${fnName} 失败：${r.stderr || r.stdout}`)
-    return null
-  }
-  const size = fs.statSync(dstZip).size
-  printOk(`打包完成：${fnName}.zip (${(size / 1024).toFixed(1)}KB)`)
-  return dstZip
+  return new Promise((resolve, reject) => {
+    const srcDir = path.join(CF_DIR, fnName)
+    const dstZip = path.join(DIST_DIR, `${fnName}.zip`)
+    if (!fs.existsSync(srcDir)) {
+      printErr(`云函数目录不存在：${srcDir}`)
+      return resolve(null)
+    }
+    fs.mkdirSync(DIST_DIR, { recursive: true })
+
+    // 用 archiver 流式打包（Node 实现，跨平台稳）
+    // 排除 node_modules + .env 让包体积小
+    const output = fs.createWriteStream(dstZip)
+    const archive = archiver('zip', { zlib: { level: 9 } })
+    output.on('close', () => {
+      const size = fs.statSync(dstZip).size
+      printOk(`打包完成：${fnName}.zip (${(size / 1024).toFixed(1)}KB)`)
+      resolve(dstZip)
+    })
+    archive.on('error', (e) => {
+      printErr(`打包 ${fnName} 失败：${e.message}`)
+      resolve(null)
+    })
+    archive.on('warning', (e) => {
+      if (e.code !== 'ENOENT') printWarn(`打包警告：${e.message}`)
+    })
+    archive.pipe(output)
+    archive.directory(srcDir, false, (entry) => {
+      // 跳过 node_modules 和 .env
+      if (entry.name.includes('node_modules') || entry.name === '.env') return false
+      return entry
+    })
+    archive.finalize()
+  })
 }
 
 /* ---------- 工具：tcb 部署单个云函数 ---------- */
@@ -160,7 +175,7 @@ async function main() {
   console.log(`${C.bold}1. 打包${C.reset}`)
   let allOk = true
   for (const fn of fnsToDo) {
-    const zip = packFn(fn)
+    const zip = await packFn(fn)
     if (!zip) allOk = false
   }
 

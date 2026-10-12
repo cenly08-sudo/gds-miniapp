@@ -21,9 +21,13 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "tencentcloud-sdk-nodejs-cam": "^4.1.319",
+    "tencentcloud-sdk-nodejs-scf": "^4.1.168"
   },
   "devDependencies": {
+    "@cloudbase/cli": "^3.8.6",
+    "archiver": "^5.3.2",
     "nodemon": "^3.1.7"
   },
   "engines": {

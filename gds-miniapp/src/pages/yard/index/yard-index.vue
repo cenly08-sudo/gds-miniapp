@@ -74,7 +74,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { onLoad, onShow, onPageScroll, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dcloudio/uni-app'
+import { onLoad, onShow, onPageScroll, onPullDownRefresh, onReachBottom, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { getYards, toggleLike } from '@/api/yard'
@@ -87,12 +87,12 @@ const userStore = useUserStore()
 const navSolid = ref(false)
 const type = ref('all')
 const sort = ref('default')
-const currentSort = computed(() => SORTS.find((s) => s.key === sort.value) || SORTS[0])
 const SORTS = [
   { key: 'default', name: '综合' },
   { key: 'rating', name: '好评优先' },
   { key: 'booked', name: '热门优先' },
 ]
+const currentSort = computed(() => SORTS.find((s) => s.key === sort.value) || SORTS[0])
 
 const list = ref([])
 const page = ref(1)
