@@ -6,6 +6,7 @@
         <view class="chan" :class="chan === 'hunyuan' ? 'live' : 'demo'">
           {{ chan === 'hunyuan' ? '● 混元在线' : '○ 演示模式' }}
         </view>
+        <view class="ghost-btn" @tap="openHistory">📜 记录</view>
         <view class="human-btn" @tap="goHuman">转人工</view>
       </view>
     </view>
@@ -66,6 +67,48 @@
       >发送</view>
     </view>
 
+    <!-- 咨询记录（云端留存）：历史会话存档列表 + 只读回看 -->
+    <view v-if="showHistory" class="history-mask" @tap.self="closeHistory">
+      <view class="history-card">
+        <view class="history-head">
+          <text class="history-title">📜 咨询记录</text>
+          <text class="history-close" @tap="closeHistory">✕</text>
+        </view>
+
+        <!-- 存档全文回看 -->
+        <scroll-view v-if="activeArchive" scroll-y class="history-body">
+          <view class="archive-meta">
+            <text>{{ fmtDateTime(activeArchive.startAt) }} ~ {{ fmtDateTime(activeArchive.endAt) }}</text>
+            <text class="archive-back" @tap="activeArchive = null">‹ 返回列表</text>
+          </view>
+          <view v-for="(m, i) in activeArchive.messages" :key="i" class="row" :class="m.role">
+            <view v-if="m.role === 'assistant'" class="avatar">💬</view>
+            <view class="bubble">{{ m.content }}</view>
+          </view>
+        </scroll-view>
+
+        <!-- 存档列表 -->
+        <scroll-view v-else scroll-y class="history-body">
+          <view class="history-tip">
+            对话记录已云端留存（按账号），换设备/重装不丢失；清空对话会自动归档到此处。
+          </view>
+          <view v-if="archives.length === 0" class="history-empty">暂无历史咨询记录</view>
+          <view
+            v-for="a in archives"
+            :key="a.id"
+            class="archive-item"
+            @tap="viewArchive(a)"
+          >
+            <view class="ai-main">
+              <text class="ai-time">{{ fmtDateTime(a.endAt) }}</text>
+              <text class="ai-count">{{ a.msgCount }} 条</text>
+            </view>
+            <text class="ai-last">{{ a.lastMessage || '（空会话）' }}</text>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
     <!-- 隐私协议弹窗（首次进入 AI 客服必须同意） -->
     <gds-privacy-modal
       :show="showPrivacy"
@@ -83,10 +126,16 @@
 import { ref, nextTick, onMounted } from 'vue'
 import { chatWithAI, aiChannelLabel } from '@/api/ai'
 import { hasAccepted, markAccepted, PRIVACY_KEYS } from '@/utils/privacy'
-import { getStorage, setStorage } from '@/utils/storage'
+import {
+  loadCsHistory,
+  saveCsHistory,
+  clearCsHistory,
+  loadCsArchives,
+  loadCsArchive,
+} from '@/api/cs'
+import { formatDateTime } from '@/utils/format'
 import { transferToHuman } from '@/utils/customer-service'
 
-const HISTORY_KEY = 'gds_cs_chat_history'
 const faqs = [
   '怎么预定耕读小院？',
   '订单多久发货？',
@@ -101,16 +150,22 @@ const chan = ref('demo')
 const scrollAnchor = ref('anchor-bottom')
 const showPrivacy = ref(false)
 const showTransfer = ref(false)
+// 咨询记录（云端留存）
+const showHistory = ref(false)
+const archives = ref([])
+const activeArchive = ref(null)
 
-const privacyContent = `欢迎使用耕读社 AI 客服。为帮助你更顺畅地解决问题，你与客服的对话内容会保存在本机用于本次会话的连续展示（仅存储于你的设备，不会用于其他用途）。
+const fmtDateTime = formatDateTime
+
+const privacyContent = `欢迎使用耕读社 AI 客服。为帮助你更顺畅地解决问题，你与客服的对话内容会同步保存到云端（按你的账号），用于跨设备查看历史咨询记录与人工客服跟进；同时在本机保留一份缓存以便离线查看。
 如涉及订单、账户等个人信息，请避免在对话中透露登录密码、支付验证码等敏感内容。
 点击「同意并开始咨询」即表示你已知悉并同意以上说明。`
 
-onMounted(() => {
+onMounted(async () => {
   chan.value = aiChannelLabel()
-  // 载入历史对话
-  const saved = getStorage(HISTORY_KEY)
-  if (Array.isArray(saved) && saved.length) {
+  // 载入咨询记录：云端优先（跨设备），失败回退本地缓存
+  const saved = await loadCsHistory()
+  if (saved.length) {
     messages.value = saved
     nextTick(() => (scrollAnchor.value = 'anchor-bottom'))
   }
@@ -120,12 +175,31 @@ onMounted(() => {
   }
 })
 
-// 持久化（去掉流式占位标记）
+/** 持久化（本地立即落一份 + 云端异步同步） */
 function persist() {
-  const clean = messages.value
-    .filter((m) => !m.typing)
-    .map((m) => ({ role: m.role, content: m.content }))
-  setStorage(HISTORY_KEY, clean)
+  saveCsHistory(messages.value)
+}
+
+/* ---------- 咨询记录（云端留存） ---------- */
+async function openHistory() {
+  showHistory.value = true
+  activeArchive.value = null
+  const res = await loadCsArchives()
+  archives.value = res.list || []
+}
+
+function closeHistory() {
+  showHistory.value = false
+  activeArchive.value = null
+}
+
+async function viewArchive(a) {
+  const res = await loadCsArchive(a.id)
+  if (res.messages && res.messages.length) {
+    activeArchive.value = { startAt: a.startAt, endAt: a.endAt, messages: res.messages }
+  } else {
+    uni.showToast({ title: '记录读取失败', icon: 'none' })
+  }
 }
 
 function onAgree() {
@@ -206,12 +280,13 @@ function stripTransferMarker(text) {
 function clearAll() {
   uni.showModal({
     title: '清空对话',
-    content: '确定清空本次 AI 客服的全部对话记录？',
-    success: (r) => {
+    content: '确定清空本次 AI 客服的全部对话记录？（云端会自动归档，可在「📜 记录」中回看）',
+    success: async (r) => {
       if (r.confirm) {
         messages.value = []
-        setStorage(HISTORY_KEY, [])
         scrollAnchor.value = 'anchor-bottom'
+        await clearCsHistory()
+        uni.showToast({ title: '已清空并归档', icon: 'success' })
       }
     },
   })
@@ -267,6 +342,128 @@ function clearAll() {
 
   &:active {
     opacity: 0.85;
+  }
+}
+.ghost-btn {
+  font-size: 22rpx;
+  color: $gds-primary;
+  border: 1rpx solid $gds-primary;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+
+  &:active {
+    opacity: 0.85;
+  }
+}
+
+/* ---- 咨询记录（云端留存） ---- */
+.history-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 150;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.history-card {
+  width: 100%;
+  max-height: 78vh;
+  background: #f6f4ef;
+  border-radius: 28rpx 28rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 30rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #ececec;
+
+  .history-title {
+    font-size: 30rpx;
+    font-weight: 700;
+    color: #2e2e2e;
+  }
+  .history-close {
+    font-size: 32rpx;
+    color: #999;
+    padding: 4rpx 12rpx;
+  }
+}
+.history-body {
+  flex: 1;
+  padding: 24rpx 24rpx 40rpx;
+  box-sizing: border-box;
+}
+.history-tip {
+  font-size: 22rpx;
+  color: #8a7a5e;
+  line-height: 1.6;
+  background: #fbf6ea;
+  border: 1rpx solid #f0e4c8;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+.history-empty {
+  text-align: center;
+  font-size: 24rpx;
+  color: #b0a894;
+  padding: 60rpx 0;
+}
+.archive-item {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 16rpx;
+
+  .ai-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8rpx;
+
+    .ai-time {
+      font-size: 24rpx;
+      color: #555;
+      font-weight: 600;
+    }
+    .ai-count {
+      font-size: 22rpx;
+      color: #2e6b4f;
+      background: #eef4ee;
+      padding: 2rpx 14rpx;
+      border-radius: 999rpx;
+    }
+  }
+  .ai-last {
+    display: block;
+    font-size: 24rpx;
+    color: #999;
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &:active {
+    opacity: 0.85;
+  }
+}
+.archive-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 22rpx;
+  color: #8a7a5e;
+  margin-bottom: 16rpx;
+
+  .archive-back {
+    color: #c97a3a;
+    font-weight: 600;
   }
 }
 .transfer-bar {

@@ -1,0 +1,9 @@
+{
+  "name": "csSync",
+  "version": "1.0.0",
+  "description": "AI 客服咨询记录云端留存（cs_sessions / cs_archives）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

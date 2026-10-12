@@ -9,6 +9,7 @@ os.makedirs(out_dir, exist_ok=True)
 specs = {
     'seedTestData': ['index.js', 'package.json', 'data.json'],
     'dataQuery': ['index.js', 'package.json'],
+    'csSync': ['index.js', 'package.json'],
 }
 
 for fn, files in specs.items():

@@ -1,0 +1,147 @@
+/**
+ * 通用：直接调 SCF API 部署指定云函数（绕开 cloudbase CLI 状态轮询）
+ * 用法：node deploy-one.cjs <fnName> [fnName2 ...]
+ * 前置：先用 pack-cf.py 打包出 backend/dist/cloudfunctions/<fn>.zip
+ */
+const fs = require('fs')
+const path = require('path')
+const crypto = require('crypto')
+
+const ENV_ID = 'gds-miniapp-d8g2147h6dc3668fe'
+const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || 'AKIDoW4fBYjkaDdq0yjGahaFwVuLrEPNBpSz'
+const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || 'Ojuscv5FIH5h9UfeP1Sk5JOIzcBamlot'
+const REGION = 'ap-shanghai'
+const HOST = 'scf.tencentcloudapi.com'
+const VERSION = '2018-04-16'
+const SERVICE = 'scf'
+
+function sha256(s) { return crypto.createHash('sha256').update(s).digest('hex') }
+function hmac(key, s) { return crypto.createHmac('sha256', key).update(s).digest() }
+
+async function callScf(action, payload) {
+  const now = Math.floor(Date.now() / 1000)
+  const date = new Date(now * 1000).toISOString().slice(0, 10)
+  const body = JSON.stringify(payload)
+  const hashedPayload = sha256(body)
+
+  const canonicalHeaders = `content-type:application/json; charset=utf-8\nhost:${HOST}\n`
+  const signedHeaders = 'content-type;host'
+  const canonicalRequest = `POST\n/\n\n${canonicalHeaders}\n${signedHeaders}\n${hashedPayload}`
+
+  const credentialScope = `${date}/${SERVICE}/tc3_request`
+  const stringToSign = `TC3-HMAC-SHA256\n${now}\n${credentialScope}\n${sha256(canonicalRequest)}`
+
+  const secretDate = hmac(`TC3${SECRET_KEY}`, date)
+  const secretService = hmac(secretDate, SERVICE)
+  const secretSigning = hmac(secretService, 'tc3_request')
+  const signature = crypto.createHmac('sha256', secretSigning).update(stringToSign).digest('hex')
+
+  const auth = `TC3-HMAC-SHA256 Credential=${SECRET_ID}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`
+
+  const https = require('https')
+  return new Promise((resolve, reject) => {
+    const req = https.request({
+      hostname: HOST,
+      path: '/',
+      method: 'POST',
+      headers: {
+        'Authorization': auth,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Host': HOST,
+        'X-TC-Action': action,
+        'X-TC-Timestamp': now,
+        'X-TC-Version': VERSION,
+        'X-TC-Region': REGION,
+        'Content-Length': Buffer.byteLength(body),
+      },
+    }, res => {
+      let chunks = ''
+      res.on('data', d => { chunks += d })
+      res.on('end', () => {
+        try {
+          resolve({ status: res.statusCode, data: JSON.parse(chunks) })
+        } catch (e) { reject(new Error('parse fail: ' + chunks.slice(0, 200))) }
+      })
+    })
+    req.on('error', reject)
+    req.write(body)
+    req.end()
+  })
+}
+
+async function deployFn(fnName) {
+  console.log(`\n=== ${fnName} ===`)
+  const zipPath = path.join(__dirname, '..', 'dist', 'cloudfunctions', `${fnName}.zip`)
+  if (!fs.existsSync(zipPath)) {
+    console.error(`  ✗ zip 不存在：${zipPath}（先跑 pack-cf.py）`)
+    return false
+  }
+  const zipBuf = fs.readFileSync(zipPath)
+  console.log(`  zip: ${(zipBuf.length / 1024).toFixed(1)}KB`)
+
+  const getRes = await callScf('GetFunction', { FunctionName: fnName, Namespace: ENV_ID })
+  if (getRes.data?.Response?.Error) {
+    const code = getRes.data.Response.Error.Code
+    if (code === 'ResourceNotFound.FunctionName' || code === 'ResourceNotFound.Function') {
+      console.log('  函数不存在，创建...')
+      const createRes = await callScf('CreateFunction', {
+        FunctionName: fnName,
+        Namespace: ENV_ID,
+        Runtime: 'Nodejs18.15',
+        Handler: 'index.main',
+        Code: { ZipFile: zipBuf.toString('base64') },
+        InstallDependency: 'TRUE',
+        MemorySize: 256,
+        Timeout: 30,
+        Environment: { Variables: [{ Key: 'GDS_ENV_ID', Value: ENV_ID }] },
+        Description: `gds ${fnName}`,
+        Role: 'TCB_QcsRole',
+        Stamp: 'MINI_QCBASE',
+      })
+      console.log(`  CreateFunction: ${createRes.status}`, JSON.stringify(createRes.data).slice(0, 300))
+      if (createRes.data?.Response?.Error) return false
+      console.log('  ✓ 已创建')
+      return true
+    }
+    console.log('  ⚠️ GetFunction 错误:', code)
+    return false
+  }
+
+  if (getRes.data?.Response?.FunctionName) {
+    console.log('  函数已存在，更新代码...')
+    const updateRes = await callScf('UpdateFunctionCode', {
+      FunctionName: fnName,
+      Namespace: ENV_ID,
+      ZipFile: zipBuf.toString('base64'),
+      InstallDependency: 'TRUE',
+    })
+    console.log(`  UpdateFunctionCode: ${updateRes.status}`, JSON.stringify(updateRes.data).slice(0, 300))
+    if (updateRes.data?.Response?.Error) return false
+    console.log('  ✓ 已更新')
+    return true
+  }
+
+  console.log('  ⚠️ 未知状态')
+  return false
+}
+
+async function main() {
+  const fns = process.argv.slice(2)
+  if (!fns.length) {
+    console.error('用法: node deploy-one.cjs <fnName> [fnName2 ...]')
+    process.exit(1)
+  }
+  const results = []
+  for (const fn of fns) {
+    const ok = await deployFn(fn)
+    results.push({ fn, ok })
+    await new Promise((r) => setTimeout(r, 1500))
+  }
+  console.log('\n=== 汇总 ===')
+  for (const r of results) console.log(`  ${r.ok ? '✓' : '✗'} ${r.fn}`)
+}
+
+main().catch((e) => {
+  console.error('Fatal:', e)
+  process.exit(1)
+})
