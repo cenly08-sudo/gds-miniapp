@@ -1,0 +1,9 @@
+{
+  "name": "seedTestData",
+  "version": "1.0.0",
+  "description": "灌入测试资料（foods/yards/posts），幂等",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

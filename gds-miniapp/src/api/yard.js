@@ -1,10 +1,16 @@
 import request from '@/utils/request'
+import { USE_MOCK } from '@/env'
+import { cloudQuery } from '@/utils/cloud-query'
 
 /** 小院列表 @param {object} params { type, keyword, sort, page, pageSize } */
-export const getYards = (params) => request({ url: '/yards', data: params })
+export const getYards = (params) =>
+  USE_MOCK ? request({ url: '/yards', data: params }) : cloudQuery('yards', params)
 
 /** 小院详情 */
-export const getYardDetail = (id) => request({ url: `/yards/${id}` })
+export const getYardDetail = (id) =>
+  USE_MOCK
+    ? request({ url: `/yards/${id}` })
+    : cloudQuery('yards', { where: { id }, limit: 1 }).then((r) => (r.list && r.list[0]) || null)
 
 /** 查询某时段房态与价格 @param {object} data { period: 'week'|'month'|'year', startDate } */
 export const checkAvailability = (id, data) =>

@@ -1,0 +1,1155 @@
+{
+  "foods": [
+    {
+      "id": "f3001",
+      "name": "供港蔬菜礼盒 · 时令六品",
+      "category": "gonggang",
+      "price": 12800,
+      "originPrice": 16800,
+      "unit": "箱",
+      "sales": 1286,
+      "stock": 200,
+      "origin": "广东·增城供港基地",
+      "spec": "6 品 / 箱 · 约 3kg",
+      "images": [
+        "https://picsum.photos/seed/food-gg1/640/640",
+        "https://picsum.photos/seed/food-gg2/640/640",
+        "https://picsum.photos/seed/food-gg3/640/640"
+      ],
+      "tags": [
+        "供港标准",
+        "当日现采",
+        "冷链直发"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0813",
+        "items": "农残 68 项"
+      },
+      "reports": [
+        {
+          "title": "农药残留 68 项",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0813",
+          "date": "2026-08-13",
+          "result": "合格",
+          "items": "有机磷/有机氯/拟除虫菊酯等 68 项"
+        },
+        {
+          "title": "重金属与亚硝酸盐",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0813B",
+          "date": "2026-08-13",
+          "result": "合格",
+          "items": "铅/镉/亚硝酸盐"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f3001-s1",
+          "name": "标准箱 6 品",
+          "price": 12800,
+          "stock": 200
+        },
+        {
+          "id": "f3001-s2",
+          "name": "尝鲜箱 3 品",
+          "price": 6900,
+          "stock": 150
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 11800,
+      "groupMin": 3,
+      "shareRebateRate": 0.1,
+      "desc": "执行供港蔬菜标准，采摘后 6 小时内进入冷链。每一批次留样备检，可追溯至地块。"
+    },
+    {
+      "id": "f3002",
+      "name": "亳州黄菊（胎菊）",
+      "category": "yaoshi",
+      "price": 3800,
+      "originPrice": 4900,
+      "unit": "罐",
+      "sales": 892,
+      "stock": 500,
+      "origin": "安徽·亳州",
+      "spec": "80g / 罐",
+      "images": [
+        "https://picsum.photos/seed/food-juhua1/640/640",
+        "https://picsum.photos/seed/food-juhua2/640/640"
+      ],
+      "tags": [
+        "道地产区",
+        "药食同源",
+        "无硫熏"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0722",
+        "items": "二氧化硫 / 重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0722",
+          "date": "2026-07-22",
+          "result": "合格",
+          "items": "二氧化硫/铅/镉/砷/汞"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f3002-s1",
+          "name": "80g 罐装",
+          "price": 3800,
+          "stock": 500
+        },
+        {
+          "id": "f3002-s2",
+          "name": "160g 礼罐",
+          "price": 7200,
+          "stock": 300
+        }
+      ],
+      "isGroup": false,
+      "desc": "亳州道地胎菊，朵形完整、汤色清亮。药食同源目录品种，日常代茶饮。"
+    },
+    {
+      "id": "f3003",
+      "name": "亳州白芍片",
+      "category": "yaoshi",
+      "price": 5600,
+      "originPrice": 6800,
+      "unit": "袋",
+      "sales": 431,
+      "stock": 300,
+      "origin": "安徽·亳州",
+      "spec": "250g / 袋",
+      "images": [
+        "https://picsum.photos/seed/food-baishao1/640/640",
+        "https://picsum.photos/seed/food-baishao2/640/640"
+      ],
+      "tags": [
+        "道地产区",
+        "药食同源"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0715",
+        "items": "水分 / 浸出物 / 二氧化硫"
+      },
+      "reports": [
+        {
+          "title": "水分/浸出物/二氧化硫",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0715",
+          "date": "2026-07-15",
+          "result": "合格",
+          "items": "水分/水溶性浸出物/二氧化硫残留"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f3003-s1",
+          "name": "250g 袋装",
+          "price": 5600,
+          "stock": 300
+        },
+        {
+          "id": "f3003-s2",
+          "name": "500g 家庭装",
+          "price": 10800,
+          "stock": 180
+        }
+      ],
+      "isGroup": false,
+      "desc": "亳州白芍切片，粉性足。药食同源目录品种，煮水、炖汤皆可。"
+    },
+    {
+      "id": "f3004",
+      "name": "宁夏中宁枸杞",
+      "category": "yaoshi",
+      "price": 4200,
+      "originPrice": 5200,
+      "unit": "袋",
+      "sales": 2103,
+      "stock": 800,
+      "origin": "宁夏·中宁",
+      "spec": "250g / 袋",
+      "images": [
+        "https://picsum.photos/seed/food-gouqi1/640/640",
+        "https://picsum.photos/seed/food-gouqi2/640/640"
+      ],
+      "tags": [
+        "头茬果",
+        "药食同源",
+        "无添加"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0688",
+        "items": "农残 / 二氧化硫"
+      },
+      "reports": [
+        {
+          "title": "农残与二氧化硫",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0688",
+          "date": "2026-06-28",
+          "result": "合格",
+          "items": "有机磷农残/二氧化硫残留"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f3004-s1",
+          "name": "250g 袋装",
+          "price": 4200,
+          "stock": 800
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 3900,
+      "groupMin": 5,
+      "shareRebateRate": 0.12,
+      "desc": "中宁头茬枸杞，颗粒饱满，干嚼微甜。药食同源目录品种。"
+    },
+    {
+      "id": "f3005",
+      "name": "药食同源 · 四季食养礼盒",
+      "category": "yaoshi",
+      "price": 19800,
+      "originPrice": 25800,
+      "unit": "盒",
+      "sales": 356,
+      "stock": 120,
+      "origin": "安徽·亳州 / 宁夏·中宁",
+      "spec": "8 品 / 盒",
+      "images": [
+        "https://picsum.photos/seed/food-box1/640/640",
+        "https://picsum.photos/seed/food-box2/640/640",
+        "https://picsum.photos/seed/food-box3/640/640"
+      ],
+      "tags": [
+        "送礼精选",
+        "全批次检测",
+        "附检测报告"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0801",
+        "items": "全项抽检"
+      },
+      "reports": [
+        {
+          "title": "全项抽检（8 品合并）",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0801",
+          "date": "2026-08-01",
+          "result": "合格",
+          "items": "农残/重金属/二氧化硫/黄曲霉毒素"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f3005-s1",
+          "name": "8 品礼盒",
+          "price": 19800,
+          "stock": 120
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 17800,
+      "groupMin": 2,
+      "shareRebateRate": 0.15,
+      "desc": "含山药、芡实、枸杞、黄菊、红枣、黑芝麻、陈皮、茯苓。每盒附本批次检测报告二维码。"
+    },
+    {
+      "id": "f3006",
+      "name": "有机小米",
+      "category": "grain",
+      "price": 3200,
+      "originPrice": 3900,
+      "unit": "袋",
+      "sales": 1567,
+      "stock": 600,
+      "origin": "内蒙古·赤峰",
+      "spec": "1kg / 袋",
+      "images": [
+        "https://picsum.photos/seed/food-millet1/640/640",
+        "https://picsum.photos/seed/food-millet2/640/640"
+      ],
+      "tags": [
+        "有机认证",
+        "当年新米"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0651",
+        "items": "农残 / 黄曲霉毒素"
+      },
+      "reports": [
+        {
+          "title": "农残与黄曲霉毒素",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0651",
+          "date": "2026-06-21",
+          "result": "合格",
+          "items": "有机磷农残/黄曲霉毒素 B1"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f3006-s1",
+          "name": "1kg 袋装",
+          "price": 3200,
+          "stock": 600
+        },
+        {
+          "id": "f3006-s2",
+          "name": "2.5kg 家庭装",
+          "price": 7600,
+          "stock": 400
+        }
+      ],
+      "isGroup": false,
+      "desc": "赤峰有机小米，颗粒金黄。适合煮粥，米油厚。"
+    },
+    {
+      "id": "f3007",
+      "name": "山东铁棍山药",
+      "category": "fresh",
+      "price": 4800,
+      "originPrice": 5800,
+      "unit": "箱",
+      "sales": 721,
+      "stock": 260,
+      "origin": "山东·菏泽",
+      "spec": "5 斤 / 箱",
+      "images": [
+        "https://picsum.photos/seed/food-shanyao1/640/640",
+        "https://picsum.photos/seed/food-shanyao2/640/640"
+      ],
+      "tags": [
+        "药食同源",
+        "垆土种植"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0790",
+        "items": "农残 / 重金属"
+      },
+      "reports": [
+        {
+          "title": "农残与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0790",
+          "date": "2026-07-30",
+          "result": "合格",
+          "items": "有机磷农残/铅/镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f3007-s1",
+          "name": "5 斤箱装",
+          "price": 4800,
+          "stock": 260
+        }
+      ],
+      "isGroup": false,
+      "desc": "垆土铁棍山药，粉糯拉丝。药食同源目录品种，蒸煮炖汤皆宜。"
+    },
+    {
+      "id": "f3008",
+      "name": "五谷杂粮组合装",
+      "category": "grain",
+      "price": 8800,
+      "originPrice": 10800,
+      "unit": "箱",
+      "sales": 634,
+      "stock": 400,
+      "origin": "多产区",
+      "spec": "5 品 / 箱",
+      "images": [
+        "https://picsum.photos/seed/food-grain1/640/640",
+        "https://picsum.photos/seed/food-grain2/640/640"
+      ],
+      "tags": [
+        "组合装",
+        "粗粮搭配"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0803",
+        "items": "农残 / 真菌毒素"
+      },
+      "reports": [
+        {
+          "title": "农残与真菌毒素",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-0803",
+          "date": "2026-08-03",
+          "result": "合格",
+          "items": "有机磷农残/黄曲霉毒素 B1"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f3008-s1",
+          "name": "5 品组合装",
+          "price": 8800,
+          "stock": 400
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 8200,
+      "groupMin": 4,
+      "shareRebateRate": 0.08,
+      "desc": "红豆、薏米、黑米、燕麦、糙米，五种粗粮一次配齐。"
+    }
+  ],
+  "yards": [
+    {
+      "id": "y4001",
+      "name": "婺源山居小院",
+      "type": "country",
+      "city": "江西·上饶",
+      "ownerType": "院主",
+      "ownerName": "婺源院·阿元",
+      "ownerAvatar": "https://picsum.photos/seed/host-ayuan/100/100",
+      "cover": "https://picsum.photos/seed/yard-y4001-1/800/1000",
+      "images": [
+        "https://picsum.photos/seed/yard-y4001-1/900/1200",
+        "https://picsum.photos/seed/yard-y4001-2/900/1200",
+        "https://picsum.photos/seed/yard-y4001-3/900/1200",
+        "https://picsum.photos/seed/yard-y4001-4/900/1200",
+        "https://picsum.photos/seed/yard-y4001-5/900/1200",
+        "https://picsum.photos/seed/yard-y4001-6/900/1200",
+        "https://picsum.photos/seed/yard-y4001-7/900/1200",
+        "https://picsum.photos/seed/yard-y4001-8/900/1200",
+        "https://picsum.photos/seed/yard-y4001-9/900/1200"
+      ],
+      "priceWeek": 280000,
+      "priceMonth": 880000,
+      "priceYear": 8800000,
+      "area": 180,
+      "beds": 3,
+      "capacity": 6,
+      "rating": 4.9,
+      "bookedCount": 86,
+      "tags": [
+        "山景",
+        "独院",
+        "可做饭",
+        "带书房"
+      ],
+      "facilities": [
+        "WiFi",
+        "厨房",
+        "书房",
+        "菜园",
+        "停车"
+      ],
+      "desc": "半山腰的徽派老宅改造，推窗是云海。院子里有一小块菜地可以自己种。适合一家人或三五个朋友长住。",
+      "copy": "我们把一座快塌掉的徽派老宅，按「修旧如旧」补了回来。木头是老的，窗棂是老的，只有床和卫浴是新换的。清晨被鸟叫吵醒，推开窗云海就在脚下——这不是民宿，是你可以短暂拥有的山里日子。",
+      "bgm": {
+        "name": "山雾",
+        "url": "https://cdn.gengdushe.com/bgm/shanwu.mp3",
+        "artist": "耕读社",
+        "source": "library"
+      },
+      "likeCount": 326,
+      "shareCount": 58,
+      "commentCount": 3,
+      "commentList": [
+        {
+          "id": "yciu9y9t",
+          "userName": "林小满",
+          "avatar": "https://picsum.photos/seed/u林小满/100/100",
+          "content": "云海那张图直接戳中我了，请问书房能长住写作吗？",
+          "createdAt": 1791783189306
+        },
+        {
+          "id": "yco0jphl",
+          "userName": "老周",
+          "avatar": "https://picsum.photos/seed/u老周/100/100",
+          "content": "菜园是自己种吗？想带娃来体验农耕",
+          "createdAt": 1791786549306
+        },
+        {
+          "id": "yco5tscs",
+          "userName": "阿元",
+          "avatar": "https://picsum.photos/seed/host-ayuan/100/100",
+          "content": "书房常驻，菜园随季节，来了管够吃～",
+          "createdAt": 1791787989306
+        }
+      ],
+      "available": true,
+      "owner": "耕读社自营"
+    },
+    {
+      "id": "y4002",
+      "name": "莫干山竹林院",
+      "type": "country",
+      "city": "浙江·湖州",
+      "ownerType": "院主",
+      "ownerName": "莫干院·竹隐",
+      "ownerAvatar": "https://picsum.photos/seed/host-zhuyin/100/100",
+      "cover": "https://picsum.photos/seed/yard-y4002-1/800/1000",
+      "images": [
+        "https://picsum.photos/seed/yard-y4002-1/900/1200",
+        "https://picsum.photos/seed/yard-y4002-2/900/1200",
+        "https://picsum.photos/seed/yard-y4002-3/900/1200",
+        "https://picsum.photos/seed/yard-y4002-4/900/1200",
+        "https://picsum.photos/seed/yard-y4002-5/900/1200",
+        "https://picsum.photos/seed/yard-y4002-6/900/1200",
+        "https://picsum.photos/seed/yard-y4002-7/900/1200",
+        "https://picsum.photos/seed/yard-y4002-8/900/1200",
+        "https://picsum.photos/seed/yard-y4002-9/900/1200"
+      ],
+      "priceWeek": 360000,
+      "priceMonth": 1080000,
+      "priceYear": 9800000,
+      "area": 240,
+      "beds": 4,
+      "capacity": 8,
+      "rating": 4.8,
+      "bookedCount": 132,
+      "tags": [
+        "竹林",
+        "泳池",
+        "团建"
+      ],
+      "facilities": [
+        "WiFi",
+        "厨房",
+        "泳池",
+        "烧烤",
+        "停车"
+      ],
+      "desc": "整院落在竹林深处，有独立泳池和烧烤区。适合团队团建或家庭聚会。",
+      "copy": "院子藏在竹海里，风一过满山沙沙响。我们留了一池温水，夏天晚上泡着看星星，冬天围炉煮茶。这里不追求精致，追求的是「把时间还给自己」——团建、聚会、发呆都行。",
+      "likeCount": 502,
+      "shareCount": 91,
+      "commentCount": 2,
+      "commentList": [
+        {
+          "id": "ycejqrg7",
+          "userName": "市场部Vivian",
+          "avatar": "https://picsum.photos/seed/u市场部Vivian/100/100",
+          "content": "求团建档期！20 人左右有推荐方案吗",
+          "createdAt": 1791778389306
+        },
+        {
+          "id": "ycm21qqu",
+          "userName": "竹隐",
+          "avatar": "https://picsum.photos/seed/host-zhuyin/100/100",
+          "content": "20 人住得下，烧烤+泳池套餐可定制",
+          "createdAt": 1791781389306
+        }
+      ],
+      "available": true,
+      "owner": "耕读社自营"
+    },
+    {
+      "id": "y4003",
+      "name": "徽州·紫阳书院",
+      "type": "academy",
+      "city": "安徽·黄山",
+      "ownerType": "书院",
+      "ownerName": "紫阳书院·山长",
+      "ownerAvatar": "https://picsum.photos/seed/host-shanzhang/100/100",
+      "cover": "https://picsum.photos/seed/yard-y4003-1/800/1000",
+      "images": [
+        "https://picsum.photos/seed/yard-y4003-1/900/1200",
+        "https://picsum.photos/seed/yard-y4003-2/900/1200",
+        "https://picsum.photos/seed/yard-y4003-3/900/1200",
+        "https://picsum.photos/seed/yard-y4003-4/900/1200",
+        "https://picsum.photos/seed/yard-y4003-5/900/1200",
+        "https://picsum.photos/seed/yard-y4003-6/900/1200",
+        "https://picsum.photos/seed/yard-y4003-7/900/1200",
+        "https://picsum.photos/seed/yard-y4003-8/900/1200",
+        "https://picsum.photos/seed/yard-y4003-9/900/1200"
+      ],
+      "priceWeek": 420000,
+      "priceMonth": 1280000,
+      "priceYear": 12800000,
+      "area": 300,
+      "beds": 6,
+      "capacity": 12,
+      "rating": 5,
+      "bookedCount": 41,
+      "tags": [
+        "书院",
+        "讲学",
+        "藏书"
+      ],
+      "facilities": [
+        "WiFi",
+        "讲堂",
+        "藏书阁",
+        "厨房",
+        "停车"
+      ],
+      "desc": "清代书院修缮而成，有讲堂、藏书阁与六间斋舍。可承接读书会、研学与小型讲学。",
+      "copy": "这是一座还在「用」的书院。讲堂里讲《论语》，藏书阁收线装书，斋舍夜里点灯抄经。我们不做网红打卡，只接待真正想静下来读几天书的人。若你也信「耕读传家」，这里就是你的书房。",
+      "bgm": {
+        "name": "焚香",
+        "url": "https://cdn.gengdushe.com/bgm/fenxiang.mp3",
+        "artist": "紫阳书院",
+        "source": "library"
+      },
+      "likeCount": 418,
+      "shareCount": 76,
+      "commentCount": 2,
+      "commentList": [
+        {
+          "id": "ycnh0ogl",
+          "userName": "国学爱好者",
+          "avatar": "https://picsum.photos/seed/u国学爱好者/100/100",
+          "content": "有没有周末研学营？带孩子想的",
+          "createdAt": 1791772389306
+        },
+        {
+          "id": "ycml5yjq",
+          "userName": "山长",
+          "avatar": "https://picsum.photos/seed/host-shanzhang/100/100",
+          "content": "每月一期，详情看公众号「紫阳书院」",
+          "createdAt": 1791775989306
+        }
+      ],
+      "available": true,
+      "owner": "合作书院"
+    },
+    {
+      "id": "y4004",
+      "name": "耕读社·从化分院",
+      "type": "branch",
+      "city": "广东·广州",
+      "ownerType": "院主",
+      "ownerName": "从化分院·小满",
+      "ownerAvatar": "https://picsum.photos/seed/host-xiaoman/100/100",
+      "cover": "https://picsum.photos/seed/yard-y4004-1/800/1000",
+      "images": [
+        "https://picsum.photos/seed/yard-y4004-1/900/1200",
+        "https://picsum.photos/seed/yard-y4004-2/900/1200",
+        "https://picsum.photos/seed/yard-y4004-3/900/1200",
+        "https://picsum.photos/seed/yard-y4004-4/900/1200",
+        "https://picsum.photos/seed/yard-y4004-5/900/1200",
+        "https://picsum.photos/seed/yard-y4004-6/900/1200",
+        "https://picsum.photos/seed/yard-y4004-7/900/1200",
+        "https://picsum.photos/seed/yard-y4004-8/900/1200",
+        "https://picsum.photos/seed/yard-y4004-9/900/1200"
+      ],
+      "priceWeek": 220000,
+      "priceMonth": 720000,
+      "priceYear": 7200000,
+      "area": 160,
+      "beds": 3,
+      "capacity": 6,
+      "rating": 4.7,
+      "bookedCount": 58,
+      "tags": [
+        "分院",
+        "耕读社活动",
+        "适合家庭"
+      ],
+      "facilities": [
+        "WiFi",
+        "厨房",
+        "菜园",
+        "活动室",
+        "停车"
+      ],
+      "desc": "耕读社自营分院，定期有耕读活动与食安讲座。离广州市区约 1 小时车程。",
+      "copy": "从化分院是我们的「城市后院」——离广州近，却能种菜、做饭、听食安讲座。周末常办亲子耕读活动，孩子下地认菜，大人唠嗑。想认真生活又离不开城市的人，这里刚刚好。",
+      "likeCount": 233,
+      "shareCount": 44,
+      "commentCount": 1,
+      "commentList": [
+        {
+          "id": "ycpc09uh",
+          "userName": "宝妈Lily",
+          "avatar": "https://picsum.photos/seed/u宝妈Lily/100/100",
+          "content": "亲子活动怎么报名呀？",
+          "createdAt": 1791784989306
+        }
+      ],
+      "available": true,
+      "owner": "耕读社自营"
+    },
+    {
+      "id": "y4005",
+      "name": "增城荔枝园别墅",
+      "type": "villa",
+      "city": "广东·广州",
+      "ownerType": "房主",
+      "ownerName": "房东·陈姐",
+      "ownerAvatar": "https://picsum.photos/seed/host-chenjie/100/100",
+      "cover": "https://picsum.photos/seed/yard-y4005-1/800/1000",
+      "images": [
+        "https://picsum.photos/seed/yard-y4005-1/900/1200",
+        "https://picsum.photos/seed/yard-y4005-2/900/1200",
+        "https://picsum.photos/seed/yard-y4005-3/900/1200",
+        "https://picsum.photos/seed/yard-y4005-4/900/1200",
+        "https://picsum.photos/seed/yard-y4005-5/900/1200",
+        "https://picsum.photos/seed/yard-y4005-6/900/1200",
+        "https://picsum.photos/seed/yard-y4005-7/900/1200",
+        "https://picsum.photos/seed/yard-y4005-8/900/1200",
+        "https://picsum.photos/seed/yard-y4005-9/900/1200"
+      ],
+      "priceWeek": 320000,
+      "priceMonth": 980000,
+      "priceYear": 9600000,
+      "area": 280,
+      "beds": 5,
+      "capacity": 10,
+      "rating": 4.6,
+      "bookedCount": 37,
+      "tags": [
+        "别墅",
+        "果园",
+        "泳池"
+      ],
+      "facilities": [
+        "WiFi",
+        "厨房",
+        "泳池",
+        "果园",
+        "停车"
+      ],
+      "desc": "荔枝园中的现代别墅，夏季可现摘荔枝。适合家庭长住或小团队。",
+      "copy": "我家别墅傍着一片荔枝园，六月红艳艳挂满枝，住进来随便摘。房子是现代装修，干净好住，院子里能游泳。我不当它是投资品，想着有人来好好度假、带孩子认识果树，就开心。",
+      "likeCount": 187,
+      "shareCount": 33,
+      "commentCount": 1,
+      "commentList": [
+        {
+          "id": "ycz6rvgs",
+          "userName": "果果爸",
+          "avatar": "https://picsum.photos/seed/u果果爸/100/100",
+          "content": "七月份还有房吗？想带娃摘荔枝",
+          "createdAt": 1791783789306
+        }
+      ],
+      "available": true,
+      "owner": "房东入驻"
+    },
+    {
+      "id": "y4006",
+      "name": "大理苍山下老宅",
+      "type": "idle",
+      "city": "云南·大理",
+      "ownerType": "房主",
+      "ownerName": "房东·老周",
+      "ownerAvatar": "https://picsum.photos/seed/host-laozhou/100/100",
+      "cover": "https://picsum.photos/seed/yard-y4006-1/800/1000",
+      "images": [
+        "https://picsum.photos/seed/yard-y4006-1/900/1200",
+        "https://picsum.photos/seed/yard-y4006-2/900/1200",
+        "https://picsum.photos/seed/yard-y4006-3/900/1200",
+        "https://picsum.photos/seed/yard-y4006-4/900/1200",
+        "https://picsum.photos/seed/yard-y4006-5/900/1200",
+        "https://picsum.photos/seed/yard-y4006-6/900/1200",
+        "https://picsum.photos/seed/yard-y4006-7/900/1200",
+        "https://picsum.photos/seed/yard-y4006-8/900/1200",
+        "https://picsum.photos/seed/yard-y4006-9/900/1200"
+      ],
+      "priceWeek": 260000,
+      "priceMonth": 820000,
+      "priceYear": 8200000,
+      "area": 200,
+      "beds": 4,
+      "capacity": 8,
+      "rating": 4.8,
+      "bookedCount": 95,
+      "tags": [
+        "白族老宅",
+        "苍山",
+        "安静"
+      ],
+      "facilities": [
+        "WiFi",
+        "厨房",
+        "院子",
+        "停车"
+      ],
+      "desc": "苍山脚下的白族三坊一照壁老宅，院中有一棵百年石榴。适合写作、休养、长住。",
+      "copy": "白族老宅「三坊一照壁」，院子里一棵百年石榴树，春天开花秋天结果。我常年在外，房子空着也是空着，不如交给懂它的人住。writer 来写书，旅人来发呆，都欢迎——只要别太吵着石榴树。",
+      "likeCount": 274,
+      "shareCount": 61,
+      "commentCount": 2,
+      "commentList": [
+        {
+          "id": "ycgu1dia",
+          "userName": "写作者阿树",
+          "avatar": "https://picsum.photos/seed/u写作者阿树/100/100",
+          "content": "长住写作可以申请月租吗？",
+          "createdAt": 1791780789306
+        },
+        {
+          "id": "ycr4v465",
+          "userName": "老周",
+          "avatar": "https://picsum.photos/seed/host-laozhou/100/100",
+          "content": "月租优惠，安静写作随便来",
+          "createdAt": 1791784389306
+        }
+      ],
+      "available": false,
+      "owner": "房东入驻"
+    },
+    {
+      "id": "y4007",
+      "name": "洱海边·旅修民宿",
+      "type": "villa",
+      "city": "云南·大理",
+      "ownerType": "博主",
+      "ownerName": "旅修博主·阿野",
+      "ownerAvatar": "https://picsum.photos/seed/host-aye/100/100",
+      "cover": "https://picsum.photos/seed/yard-y4007-1/800/1000",
+      "images": [
+        "https://picsum.photos/seed/yard-y4007-1/900/1200",
+        "https://picsum.photos/seed/yard-y4007-2/900/1200",
+        "https://picsum.photos/seed/yard-y4007-3/900/1200",
+        "https://picsum.photos/seed/yard-y4007-4/900/1200",
+        "https://picsum.photos/seed/yard-y4007-5/900/1200",
+        "https://picsum.photos/seed/yard-y4007-6/900/1200",
+        "https://picsum.photos/seed/yard-y4007-7/900/1200",
+        "https://picsum.photos/seed/yard-y4007-8/900/1200",
+        "https://picsum.photos/seed/yard-y4007-9/900/1200"
+      ],
+      "priceWeek": 300000,
+      "priceMonth": 900000,
+      "priceYear": 9000000,
+      "area": 220,
+      "beds": 4,
+      "capacity": 8,
+      "rating": 4.9,
+      "bookedCount": 73,
+      "tags": [
+        "洱海",
+        "旅修",
+        "拍照"
+      ],
+      "facilities": [
+        "WiFi",
+        "厨房",
+        "露台",
+        "停车"
+      ],
+      "desc": "我在洱海边自己改造的民宿，落地窗正对苍山洱海，适合发呆、拍照、旅修。",
+      "copy": "我是做旅行内容的，把这套房子按「出片」和「舒服」两个标准改的：落地窗框住整片洱海，露台看日出，每个角落都好拍。但最贵的不是景，是那种「什么都不用赶」的松弛。来这儿，允许自己慢下来。",
+      "bgm": {
+        "name": "洱海的风",
+        "url": "https://cdn.gengdushe.com/bgm/ehai.mp3",
+        "artist": "阿野",
+        "source": "original"
+      },
+      "likeCount": 689,
+      "shareCount": 142,
+      "commentCount": 3,
+      "commentList": [
+        {
+          "id": "ycmk4pj6",
+          "userName": "摄影师Mia",
+          "avatar": "https://picsum.photos/seed/u摄影师Mia/100/100",
+          "content": "露台机位太绝了，求档期",
+          "createdAt": 1791777189306
+        },
+        {
+          "id": "yc4l9b0h",
+          "userName": "阿野",
+          "avatar": "https://picsum.photos/seed/host-aye/100/100",
+          "content": "十月最舒服，私信我定",
+          "createdAt": 1791779589306
+        },
+        {
+          "id": "yc8ved83",
+          "userName": "旅人小柯",
+          "avatar": "https://picsum.photos/seed/u旅人小柯/100/100",
+          "content": "一个人来会不会尴尬？",
+          "createdAt": 1791786189306
+        }
+      ],
+      "available": true,
+      "owner": "房东入驻"
+    },
+    {
+      "id": "y4008",
+      "name": "亳州药圃小院",
+      "type": "country",
+      "city": "安徽·亳州",
+      "ownerType": "园主",
+      "ownerName": "药圃园主·本草君",
+      "ownerAvatar": "https://picsum.photos/seed/host-bencao/100/100",
+      "cover": "https://picsum.photos/seed/yard-y4008-1/800/1000",
+      "images": [
+        "https://picsum.photos/seed/yard-y4008-1/900/1200",
+        "https://picsum.photos/seed/yard-y4008-2/900/1200",
+        "https://picsum.photos/seed/yard-y4008-3/900/1200",
+        "https://picsum.photos/seed/yard-y4008-4/900/1200",
+        "https://picsum.photos/seed/yard-y4008-5/900/1200",
+        "https://picsum.photos/seed/yard-y4008-6/900/1200",
+        "https://picsum.photos/seed/yard-y4008-7/900/1200",
+        "https://picsum.photos/seed/yard-y4008-8/900/1200",
+        "https://picsum.photos/seed/yard-y4008-9/900/1200"
+      ],
+      "priceWeek": 240000,
+      "priceMonth": 760000,
+      "priceYear": 7600000,
+      "area": 170,
+      "beds": 3,
+      "capacity": 6,
+      "rating": 4.7,
+      "bookedCount": 29,
+      "tags": [
+        "药食同源",
+        "药圃",
+        "养生"
+      ],
+      "facilities": [
+        "WiFi",
+        "厨房",
+        "药圃",
+        "晒台",
+        "停车"
+      ],
+      "desc": "园主自家药圃旁的小院，种着亳州道地药材，可认药、采药、跟着做节气养生餐。",
+      "copy": "我是种药的，院子紧挨着一畦畦亳州道地药材。来住的人，春天认柴胡，夏天采薄荷，秋天收菊花，我带你按节气做养生餐。不是度假村，是回到「药食同源」的中国人老日子。",
+      "likeCount": 156,
+      "shareCount": 38,
+      "commentCount": 1,
+      "commentList": [
+        {
+          "id": "ycp9kl2x",
+          "userName": "养生党",
+          "avatar": "https://picsum.photos/seed/u养生党/100/100",
+          "content": "菊花季什么时候最好？想来采",
+          "createdAt": 1791782589306
+        }
+      ],
+      "available": true,
+      "owner": "房东入驻"
+    }
+  ],
+  "posts": [
+    {
+      "id": "p1001",
+      "authorId": "u2001",
+      "authorName": "阿禾",
+      "authorAvatar": "https://picsum.photos/seed/ahe/120/120",
+      "authorLevel": "会员",
+      "topicKey": "tianyuan",
+      "title": "山居的清晨，先扫院子再读书",
+      "content": "五点半醒了，天刚亮。先把院子扫一遍，落叶堆在柿子树下。煮一壶粗茶，就着晨光读了几页书。\n耕读的日子不赶，慢就是快。",
+      "images": [
+        "https://picsum.photos/seed/gds-a1/640/800",
+        "https://picsum.photos/seed/gds-a2/640/800",
+        "https://picsum.photos/seed/gds-a3/640/800"
+      ],
+      "audio": {
+        "id": "bgm-001",
+        "name": "溪山行旅",
+        "artist": "平台曲库",
+        "url": "https://music.163.com/song/media/outer/url?id=0.mp3",
+        "source": "library"
+      },
+      "likes": 128,
+      "comments": 23,
+      "shares": 41,
+      "views": 960,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3002",
+        "name": "亳州黄菊",
+        "price": 3800
+      },
+      "linkedYard": null,
+      "createdAt": 1791783189314
+    },
+    {
+      "id": "p1002",
+      "authorId": "u2002",
+      "authorName": "老周种田",
+      "authorAvatar": "https://picsum.photos/seed/zhou/120/120",
+      "authorLevel": "管理员",
+      "topicKey": "laodong",
+      "title": "今年第一茬稻子开镰了",
+      "content": "晒了三天，谷粒咬起来嘎嘣脆。今年雨水足，亩产比去年高。\n说句实在话，种地这件事，AI 帮不上忙，得靠天、靠手、靠耐心。",
+      "images": [
+        "https://picsum.photos/seed/gds-b1/640/800",
+        "https://picsum.photos/seed/gds-b2/640/800"
+      ],
+      "audio": null,
+      "likes": 342,
+      "comments": 88,
+      "shares": 120,
+      "views": 3200,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4001",
+        "name": "婺源山居小院"
+      },
+      "createdAt": 1791757989314
+    },
+    {
+      "id": "p1003",
+      "authorId": "u2003",
+      "authorName": "沁园食记",
+      "authorAvatar": "https://picsum.photos/seed/qinyuan/120/120",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "107 种药食同源，普通人该怎么选？",
+      "content": "别一上来就买一堆。先看体质：怕冷的少碰凉性，容易上火的少碰温热。\n我自己常备的是山药、芡实、枸杞、陈皮这四样，煮粥炖汤都百搭。",
+      "images": [
+        "https://picsum.photos/seed/gds-c1/640/800",
+        "https://picsum.photos/seed/gds-c2/640/800",
+        "https://picsum.photos/seed/gds-c3/640/800",
+        "https://picsum.photos/seed/gds-c4/640/800"
+      ],
+      "audio": null,
+      "likes": 76,
+      "comments": 34,
+      "shares": 12,
+      "views": 880,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3005",
+        "name": "药食同源·四季食养礼盒",
+        "price": 19800
+      },
+      "linkedYard": null,
+      "createdAt": 1791703989314
+    },
+    {
+      "id": "p1004",
+      "authorId": "u2004",
+      "authorName": "检测员小林",
+      "authorAvatar": "https://picsum.photos/seed/lin/120/120",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "一张快检报告，重点看哪几行？",
+      "content": "很多人拿到报告只看\"合格\"两个字。其实要看三项：检测项目、检出值、限量值。\n检出值只要低于限量值，就是安全的。别被\"检出\"两个字吓到。",
+      "images": [
+        "https://picsum.photos/seed/gds-d1/640/800"
+      ],
+      "audio": null,
+      "likes": 210,
+      "comments": 56,
+      "shares": 78,
+      "views": 2100,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1791617589314
+    },
+    {
+      "id": "p1005",
+      "authorId": "u2005",
+      "authorName": "小满",
+      "authorAvatar": "https://picsum.photos/seed/xiaoman/120/120",
+      "authorLevel": "普通用户",
+      "topicKey": "tianyuan",
+      "title": "阳台上的番茄结果了",
+      "content": "从种子到今天，整整 78 天。",
+      "images": [
+        "https://picsum.photos/seed/gds-e1/640/800",
+        "https://picsum.photos/seed/gds-e2/640/800"
+      ],
+      "audio": null,
+      "likes": 6,
+      "comments": 1,
+      "shares": 0,
+      "views": 9,
+      "isInPlaza": false,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1791531189314
+    },
+    {
+      "id": "p1006",
+      "authorId": "u2006",
+      "authorName": "临帖的人",
+      "authorAvatar": "https://picsum.photos/seed/tietie/120/120",
+      "authorLevel": "普通用户",
+      "topicKey": "gengdu",
+      "title": "抄《四时读书乐》",
+      "content": "春读书，兴味长，磨其砚，笔花香。",
+      "images": [
+        "https://picsum.photos/seed/gds-f1/640/800"
+      ],
+      "audio": null,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "views": 7,
+      "isInPlaza": false,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1791444789314
+    },
+    {
+      "id": "p1007",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "https://picsum.photos/seed/me/120/120",
+      "authorLevel": "会员",
+      "topicKey": "tianyuan",
+      "title": "增城小院的菜畦，翻第二遍了",
+      "content": "第一遍翻土没起垄，积水烂了两株。这次起了垄、掺了稻壳，透气多了。\n种地这事，书上写一万遍，不如自己烂两株苗。",
+      "images": [
+        "https://picsum.photos/seed/gds-g1/640/800",
+        "https://picsum.photos/seed/gds-g2/640/800",
+        "https://picsum.photos/seed/gds-g3/640/800"
+      ],
+      "audio": {
+        "id": "bgm-002",
+        "name": "田埂上的风",
+        "artist": "平台曲库",
+        "url": "https://music.163.com/song/media/outer/url?id=1.mp3",
+        "source": "library"
+      },
+      "likes": 24,
+      "comments": 5,
+      "shares": 12,
+      "views": 168,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3001",
+        "name": "供港蔬菜礼盒 · 时令六品",
+        "price": 12800
+      },
+      "linkedYard": {
+        "id": "y4004",
+        "name": "耕读社·从化分院"
+      },
+      "createdAt": 1791718389314
+    },
+    {
+      "id": "p1008",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "https://picsum.photos/seed/me/120/120",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "给自家阳台的菜做了次农残快检",
+      "content": "刚拿到结果，抑制率 3%，远低于 50% 的判定线。自己种自己检，心里踏实。",
+      "images": [
+        "https://picsum.photos/seed/gds-h1/640/800"
+      ],
+      "audio": null,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "views": 8,
+      "isInPlaza": false,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1791788589314
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "dataQuery",
+  "version": "1.0.0",
+  "description": "服务端读取云数据库集合（前端真实模式走此云函数）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
