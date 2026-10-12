@@ -2,6 +2,14 @@
 import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { bindInviter } from '@/api/user'
+import { CLOUD_ENV } from '@/env'
+
+/** 微信端：在 app 启动时初始化云开发（真·混元走 wx.cloud.extend.AI，须先 init） */
+function initCloud() {
+  if (typeof wx !== 'undefined' && wx.cloud && !wx.cloud.inited) {
+    wx.cloud.init({ env: CLOUD_ENV, traceUser: false })
+  }
+}
 
 /** 同一次 session 内只提示一次 */
 let inviterPrompted = false
@@ -45,6 +53,8 @@ async function handleInviter() {
 
 onLaunch(async () => {
   console.log('[gds] App Launch')
+  // 微信端：初始化云开发（真·混元通道前置）
+  initCloud()
   // 静默登录（mock 阶段直接给一个本地用户；真实阶段走 uni.login + 后端 code2session）
   const userStore = useUserStore()
   await userStore.silentLogin()
