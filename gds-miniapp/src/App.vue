@@ -1,8 +1,14 @@
+<template>
+  <!-- 全局浮动客服入口（右下角，可收缩到侧边栏；客服会话页内自动隐藏） -->
+  <gds-cs-fab />
+</template>
+
 <script setup>
 import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { bindInviter } from '@/api/user'
 import { CLOUD_ENV } from '@/env'
+import { syncCurrentRoute } from '@/store/nav'
 
 /** 微信端：在 app 启动时初始化云开发（真·混元走 wx.cloud.extend.AI，须先 init） */
 function initCloud() {
@@ -59,6 +65,16 @@ onLaunch(async () => {
   const userStore = useUserStore()
   await userStore.silentLogin()
   handleInviter()
+
+  // 全局路由同步（供悬浮客服入口判断是否在客服页内）
+  syncCurrentRoute()
+  ;['navigateTo', 'redirectTo', 'reLaunch', 'switchTab'].forEach((m) => {
+    uni.addInterceptor(m, {
+      success() {
+        setTimeout(syncCurrentRoute, 60)
+      },
+    })
+  })
 })
 
 onShow(() => {

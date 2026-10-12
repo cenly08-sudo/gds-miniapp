@@ -2,8 +2,11 @@
   <view class="chat">
     <view class="topbar">
       <view class="title">AI 客服 · 耕读小知</view>
-      <view class="chan" :class="chan === 'hunyuan' ? 'live' : 'demo'">
-        {{ chan === 'hunyuan' ? '● 混元在线' : '○ 演示模式' }}
+      <view class="top-actions">
+        <view class="chan" :class="chan === 'hunyuan' ? 'live' : 'demo'">
+          {{ chan === 'hunyuan' ? '● 混元在线' : '○ 演示模式' }}
+        </view>
+        <view class="human-btn" @tap="goHuman">转人工</view>
       </view>
     </view>
 
@@ -35,6 +38,13 @@
 
       <view id="anchor-bottom"></view>
     </scroll-view>
+
+    <!-- AI 建议转人工时的横幅 -->
+    <view v-if="showTransfer" class="transfer-bar" @tap="goHuman">
+      <text class="tb-ico">🙋</text>
+      <text class="tb-txt">这个问题可能需要人工客服协助，点此为你转接</text>
+      <text class="tb-go">转人工 ›</text>
+    </view>
 
     <view v-if="messages.length > 0" class="clearbar">
       <view class="clear" @tap="clearAll">清空对话</view>
@@ -74,6 +84,7 @@ import { ref, nextTick, onMounted } from 'vue'
 import { chatWithAI, aiChannelLabel } from '@/api/ai'
 import { hasAccepted, markAccepted, PRIVACY_KEYS } from '@/utils/privacy'
 import { getStorage, setStorage } from '@/utils/storage'
+import { transferToHuman } from '@/utils/customer-service'
 
 const HISTORY_KEY = 'gds_cs_chat_history'
 const faqs = [
@@ -89,6 +100,7 @@ const loading = ref(false)
 const chan = ref('demo')
 const scrollAnchor = ref('anchor-bottom')
 const showPrivacy = ref(false)
+const showTransfer = ref(false)
 
 const privacyContent = `欢迎使用耕读社 AI 客服。为帮助你更顺畅地解决问题，你与客服的对话内容会保存在本机用于本次会话的连续展示（仅存储于你的设备，不会用于其他用途）。
 如涉及订单、账户等个人信息，请避免在对话中透露登录密码、支付验证码等敏感内容。
@@ -139,6 +151,7 @@ async function send() {
   const text = draft.value.trim()
   if (!text || loading.value) return
 
+  showTransfer.value = false
   messages.value.push({ role: 'user', content: text })
   draft.value = ''
 
@@ -156,7 +169,9 @@ async function send() {
 
   try {
     await chatWithAI(history, (_, full) => {
-      aiMsg.content = full
+      const { clean, need } = stripTransferMarker(full)
+      aiMsg.content = clean
+      if (need) showTransfer.value = true
       scrollAnchor.value = 'anchor-bottom'
     })
   } catch (e) {
@@ -167,6 +182,25 @@ async function send() {
     scrollAnchor.value = 'anchor-bottom'
     persist()
   }
+}
+
+/** 转人工客服：在会话内留一条系统提示，并拉起企微微信客服 */
+function goHuman() {
+  showTransfer.value = false
+  messages.value.push({
+    role: 'assistant',
+    content: '正在为你转接人工客服（企微微信客服）… 请在弹出的会话中描述你的问题。',
+  })
+  scrollAnchor.value = 'anchor-bottom'
+  persist()
+  transferToHuman()
+}
+
+/** 剥离 AI 回复里的 [转人工] 标记，并判断是否需转人工 */
+function stripTransferMarker(text) {
+  const need = /\[转人工\]/.test(text)
+  const clean = text.replace(/\[转人工\]/g, '').replace(/\n{2,}/g, '\n').trim()
+  return { clean, need }
 }
 
 function clearAll() {
@@ -217,6 +251,52 @@ function clearAll() {
 .chan.demo {
   color: #b07d2b;
   background: #fbf0db;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.human-btn {
+  font-size: 24rpx;
+  color: #fff;
+  background: $gds-primary;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  font-weight: 600;
+
+  &:active {
+    opacity: 0.85;
+  }
+}
+.transfer-bar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin: 0 20rpx 10rpx;
+  padding: 18rpx 22rpx;
+  background: linear-gradient(90deg, #fff6ea, #ffeccf);
+  border: 1rpx solid #f3d9ad;
+  border-radius: 16rpx;
+
+  .tb-ico {
+    font-size: 32rpx;
+  }
+  .tb-txt {
+    flex: 1;
+    font-size: 24rpx;
+    color: #8a5a1c;
+    line-height: 1.4;
+  }
+  .tb-go {
+    font-size: 24rpx;
+    color: #c97a3a;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  &:active {
+    opacity: 0.9;
+  }
 }
 .msgs {
   flex: 1;
