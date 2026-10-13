@@ -108,6 +108,7 @@ import { useAppStore } from '@/store/app'
 import { getYardDetail, createBooking } from '@/api/yard'
 import { YARD_PERIODS } from '@/constants'
 import { requireRole } from '@/utils/auth'
+import { track } from '@/utils/track'
 
 const appStore = useAppStore()
 
@@ -174,6 +175,7 @@ async function submit() {
       remark: remark.value.trim(),
     })
     done.value = true
+    track('yard_book', { yardId: yardId.value, period: period.value })
   } catch (e) {
     uni.showToast({ title: '提交失败，请重试', icon: 'none' })
   } finally {

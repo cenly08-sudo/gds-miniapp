@@ -60,6 +60,7 @@ import { createOrder } from '@/api/order'
 import { useCartStore } from '@/store/cart'
 import { requestPayment } from '@/utils/pay'
 import { getStorage, setStorage } from '@/utils/storage'
+import { track } from '@/utils/track'
 
 const cartStore = useCartStore()
 const items = ref([])
@@ -130,6 +131,7 @@ async function submit() {
 
     const payRes = await requestPayment(order)
     if (payRes.success) {
+      track('order_submit', { id: order.id, total: order.total || 0, items: items.value.length })
       setStorage('lastAddress', { ...address })
       uni.showToast({ title: '支付成功', icon: 'success' })
       // 直接跳订单详情，避免返回本页重复支付

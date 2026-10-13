@@ -114,6 +114,7 @@ import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getYards, toggleLike, shareYard, getYardComments, addYardComment } from '@/api/yard'
 import { getStorage } from '@/utils/storage'
 import { formatPrice, formatCount } from '@/utils/format'
+import { track } from '@/utils/track'
 import gdsYardCommentSheet from '@/components/gds-yard-comment-sheet/gds-yard-comment-sheet.vue'
 
 const yards = ref([])
@@ -166,6 +167,7 @@ async function load(id) {
 onLoad((options) => {
   safeTop.value = getStorage('statusBarHeight', 20)
   load(options && options.id)
+  if (options && options.id) track('yard_view', { id: options.id })
 })
 
 function goBack() {

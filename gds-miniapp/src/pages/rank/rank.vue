@@ -97,7 +97,8 @@ const TABS = [
 const tab = ref('post')
 const loading = ref(false)
 const data = reactive({ posts: [], authors: [], yards: [] })
-const currentList = computed(() => data[tab.value] || [])
+const TAB_DATA_KEY = { post: 'posts', author: 'authors', yard: 'yards' }
+const currentList = computed(() => data[TAB_DATA_KEY[tab.value]] || [])
 
 function rankLabel(i) {
   return i < 3 ? MEDALS[i] : String(i + 1)

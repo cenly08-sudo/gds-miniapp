@@ -1,7 +1,7 @@
 const fs = require('fs')
 const path = require('path')
 const cp = require('child_process')
-const NODE = process.execPath
+const NODE = process.env.CHECK_NODE || process.execPath
 const OUT = path.join(process.env.TEMP || '/tmp', 'vuecheck')
 
 if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true })

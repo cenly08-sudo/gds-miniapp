@@ -264,19 +264,27 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页"
+        "text": "首页",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
       },
       {
         "pagePath": "pages/plaza/plaza",
-        "text": "耕读广场"
+        "text": "耕读广场",
+        "iconPath": "static/tabbar/plaza.png",
+        "selectedIconPath": "static/tabbar/plaza-active.png"
       },
       {
         "pagePath": "pages/space/space",
-        "text": "我的空间"
+        "text": "我的空间",
+        "iconPath": "static/tabbar/space.png",
+        "selectedIconPath": "static/tabbar/space-active.png"
       },
       {
         "pagePath": "pages/mine/mine",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "static/tabbar/mine.png",
+        "selectedIconPath": "static/tabbar/mine-active.png"
       }
     ]
   },

@@ -1,7 +1,7 @@
 <template>
   <view class="gds-page search">
     <view class="topbar">
-      <view class="search">
+      <view class="search-box">
         <text class="ico">🔍</text>
         <input
           v-model="keyword"
@@ -179,7 +179,7 @@ const goFood = (f) => uni.navigateTo({ url: `/pages/food/detail/food-detail?id=$
   padding: 16rpx 28rpx;
   background-color: $gds-card;
 
-  .search {
+  .search-box {
     flex: 1;
     height: 72rpx;
     border-radius: 999rpx;

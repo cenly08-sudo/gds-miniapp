@@ -16,7 +16,14 @@
     "backend:reset": "cd backend && npm run db:reset",
     "backend:dev": "cd backend && npm run dev",
     "backend:start": "cd backend && npm start",
-    "dev:all": "concurrently -k -n backend,frontend -c yellow,cyan \"npm run backend:dev\" \"npm run dev:mp-weixin\""
+    "dev:all": "concurrently -k -n backend,frontend -c yellow,cyan \"npm run backend:dev\" \"npm run dev:mp-weixin\"",
+    "check": "node scripts/check-vue-esm.cjs",
+    "gen:imgs": "python scripts/gen-mock-imgs.py",
+    "gen:icons": "python scripts/gen-tabbar-icons.py",
+    "gen:foods": "python scripts/gen-107-foods.py",
+    "gen:posts": "python scripts/gen-30-posts.py",
+    "shots": "python scripts/shot-pages.py",
+    "verify": "npm run check && npm run build:mp-weixin"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5020620260917001",

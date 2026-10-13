@@ -96,6 +96,7 @@ import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { getFoodDetail } from '@/api/food'
 import { useCartStore } from '@/store/cart'
 import { requireRole } from '@/utils/auth'
+import { track } from '@/utils/track'
 
 const cartStore = useCartStore()
 const id = ref('')
@@ -111,6 +112,7 @@ async function load() {
   try {
     const f = await getFoodDetail(id.value)
     food.value = f
+    track('food_view', { id: id.value, name: f && f.name ? f.name.slice(0, 20) : '' })
     uni.setNavigationBarTitle({ title: f.name })
   } catch (e) {
     uni.showToast({ title: '商品不存在', icon: 'none' })
@@ -143,6 +145,7 @@ function onAddCart(payload) {
     maxStock: sku ? sku.stock : 99,
   })
   showSku.value = false
+  track('cart_add', { foodId: food.value.id, skuId: payload.skuId, qty: payload.qty })
   uni.showToast({ title: '已加入购物车', icon: 'success' })
 }
 

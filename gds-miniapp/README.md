@@ -1,120 +1,118 @@
 # 耕读社小程序 · uni-app 三端工程
 
 > 内容社区 + 健康食材电商 + 耕读小院预定，一套代码编译到 **微信小程序 / 支付宝小程序 / APP**。
+> 当前进度：一期全模块骨架完成（内容域 / 食材闭环 / 小院浏览+预定 / 分角色后台 / 埋点），mock 数据驱动，待主体资质与真实素材接入。
 
-## 一、技术栈（版本已实测锁定）
+## 一、技术栈（版本已实测锁定，勿升级）
 
 | 项 | 版本 | 说明 |
 |---|---|---|
-| uni-app | `3.0.0-5020620260917001` | Vue 3 + Vite 版 |
+| uni-app | `3.0.0-5020620260917001` | Vue 3 + Vite 版，全系包统一此版本 |
+| uni-stacktracey | `2.0.2-5020620260917001` | ⚠️ 此包版本号与主包**不同步**，易错 |
 | vite | `5.2.8` | vite-plugin-uni 的 peer 要求 |
-| vue | `^3.4.21` | 实际会解析到 3.5.x，向后兼容 |
+| vue | `^3.4.21` | 实际解析 3.5.x |
 | pinia | `^2.3.1` | 状态管理 |
-| sass | `1.77.8` | 固定此版本，避免新版 `legacy-js-api` 报错 |
-| uni-stacktracey | `2.0.2-5020620260917001` | 注意：此包版本号与主包**不同步** |
+| sass | `1.77.8` | 固定版本，避免新版 `legacy-js-api` 报错 |
 
-## 二、运行
+安装约定：`--registry=https://registry.npmmirror.com`，且必须 `unset HTTP_PROXY HTTPS_PROXY`（走代理反而失败）。
+
+## 二、常用命令
 
 ```bash
-npm install          # 依赖安装
+# 开发
 npm run dev:mp-weixin   # 微信小程序（产物：dist/dev/mp-weixin）
-npm run dev:mp-alipay   # 支付宝小程序
-npm run dev:h5          # H5 预览（最快，浏览器直接看）
-npm run dev:app         # APP
+npm run dev:h5          # H5 预览，localhost:5173，浏览器最快
+npm run dev:mp-alipay / dev:app
+
+# 构建
+npm run build:mp-weixin # 产物：dist/build/mp-weixin（当前 1852K / 300 文件，红线 2MB）
+npm run build:h5
+
+# 工程化（2026-10-13 新增）
+npm run check           # .vue 脚本块 ESM 语法自查（沙箱兼容版）
+npm run verify          # check + build:mp-weixin 一条龙
+npm run gen:imgs        # 重新生成 40 张本地占位图（PIL）
+npm run gen:icons       # 重新生成 tabBar 图标（灰/绿双态）
+npm run gen:foods       # 灌入 107 种药食同源食材（幂等）
+npm run gen:posts       # 灌入 30 篇示例帖子（幂等）
+npm run shots           # playwright 截 15 页手机视口图到 shots/
+
+# 后端（真实云函数开发时）
+npm run backend:install / backend:reset / backend:dev / dev:all
 ```
 
-**微信端导入方式**：微信开发者工具 → 导入项目 → 目录选 `gds-miniapp/dist/dev/mp-weixin`。
-导入后务必在「详情 → 本地设置」勾选 **不校验合法域名**（mock 图片来自 picsum.photos）。
+**微信端导入方式**：微信开发者工具 → 导入项目 → 目录选 `dist/build/mp-weixin`（或 dev 产物）。**必须用构建产物，不可导源码根**。图片已全部本地化，无需再勾「不校验合法域名」。
 
 ## 三、目录结构
 
 ```
 gds-miniapp/
-├── package.json / vite.config.js / index.html
+├── package.json / vite.config.js / index.html / project.config.json
+├── scripts/               # 工程脚本：check-vue-esm / gen-* / shot-pages / open-mobile
+├── shots/                 # 页面实拍截图（15 页 + verify/ 历史验证图）
+├── backend/               # 真实后端（云函数 + DB 脚本，骨架）
 └── src/
-    ├── main.js               # 应用入口，注册 pinia + 全局 $fmt
-    ├── App.vue               # 全局样式 + 启动静默登录
-    ├── pages.json            # 路由 + tabBar + easycom
-    ├── manifest.json         # 各端配置（appid 待填）
-    ├── uni.scss              # 设计变量（宣纸底 / 耕读绿 / 麦金 / 土褐）
-    ├── env.js                # ★ 环境开关：USE_MOCK / BASE_URL / USE_CLOUD
-    ├── constants/index.js    # 主题、分类、状态等字典
-    ├── utils/
-    │   ├── request.js        # 统一请求（token / 错误码 / mock 分流）
-    │   ├── auth.js           # 静默登录 / 登录守卫
-    │   ├── storage.js        # 本地存储（gds_ 前缀）
-    │   └── format.js         # 时间 / 数量 / 价格格式化
-    ├── mock/                 # 本地假数据 + 路由分发（骨架期全部走这里）
-    ├── api/                  # 业务接口层（post / food / yard / user）
-    ├── store/                # pinia（user / app）
-    ├── components/           # easycom 自动注册，命名 gds-xxx
-    └── pages/                # 7 个页面
+    ├── main.js / App.vue / pages.json / manifest.json / uni.scss
+    ├── env.js             # ★ 环境开关：USE_MOCK / BASE_URLS / CLOUD_ENV
+    ├── constants/         # 主题、分类、角色权限、订单状态机等字典
+    ├── utils/             # request / auth / storage / format / security / privacy / track / pay / cloud*
+    ├── mock/              # 本地假数据 + 路由分发（foods 111 种 / posts 30+ / yards / orders ...）
+    ├── api/               # 业务接口层（post / food / yard / user / order / mgmt）
+    ├── store/             # pinia（user / app / cart / track / message / cs / nav）
+    ├── components/        # easycom 自动注册，gds-* 前缀（含 gds-privacy-modal）
+    ├── static/            # mock/ 40 张占位图 + tabbar/ 8 张图标
+    └── pages/             # 见下
 ```
 
-## 四、本期（一期）已完成
+## 四、页面清单（56 个 .vue，一期全量）
 
-| 页面 | 路径 | 状态 |
-|---|---|---|
-| 首页 | `pages/index/index` | ✅ 四大模块入口 + 广场精选 + 食材/院子推荐 |
-| 耕读广场 | `pages/plaza/plaza` | ✅ 最热/最新、话题筛选、搜索、分页、入池规则说明 |
-| 我的空间 | `pages/space/space` | ✅ 资料卡、数据统计、背景音乐、我的帖子 |
-| 发帖 | `pages/post-edit/post-edit` | ✅ 标题/正文/图片/主题/背景音乐/挂载商品或院子 + 草稿自动保存 |
-| 帖子详情 | `pages/post-detail/post-detail` | ✅ 图文、音频播放、挂载跳转、点赞/评论/分享 |
-| 我的 | `pages/mine/mine` | ✅ 交易/内容/设置入口（占位） |
-| 模块占位 | `pages/module-placeholder/*` | ⏳ 健康食材、耕读小院入口页 |
+**内容域**：`index` 首页 · `plaza` 广场 · `rank` 榜单 · `space` 我的空间 · `post-edit` 发帖 · `post-detail` 详情 · `search` 全局搜索 · `message` 消息中心
 
-**通用组件**：`gds-navbar`（自定义导航）、`gds-post-card`（瀑布流/列表双形态）、`gds-image-uploader`、`gds-audio-bar`、`gds-tag`、`gds-empty`、`gds-section-title`。
+**食材（M3 闭环）**：`food/index` 列表 · `food/detail` 详情（团购双价+检测报告）· `food/cart` 购物车 · `order/confirm` 下单 · `order/list` · `order/detail`（运单展示+复制）
+
+**小院（M4）**：`yard/index` 瀑布流 · `yard/immersive` 沉浸详情（背景音乐+赞评转）· `yard/book` 预定 · `yard/book-list` 我的预定
+
+**我的 / 服务**：`mine` · `cs/chat` AI 客服（隐私弹窗）· `ai/*` · `module-placeholder`
+
+**分角色后台（mgmt，15 模块）**：dashboard（待发货红点/GMV）· analytics（埋点行为分析）· posts / yards / yard-edit / goods / goods-edit / orders（发货+快递）· members / users / shops / shop-apply / wallet-detail / profile / logs / settings / index
 
 ## 五、关键实现说明
 
-### 1. 入池规则（2026-09-29 定案）
-`constants/index.js` 里 `PLAZA_THRESHOLD = 10`。**浏览 / 点赞 / 分享 任一 ≥ 10** 即入池，判定逻辑在 `mock/index.js` 的 `qualifyPlaza()`。
-广场页有个细节：取消点赞后若该帖不再达标，会**实时从广场移除**并提示用户 —— 这体现了"任一指标"的动态性。
+### 1. 入池规则（2026-10-02 定案，勿改）
+`PLAZA_THRESHOLD = 10`，**浏览/点赞/分享任一 ≥ 10 即自动入池**（平台初期定位全量入池）。判定在 `mock/index.js` 的 `qualifyPlaza()`。
 
-### 2. 背景音乐的版权防线
-发帖页「上传音乐」必须先勾选版权承诺，否则 `publish()` 会拦下。这是**最容易踩的法律坑**（详见功能清单第 4 问）。
-平台曲库 `bgmLibrary` 是兜底方案，正式阶段需换成有商用授权的曲库。
+### 2. mock 一把开关
+`src/env.js` `USE_MOCK = true` 时全部走本地假数据。接后端只需 `USE_MOCK = false` + 填 `BASE_URLS`。api 层自带 `if(USE_MOCK)` 保护，云函数分支已预留。
 
-### 3. mock 一把开关
-`src/env.js` 的 `USE_MOCK = true` 时，`request()` 全部走本地假数据，**不连后端也能跑通全流程**。
-接后端只需：`USE_MOCK = false` + 填 `BASE_URLS`。
+### 3. 角色权限（mock 驱动，后端就绪后由 /users/me 的 role 字段接管）
+四角色 `admin/owner/member/guest`；`store/user.js` 的 `can(perm)` + `utils/auth.js` 的 `requireRole(perm)` 守卫。「我的」页有四角色一键切换（演示）。
 
-### 4. 三端兼容
-- 所有 API 用 `uni.*`，未出现 `wx.*`（云开发/微信 AI 那部分除外，见下）
-- 页面生命周期用 `@dcloudio/uni-app` 的 composable（`onLoad` / `onShow` / `onPullDownRefresh` …）
-- 条件编译用 `// #ifdef MP-WEIXIN`（见 `store/app.js` 取胶囊按钮高度）
+### 4. 埋点
+`utils/track.js` → `store/track.js`（本地持久化 500 条）→ 后台 `mgmt/analytics` 页实时查看。已覆盖 12 类事件：app_show / post_view / post_like / post_comment / post_share / post_publish / search / food_view / cart_add / yard_view / yard_book / order_submit。真实环境可对接云函数 `/track`。
 
-## 六、与 `gds-bookyard-skill/` 的关系（重要）
+### 5. 合规（提审前已落地）
+- 内容安全：`utils/security.js`（mock 关键词兜底，真机自动切 `wx.checkTextSecurity`），发帖/评论调用点已接
+- 隐私弹窗：`gds-privacy-modal` + `utils/privacy.js`（PRIVACY_KEYS），AI 客服页已接
 
-微信 AI 的 SKILL 依赖 `wx.modelContext` / `wx.cloud`，且**强制独立分包**，uni-app 支持有限。
-因此本工程与 SKILL 工程是**两套代码**：
+### 6. 订单状态机（M3/M4 后台共用）
+`unpaid → paid(待发货) → shipped(已发货) → done(已完成) → closed(已关闭)`；仅 unpaid 可取消。
 
-- `gds-miniapp/`（本工程）：uni-app 三端主包，做用户界面与业务
-- `gds-bookyard-skill/`：微信端**原生** SKILL 分包，单独维护，最后以分包形式并入微信版本
+### 7. 三端兼容
+全用 `uni.*` API + `@dcloudio/uni-app` composable；条件编译 `// #ifdef MP-WEIXIN`。微信 AI SKILL 是**另一套原生工程**（`../gds-bookyard-skill/`），不要合入本工程。
 
-**不要把 SKILL 的代码合进本工程的 `src/`**，两边的构建体系不同。
+## 六、改代码后必做（踩坑纪律）
 
-## 七、开工前需补齐
+1. `npm run verify`（语法自查 + 构建）——静态检查查不出跨文件导入/导出不匹配，**必须真编译**
+2. scss 变量只用 `uni.scss` 里存在的（`$gds-text` / `$gds-text-sub` / `$gds-text-light`，没有 `$gds-text-title`）
+3. 生命周期钩子必须显式 import（漏 import = 真机白屏且无报错）
+4. 主包体积盯紧 2MB 红线：大头是 `static/mock/`，超标就调 `gen-mock-imgs.py` 的 SIZE/quality 重生成
 
-| 项 | 归属 | 说明 |
-|---|---|---|
-| 小程序 AppID | 用户 | `manifest.json` → `mp-weixin.appid` / `mp-alipay` |
-| 服务器域名 + HTTPS | 用户 | 微信后台配置 request/uploadFile/downloadFile 白名单 |
-| 微信云开发环境 ID | 用户 | `env.js` → `CLOUD_ENV`，开启 `USE_CLOUD` 后用于写操作 |
-| tabBar 图标 | 待补 | 当前为**纯文字 tabBar**（微信允许），有图标体验更好 |
-| 真实素材 | 用户 | 107 种食材数据、房源实拍、检测报告 |
-| CDN 域名 | 用户 | 替换 mock 的 picsum.photos 占位图 |
+## 七、待用户补齐（外部输入）
 
-## 八、已知限制
-
-- **图片走 picsum.photos**，仅用于骨架期占位；真机不勾"不校验域名"会加载失败
-- **音频 URL 是占位链接**，播放会失败（`gds-audio-bar` 已做错误兜底，不会崩）
-- **tabBar 无图标**，微信端显示为文字
-- 健康食材 / 耕读小院为**入口占位页**，尚未实现业务
-- `uni.chooseMessageFile` 选音频**仅微信端可用**，支付宝端需另做适配
-
-## 九、下一步建议
-
-1. 先跑 `npm run dev:h5` 在浏览器把交互过一遍（最快）
-2. 再接 **健康食材 浏览 → 下单 → 后台发货**（能真正上线的变现闭环）
-3. 拿到 AppID 后配域名白名单，做真机预览
+| 项 | 说明 |
+|---|---|
+| 小程序 AppID | `manifest.json` → `mp-weixin.appid` |
+| 服务器域名 + HTTPS | 微信后台 request/uploadFile 白名单 |
+| 云开发环境 ID | `env.js` → `CLOUD_ENV`（成长计划环境已建：gds-miniapp-d8g2147h6dc3668fe） |
+| 真实素材 | 食材实拍、房源实拍、真实背景音乐、检测报告扫描件 |
+| 资质 | 企业认证 / ICP+小程序备案 / 食品经营许可 / 微信支付商户号（本人办理） |

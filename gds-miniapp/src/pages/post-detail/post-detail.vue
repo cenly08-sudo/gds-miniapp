@@ -156,6 +156,7 @@ import { getPostDetail, getComments, addComment, toggleLike as apiToggleLike, re
 import { TOPIC_MAP } from '@/constants'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
+import { track } from '@/utils/track'
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
@@ -192,6 +193,7 @@ onLoad(async (options) => {
     const p = await getPostDetail(postId.value)
     console.log('[gds-post-detail] getPostDetail ok:', p && p.id)
     post.value = p
+    track('post_view', { id: postId.value, title: p && p.title ? p.title.slice(0, 20) : '' })
   } catch (e) {
     console.error('[gds-post-detail] getPostDetail 失败:', e, 'id:', postId.value)
     loadError.value = (e && (e.message || e.code)) || '加载失败'
@@ -251,6 +253,7 @@ async function sendComment() {
     post.value.comments = (post.value.comments || 0) + 1
     commentText.value = ''
     commentBox.value = false
+    track('post_comment', { id: postId.value })
     uni.showToast({ title: '评论成功', icon: 'success' })
   } catch (e) {
     uni.showToast({ title: '评论失败', icon: 'none' })
@@ -270,6 +273,7 @@ const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 onShareAppMessage(() => {
   // 分享计数（入池指标之一）
   if (postId.value) reportShare(postId.value).catch(() => {})
+  track('post_share', { id: postId.value })
   // 分享路径带 inviter（邀请人邀请码），让好友通过此链接下单时建立推荐关系
   const inviter = (userStore.userInfo && userStore.userInfo.inviteCode) || ''
   const inviterQuery = inviter ? `&inviter=${inviter}` : ''

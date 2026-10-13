@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>耕读社小程序 · 界面效果总览</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #1a2b22 0%, #22392e 50%, #1a2b22 100%);
+    min-height: 100vh; color: #e8e4d8; padding: 48px 24px 80px;
+  }
+  .header { text-align: center; margin-bottom: 14px; }
+  .header h1 { font-size: 34px; letter-spacing: 6px; color: #d9b96a; font-weight: 600; }
+  .header p { margin-top: 10px; font-size: 14px; color: #9db3a5; letter-spacing: 2px; }
+  .badge-row { display: flex; justify-content: center; gap: 10px; margin: 18px 0 40px; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px; padding: 5px 14px; border-radius: 999px;
+    border: 1px solid rgba(217,185,106,.4); color: #d9b96a; background: rgba(217,185,106,.08);
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 36px 28px; max-width: 1280px; margin: 0 auto;
+  }
+  .shot { text-align: center; }
+  .phone {
+    width: 240px; margin: 0 auto; border-radius: 32px; padding: 10px;
+    background: #0d1512; border: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 24px 48px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .phone:hover { transform: translateY(-8px); box-shadow: 0 34px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(217,185,106,.25); }
+  .phone img { width: 100%; border-radius: 24px; display: block; background: #f5f2ea; }
+  .shot h3 { margin-top: 16px; font-size: 16px; color: #e8e4d8; letter-spacing: 1px; }
+  .shot p { margin-top: 6px; font-size: 12px; color: #8ba294; line-height: 1.6; }
+  .footer { text-align: center; margin-top: 56px; font-size: 12px; color: #64796c; letter-spacing: 1px; line-height: 2; }
+  .footer b { color: #9db3a5; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>耕读社</h1>
+    <p>耕读传家 · 食安为本 —— 小程序一期界面效果实拍</p>
+    <div class="badge-row">
+      <span class="badge">uni-app 三端</span>
+      <span class="badge">内容 + 食材 + 小院</span>
+      <span class="badge">AI 客服 / 云端留存</span>
+      <span class="badge">订单 · 真支付就绪</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/home.png" alt="首页"></div>
+      <h3>首页</h3>
+      <p>四宫格模块入口<br>广场精选流 + 食材/小院推荐</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/plaza.png" alt="耕读广场"></div>
+      <h3>耕读广场</h3>
+      <p>最热/最新排序 · 分类筛选<br>「任一≥10 自动入池」规则提示</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/food.png" alt="健康食材"></div>
+      <h3>健康食材</h3>
+      <p>供港 + 药食同源分类<br>勤邦检测标 · 团购价 · 销量</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/food-detail.png" alt="食材详情"></div>
+      <h3>食材详情</h3>
+      <p>团购/单买双价 · 3人成团<br>检测报告信任背书列表</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/yard.png" alt="耕读小院"></div>
+      <h3>耕读小院</h3>
+      <p>小红书式瀑布流<br>院主/书院标签 · 周起价 · 已订满</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/yard-immersive.png" alt="院子沉浸详情"></div>
+      <h3>院子沉浸详情</h3>
+      <p>全屏轮播 · 背景音乐<br>房主文案 + 赞评转 + 预定</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/order-list.png" alt="我的订单"></div>
+      <h3>我的订单</h3>
+      <p>状态 tab 齐备（待支付/待发货/…）<br>空态引导 · 下单后在此跟踪</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/mine.png" alt="我的"></div>
+      <h3>我的</h3>
+      <p>角色徽标 · 钱包/邀请返利<br>订单/预定/团购/检测报告入口</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/cs-chat.png" alt="AI 客服"></div>
+      <h3>AI 客服</h3>
+      <p>隐私协议弹窗（合规范本）<br>对话云端留存 · 可转人工</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/search.png" alt="全局搜索"></div>
+      <h3>全局搜索</h3>
+      <p>帖子/院子/商品 一键跨域搜索<br>综合+三分类 tab</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/rank.png" alt="耕读榜单"></div>
+      <h3>耕读榜单</h3>
+      <p>帖子/作者/院子 三榜<br>按真实互动热度排名</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/message.png" alt="消息中心"></div>
+      <h3>消息中心</h3>
+      <p>赞/评/关注/系统通知聚合<br>未读角标</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/space.png" alt="我的空间"></div>
+      <h3>我的空间</h3>
+      <p>个人主页 · 图文发帖<br>背景音乐轮播</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/mgmt-dashboard.png" alt="管理看板"></div>
+      <h3>管理看板</h3>
+      <p>分角色后台首页<br>待发货红点 · GMV · 待审统计</p>
+    </div>
+    <div class="shot">
+      <div class="phone"><img src="gds-miniapp/shots/mgmt-analytics.png" alt="行为分析"></div>
+      <h3>行为分析（埋点）</h3>
+      <p>12 类事件本地埋点<br>事件分布条形图 + 最近事件流</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    截图环境：H5 dev server · 390×844 手机视口 · mock 数据 + 本地占位图<br>
+    本批新增：tabBar 手绘图标（灰/绿双态）· 榜单与搜索 bug 修复 · 埋点行为分析页<br>
+    真机预览：微信开发者工具导入 <b>gds-miniapp/dist/build/mp-weixin</b> → 点「预览」扫码<br>
+    2026-10-13 · 耕读社一期 · 主包 1852K / 300 文件（红线 2MB）
+  </div>
+</body>
+</html>
