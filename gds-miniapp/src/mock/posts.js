@@ -1,11 +1,14 @@
 /**
  * 帖子 mock 数据
- * 说明：图片用 picsum.photos 占位，开发者工具需勾选「不校验合法域名」；
+ * 说明：图片用本地 /static/mock 占位图（随包拷贝，稳定可见）；
  * 正式接入后替换为自家 CDN。
  */
 
-const img = (seed, w = 640, h = 800) => `https://picsum.photos/seed/${seed}/${w}/${h}`
-const ava = (seed) => `https://picsum.photos/seed/${seed}/120/120`
+// 本地占位图池（随包拷贝，模拟器/真机稳定可见；正式接入后替换为自家 CDN）
+const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
+const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
+const img = (seed, w, h) => MOCK_POOL[seedHash(seed) % MOCK_POOL.length]
+const ava = (seed) => MOCK_POOL[(seedHash(seed) + 7) % MOCK_POOL.length]
 
 const DAY = 24 * 60 * 60 * 1000
 const now = Date.now()

@@ -12,7 +12,10 @@
  * ⚠️ 真实环境：需灌入「107 种药食同源食材」全量数据（亳州产地 + 勤邦检测报告），此处仅为演示样例。
  */
 
-const img = (seed, w = 640, h = 640) => `https://picsum.photos/seed/${seed}/${w}/${h}`
+// 本地占位图池（随包拷贝，模拟器/真机稳定可见；正式接入后替换为自家 CDN）
+const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
+const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
+const img = (seed, w, h) => MOCK_POOL[seedHash(seed) % MOCK_POOL.length]
 
 export default [
   {

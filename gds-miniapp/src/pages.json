@@ -23,6 +23,13 @@
       }
     },
     {
+      "path": "pages/rank/rank",
+      "style": {
+        "navigationBarTitleText": "耕读榜单",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
       "path": "pages/space/space",
       "style": {
         "navigationBarTitleText": "我的空间",

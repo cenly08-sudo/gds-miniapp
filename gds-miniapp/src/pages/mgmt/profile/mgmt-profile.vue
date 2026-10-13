@@ -87,7 +87,8 @@ const original = ref({})
 const form = ref({})
 const saving = ref(false)
 
-const isDefaultAvatar = computed(() => (form.value.avatar || '').includes('picsum.photos/seed/me'))
+const DEFAULT_AVATAR = '/static/mock/ph-01.jpg'
+const isDefaultAvatar = computed(() => (form.value.avatar || '') === DEFAULT_AVATAR)
 const dirty = computed(() => JSON.stringify(original.value) !== JSON.stringify(form.value))
 const genderLabel = computed(() => ['保密', '男', '女'][form.value.gender] || '保密')
 
@@ -122,7 +123,7 @@ function chooseAvatar() {
 }
 
 function resetAvatar() {
-  form.value.avatar = 'https://picsum.photos/seed/me/200/200'
+  form.value.avatar = DEFAULT_AVATAR
 }
 
 function chooseBg() {

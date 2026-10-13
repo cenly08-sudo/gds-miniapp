@@ -13,6 +13,11 @@ import { PLAZA_THRESHOLD } from '@/constants'
 /** 提现门槛（分）— 50 元 */
 const WITHDRAW_THRESHOLD = 5000
 
+// 本地占位图池（随包拷贝，模拟器/真机稳定可见）
+const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
+const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
+const mockImg = (seed) => MOCK_POOL[seedHash(seed) % MOCK_POOL.length]
+
 /** 计算单笔分享奖励：商家让利比例 × 30%，商家未让利则返回 0（依用户需求） */
 const calcShareRebate = (food) => {
   if (!food || !food.shareRebateRate || food.shareRebateRate <= 0) return 0
@@ -742,7 +747,7 @@ const routes = [
         stock: Number(data.stock) || 0,
         origin: data.origin || '',
         spec: data.spec || '',
-        images: data.cover ? [data.cover] : [`https://picsum.photos/seed/${id}/640/640`],
+        images: data.cover ? [data.cover] : [mockImg(id)],
         tags: data.tags || [],
         cert: { org: '勤邦检测', reportNo: '', items: '' },
         reports: data.testReport ? [{ title: '勤邦检测', org: '勤邦检测', reportNo: '', date: '', result: '合格', items: data.testReport }] : [],
@@ -989,8 +994,8 @@ const routes = [
         type: data.type || 'villa',
         city: data.city || '',
         area: data.area || '',
-        cover: data.cover || `https://picsum.photos/seed/${id}/800/600`,
-        images: data.images || [data.cover || `https://picsum.photos/seed/${id}/800/600`],
+        cover: data.cover || mockImg(id),
+        images: data.images || [data.cover || mockImg(id)],
         tags: data.tags || [],
         priceWeek: Number(data.priceWeek) || 0,
         priceMonth: Number(data.priceMonth) || 0,
@@ -1032,6 +1037,47 @@ const routes = [
       y.onShelf = y.onShelf === false
       pushLog(y.onShelf ? '上架院子' : '下架院子', y.name)
       return { id: y.id, onShelf: y.onShelf }
+    },
+  },
+  /* ---------------- 耕读榜单（帖子/作者/院子 TOP 排行） ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/rankings$/,
+    handler: () => {
+      const postRank = posts
+        .slice()
+        .sort((a, b) => heatOf(b) - heatOf(a))
+        .map((x, i) => ({ ...clone(x), rank: i + 1, heat: heatOf(x) }))
+
+      const amap = {}
+      posts.forEach((x) => {
+        const k = x.authorId
+        if (!amap[k]) {
+          amap[k] = {
+            authorId: k,
+            authorName: x.authorName,
+            authorAvatar: x.authorAvatar,
+            authorLevel: x.authorLevel,
+            heat: 0,
+            likes: 0,
+            posts: 0,
+          }
+        }
+        amap[k].heat += heatOf(x)
+        amap[k].likes += x.likes || 0
+        amap[k].posts += 1
+      })
+      const authorRank = Object.values(amap)
+        .sort((a, b) => b.heat - a.heat)
+        .map((x, i) => ({ ...x, rank: i + 1 }))
+
+      const yHeat = (y) => (y.likeCount || 0) + (y.shareCount || 0) * 2 + (y.commentCount || 0) * 5
+      const yardRank = yards
+        .slice()
+        .sort((a, b) => yHeat(b) - yHeat(a))
+        .map((x, i) => ({ ...clone(x), rank: i + 1, heat: yHeat(x) }))
+
+      return { posts: postRank, authors: authorRank, yards: yardRank }
     },
   },
 ]

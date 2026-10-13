@@ -2,7 +2,10 @@
  * 用户 mock 数据
  */
 
-const img = (seed, w, h) => `https://picsum.photos/seed/${seed}/${w}/${h}`
+// 本地占位图池（随包拷贝，模拟器/真机稳定可见）
+const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
+const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
+const img = (seed, w, h) => MOCK_POOL[seedHash(seed) % MOCK_POOL.length]
 
 /** 当前登录用户（骨架期固定返回） */
 export const mockUser = {

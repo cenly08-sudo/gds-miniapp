@@ -52,6 +52,13 @@
       <text class="txt">浏览 / 点赞 / 分享 <text class="hl">任一 ≥ {{ threshold }}</text> 即自动进入广场</text>
     </view>
 
+    <!-- 榜单入口 -->
+    <view class="rank-bar" @tap="goRank">
+      <text class="r-ico">🏆</text>
+      <text class="r-txt">耕读榜单 · 看看本周最热内容</text>
+      <text class="r-arrow">›</text>
+    </view>
+
     <!-- 内容审核台（管理员 / 社长专属） -->
     <view v-if="userStore.can('review')" class="review-bar" @tap="goReview">
       <text class="r-ico">🛡️</text>
@@ -212,6 +219,10 @@ function goReview() {
   uni.navigateTo({
     url: `/pages/module-placeholder/module-placeholder?module=mgmt&name=${encodeURIComponent('内容审核')}`,
   })
+}
+
+function goRank() {
+  uni.navigateTo({ url: '/pages/rank/rank' })
 }
 
 onShareAppMessage(() => ({
@@ -409,6 +420,37 @@ onShareAppMessage(() => ({
   .r-arrow {
     font-size: 30rpx;
     color: $gds-primary;
+  }
+}
+
+.rank-bar {
+  display: flex;
+  align-items: center;
+  margin: 20rpx 28rpx 0;
+  padding: 18rpx 22rpx;
+  border-radius: 14rpx;
+  background: linear-gradient(90deg, rgba(200, 161, 90, 0.16), rgba(46, 107, 79, 0.12));
+  box-shadow: $gds-shadow;
+
+  .r-ico {
+    font-size: 28rpx;
+    margin-right: 12rpx;
+  }
+
+  .r-txt {
+    flex: 1;
+    font-size: 24rpx;
+    color: $gds-accent;
+    font-weight: 600;
+  }
+
+  .r-arrow {
+    font-size: 30rpx;
+    color: $gds-accent;
+  }
+
+  &:active {
+    transform: scale(0.99);
   }
 }
 </style>
