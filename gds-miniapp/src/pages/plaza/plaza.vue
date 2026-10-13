@@ -105,6 +105,7 @@ import { TOPICS, PLAZA_SORTS, PLAZA_THRESHOLD } from '@/constants'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { requireRole } from '@/utils/auth'
+import { track } from '@/utils/track'
 
 const appStore = useAppStore()
 const userStore = useUserStore()
@@ -198,6 +199,7 @@ async function onLike(p) {
     if (target) {
       target.liked = res.liked
       target.likes = res.likes
+      track('post_like', { id: p.id })
     }
     // 点赞后如不再达门槛，实时从广场移除（体现"任一指标≥10"规则）
     if (!res.isInPlaza) {

@@ -11,6 +11,7 @@ import { useUserStore } from '@/store/user'
 import { bindInviter } from '@/api/user'
 import { CLOUD_ENV } from '@/env'
 import { syncCurrentRoute } from '@/store/nav'
+import { track } from '@/utils/track'
 
 /** 微信端：在 app 启动时初始化云开发（真·混元走 wx.cloud.extend.AI，须先 init） */
 function initCloud() {
@@ -81,6 +82,7 @@ onLaunch(async () => {
 
 onShow(() => {
   console.log('[gds] App Show')
+  track('app_show', {})
   // 热启动时也检查 inviter（用户从分享链接再次进入）
   handleInviter()
 })

@@ -91,6 +91,12 @@
           <text class="c-name">我的点赞</text>
           <text class="c-arrow">›</text>
         </view>
+        <view class="cell" @tap="goMessage">
+          <text class="c-ico">🔔</text>
+          <text class="c-name">消息中心</text>
+          <text v-if="msgUnread" class="c-badge">{{ msgUnread > 99 ? '99+' : msgUnread }}</text>
+          <text class="c-arrow">›</text>
+        </view>
         <view class="cell" @tap="goTab('/pages/ai/chat/ai-chat')">
           <text class="c-ico">🤖</text>
           <text class="c-name">AI 助手 · 耕读小知</text>
@@ -191,12 +197,15 @@ import { ref } from 'vue'
 import { computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
+import { useMessageStore } from '@/store/message'
 import { USE_MOCK } from '@/env'
 import { ROLES, ROLE_LABELS } from '@/constants'
 import { getInviteInfo, withdraw as apiWithdraw } from '@/api/user'
 
 const userStore = useUserStore()
 const user = computed(() => userStore.userInfo || {})
+const messageStore = useMessageStore()
+const msgUnread = computed(() => messageStore.unread)
 const roleLabel = computed(() => userStore.roleLabel)
 const roleBadge = computed(() => userStore.roleBadge)
 const demoRoles = ROLES.map((r) => ({ key: r, label: ROLE_LABELS[r] }))
@@ -233,6 +242,7 @@ const tradeItems = [
 onShow(() => {
   if (!userStore.userInfo) userStore.silentLogin()
   loadWallet()
+  messageStore.load()
 })
 
 function copyInvite() {
@@ -294,6 +304,10 @@ function goProfile() {
 
 function goWalletDetail() {
   uni.navigateTo({ url: '/pages/mgmt/wallet-detail/mgmt-wallet-detail' })
+}
+
+function goMessage() {
+  uni.navigateTo({ url: '/pages/message/message' })
 }
 
 /** 演示：切换当前角色（仅改本地态，后端就绪后由 GET /users/me 下发） */
@@ -440,6 +454,21 @@ const goTab = (url) => uni.switchTab({ url })
   .c-arrow {
     font-size: 34rpx;
     color: $gds-text-light;
+  }
+
+  .c-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30rpx;
+    height: 30rpx;
+    padding: 0 8rpx;
+    border-radius: 15rpx;
+    background-color: $gds-danger;
+    color: #fff;
+    font-size: 18rpx;
+    font-weight: 700;
+    margin-left: 4rpx;
   }
 }
 

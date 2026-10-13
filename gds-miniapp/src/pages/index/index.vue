@@ -186,8 +186,7 @@ function goModule(m) {
 }
 
 function goSearch() {
-  appStore.setPlazaKeyword('')
-  uni.switchTab({ url: '/pages/plaza/plaza' })
+  uni.navigateTo({ url: '/pages/search/search' })
 }
 
 const goPlaza = () => uni.switchTab({ url: '/pages/plaza/plaza' })

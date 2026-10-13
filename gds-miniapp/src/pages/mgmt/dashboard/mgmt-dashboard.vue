@@ -45,6 +45,14 @@
         </view>
       </view>
 
+      <view class="card">
+        <text class="ct">数据洞察</text>
+        <view class="line" @tap="goAnalytics">
+          <text>用户行为分析</text>
+          <text class="go">事件 / 漏斗 ›</text>
+        </view>
+      </view>
+
       <view v-if="isAdmin" class="card">
         <text class="ct">平台运营（admin 独享）</text>
         <view class="line" @tap="goShops">
@@ -120,6 +128,9 @@ function goShops() {
 }
 function goLogs() {
   uni.navigateTo({ url: '/pages/mgmt/logs/mgmt-logs' })
+}
+function goAnalytics() {
+  uni.navigateTo({ url: '/pages/mgmt/analytics/mgmt-analytics' })
 }
 async function goExport() {
   try {

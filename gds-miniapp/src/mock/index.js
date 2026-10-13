@@ -31,6 +31,21 @@ const clone = (v) => JSON.parse(JSON.stringify(v))
 let posts = clone(mockPosts)
 const foods = clone(mockFoods)
 const yards = clone(mockYards)
+
+/* 消息中心示例数据（mock 期；真实环境由 notifications 集合下发） */
+const now0 = Date.now()
+const mockNotifications = [
+  { id: 'n1', type: 'like', title: '阿元 赞了你的帖子', content: '《院里的柿子熟了》', relatedType: 'post', relatedId: 'p1001', isRead: false, createdAt: now0 - 8 * 60 * 1000 },
+  { id: 'n2', type: 'comment', title: '小满 评论了你的帖子', content: '“这个做法我也要试试！”', relatedType: 'post', relatedId: 'p1002', isRead: false, createdAt: now0 - 52 * 60 * 1000 },
+  { id: 'n3', type: 'follow', title: '新粉丝关注了你', content: '耕读小白 关注了你', relatedType: 'user', relatedId: 'u9021', isRead: false, createdAt: now0 - 3 * 3600 * 1000 },
+  { id: 'n4', type: 'order', title: '订单已支付', content: '订单 No.20261013001 已支付 ¥118.00', relatedType: 'order', relatedId: 'o20261013001', isRead: true, createdAt: now0 - 6 * 3600 * 1000 },
+  { id: 'n5', type: 'rebate', title: '分享返利到账', content: '好友通过你的分享下单，奖励 ¥3.54 已入账', relatedType: null, relatedId: null, isRead: false, createdAt: now0 - 9 * 3600 * 1000 },
+  { id: 'n6', type: 'system', title: '平台公告', content: '《耕读社内容公约》更新，请前往「设置」查阅', relatedType: null, relatedId: null, isRead: true, createdAt: now0 - 1 * 86400 * 1000 },
+  { id: 'n7', type: 'like', title: '院主 赞了你的帖子', content: '《周末去摘杨梅》', relatedType: 'post', relatedId: 'p1003', isRead: false, createdAt: now0 - 26 * 3600 * 1000 },
+  { id: 'n8', type: 'order', title: '订单待发货', content: '订单 No.20261012088 待商家发货', relatedType: 'order', relatedId: 'o20261012088', isRead: true, createdAt: now0 - 2 * 86400 * 1000 },
+  { id: 'n9', type: 'comment', title: '阿元 回复了你的评论', content: '“下次一起来！”', relatedType: 'post', relatedId: 'p1001', isRead: false, createdAt: now0 - 30 * 60 * 1000 },
+]
+let notifications = clone(mockNotifications)
 const comments = clone(commentSeed)
 // 院子评论：以 yard id 为 key 的数组（种子来自各 yard.commentList）
 const yardComments = {}
@@ -1078,6 +1093,59 @@ const routes = [
         .map((x, i) => ({ ...clone(x), rank: i + 1, heat: yHeat(x) }))
 
       return { posts: postRank, authors: authorRank, yards: yardRank }
+    },
+  },
+  /* ---------------- 消息中心 ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/notifications$/,
+    handler: ({ data = {} }) => {
+      const { page, pageSize } = data
+      return paginate(notifications.map(clone), { page, pageSize: pageSize || 50 })
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/notifications\/unread-count$/,
+    handler: () => ({ count: notifications.filter((n) => !n.isRead).length }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/notifications\/([^/]+)\/read$/,
+    handler: ({ params }) => {
+      const n = notifications.find((x) => x.id === params[0])
+      if (n) n.isRead = true
+      return { id: params[0], isRead: true }
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/notifications\/read-all$/,
+    handler: () => {
+      notifications.forEach((n) => (n.isRead = true))
+      return { ok: true }
+    },
+  },
+  /* ---------------- 全局搜索（聚合 posts/yards/foods） ---------------- */
+  {
+    method: 'GET',
+    pattern: /^\/search$/,
+    handler: ({ data = {} }) => {
+      const kw = String((data.keyword || '').trim())
+      if (!kw) return { posts: [], yards: [], foods: [] }
+      const postHits = posts
+        .filter((p) => ((p.title || '') + (p.content || '') + (p.authorName || '')).includes(kw))
+        .slice(0, 8)
+        .map(clone)
+      const yardHits = yards
+        .filter((y) => ((y.name || '') + (y.city || '') + (y.tags || []).join('')).includes(kw))
+        .slice(0, 8)
+        .map(clone)
+      const foodHits = foods
+        .filter((f) => ((f.name || '') + (f.tags || []).join('')).includes(kw))
+        .slice(0, 8)
+        .map(clone)
+      return { posts: postHits, yards: yardHits, foods: foodHits }
     },
   },
 ]

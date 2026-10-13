@@ -235,6 +235,25 @@
       "style": {
         "navigationBarTitleText": "AI 客服"
       }
+    },
+    {
+      "path": "pages/message/message",
+      "style": {
+        "navigationBarTitleText": "消息中心",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/search/search",
+      "style": {
+        "navigationBarTitleText": "搜索"
+      }
+    },
+    {
+      "path": "pages/mgmt/analytics/mgmt-analytics",
+      "style": {
+        "navigationBarTitleText": "行为分析"
+      }
     }
   ],
   "tabBar": {

@@ -171,6 +171,7 @@ import { TOPICS } from '@/constants'
 import { getDraft, setDraft, clearDraft } from '@/utils/storage'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
+import { track } from '@/utils/track'
 
 const musicSources = [
   { key: 'library', name: '平台曲库' },
@@ -337,6 +338,7 @@ async function publish() {
     clearDraft()
     uni.hideLoading()
     uni.showToast({ title: '发布成功', icon: 'success' })
+    track('post_publish', { topicKey: form.topicKey })
     setTimeout(() => {
       uni.redirectTo({ url: `/pages/post-detail/post-detail?id=${post.id}` })
     }, 800)
