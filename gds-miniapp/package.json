@@ -23,6 +23,7 @@
     "gen:foods": "python scripts/gen-107-foods.py",
     "gen:posts": "python scripts/gen-30-posts.py",
     "shots": "python scripts/shot-pages.py",
+    "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup-to-github.ps1",
     "verify": "npm run check && npm run build:mp-weixin"
   },
   "dependencies": {
