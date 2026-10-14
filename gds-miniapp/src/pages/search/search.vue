@@ -114,6 +114,7 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import { globalSearch } from '@/api/search'
 import { track } from '@/utils/track'
 
@@ -162,8 +163,17 @@ function clearKeyword() {
 }
 
 const goPost = (p) => uni.navigateTo({ url: `/pages/post-detail/post-detail?id=${p.id}` })
-const goYard = (y) => uni.navigateTo({ url: `/pages/yard/index/yard-index?id=${y.id}` })
+const goYard = (y) => uni.navigateTo({ url: `/pages/yard/immersive/yard-immersive?id=${y.id}` })
 const goFood = (f) => uni.navigateTo({ url: `/pages/food/detail/food-detail?id=${f.id}` })
+
+// 支持外部入口带参：?tab=yard&kw=书院（如小院页搜索栏跳转）
+onLoad((opt) => {
+  if (opt && opt.tab && TABS.some((t) => t.key === opt.tab)) tab.value = opt.tab
+  if (opt && opt.kw) {
+    keyword.value = decodeURIComponent(opt.kw)
+    doSearch()
+  }
+})
 </script>
 
 <style lang="scss" scoped>

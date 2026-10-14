@@ -172,7 +172,7 @@ async function onLike(y) {
 }
 
 function onSearch() {
-  uni.showToast({ title: '搜索即将上线', icon: 'none' })
+  uni.navigateTo({ url: '/pages/search/search?tab=yard' })
 }
 
 function goHome() {
