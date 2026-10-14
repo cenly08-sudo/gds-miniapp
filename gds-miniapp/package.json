@@ -5,7 +5,8 @@
   "description": "耕读社小程序 · uni-app 三端工程（微信 / 支付宝 / APP）",
   "scripts": {
     "dev:mp-weixin": "uni -p mp-weixin",
-    "build:mp-weixin": "uni build -p mp-weixin",
+    "build:mp-weixin": "uni build -p mp-weixin && node scripts/pin-lib-version.cjs",
+    "pin:lib": "node scripts/pin-lib-version.cjs",
     "dev:mp-alipay": "uni -p mp-alipay",
     "build:mp-alipay": "uni build -p mp-alipay",
     "dev:h5": "uni",
