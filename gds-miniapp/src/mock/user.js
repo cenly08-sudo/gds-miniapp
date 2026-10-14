@@ -45,3 +45,49 @@ export const mockUser = {
 }
 
 export const mockMyPosts = ['p1007', 'p1008']
+
+/**
+ * 示例"其他用户"档案 —— 用于空间访客模式（公开他人空间）演示。
+ * 分享出去的链接带 userId，别人打开即进入该用户的公开空间。
+ */
+export const mockVisitors = [
+  {
+    id: 'u2001',
+    role: 'member',
+    nickname: '食安小李',
+    avatar: img('v1', 200, 200),
+    bio: '勤邦检测认证 · 专注供港食材溯源',
+    level: '会员',
+    levelName: '耕读会员',
+    gender: 1,
+    city: '广东·深圳',
+    stats: { posts: 8, likes: 152, favorites: 11, bookings: 1 },
+    spaceBg: '',
+  },
+  {
+    id: 'u2002',
+    role: 'owner',
+    nickname: '增城农人阿强',
+    avatar: img('v2', 200, 200),
+    bio: '自家院子种菜养鸡，视频记录乡居日常。',
+    level: '普通用户',
+    levelName: '普通用户',
+    gender: 1,
+    city: '广东·广州',
+    stats: { posts: 23, likes: 560, favorites: 40, bookings: 7 },
+    spaceBg: '',
+  },
+  {
+    id: 'u2003',
+    role: 'member',
+    nickname: '客家阿妹',
+    avatar: img('v3', 200, 200),
+    bio: '爱做饭爱分享，记录一日三餐的烟火气。',
+    level: '会员',
+    levelName: '耕读会员',
+    gender: 0,
+    city: '广东·梅州',
+    stats: { posts: 15, likes: 301, favorites: 22, bookings: 3 },
+    spaceBg: '',
+  },
+]

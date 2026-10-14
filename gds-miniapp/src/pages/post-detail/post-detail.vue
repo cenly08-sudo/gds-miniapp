@@ -3,7 +3,7 @@
     <template v-if="post">
       <view class="content">
         <!-- 作者 -->
-        <view class="author">
+        <view class="author" @tap="goAuthorSpace">
           <image class="avatar" :src="post.authorAvatar" mode="aspectFill" />
           <view class="info">
             <view class="name-row">
@@ -15,6 +15,7 @@
           <view v-if="post.isInPlaza" class="plaza-tag">
             <text>已入耕读广场</text>
           </view>
+          <view class="author-go"><text>进空间 ›</text></view>
         </view>
 
         <!-- 标题与正文 -->
@@ -270,6 +271,15 @@ function goLinked(type) {
 
 const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 
+// 进入作者公开空间（访客模式）：自己则切回"我的空间" tab
+const goAuthorSpace = () => {
+  const id = post.value && post.value.authorId
+  if (!id) return
+  const meId = userStore.userInfo && userStore.userInfo.id
+  if (id === meId) uni.switchTab({ url: '/pages/space/space' })
+  else uni.navigateTo({ url: '/pages/space/space?userId=' + id })
+}
+
 onShareAppMessage(() => {
   // 分享计数（入池指标之一）
   if (postId.value) reportShare(postId.value).catch(() => {})
@@ -334,6 +344,21 @@ onShareTimeline(() => ({
       font-size: 21rpx;
       color: $gds-text-light;
       margin-top: 6rpx;
+    }
+
+    .author-go {
+      display: flex;
+      align-items: center;
+      margin-left: 14rpx;
+      padding: 8rpx 18rpx;
+      border-radius: 999rpx;
+      background: rgba(46, 107, 79, 0.1);
+      flex-shrink: 0;
+
+      text {
+        font-size: 22rpx;
+        color: $gds-primary;
+      }
     }
   }
 

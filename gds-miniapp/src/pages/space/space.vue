@@ -2,35 +2,42 @@
   <view class="gds-page space">
     <!-- 顶部背景 + 个人信息 -->
     <view class="header">
-      <!-- 顶部背景：优先用户自定义 spaceBg（未设置时用渐变 fallback） -->
-      <view class="header-bg" :style="user.spaceBg ? `background-image: url('${user.spaceBg}'); background-size: cover; background-position: center;` : ''" @tap="changeBg">
-        <view v-if="!user.spaceBg" class="header-tip">📷 点击上传个人空间背景</view>
+      <!-- 顶部背景：仅主人可改；访客仅展示 -->
+      <view class="header-bg" :style="user.spaceBg ? `background-image: url('${user.spaceBg}'); background-size: cover; background-position: center;` : ''" @tap="isOwner ? changeBg : null">
+        <view v-if="!user.spaceBg && isOwner" class="header-tip">📷 点击上传个人空间背景</view>
       </view>
-      <gds-navbar fixed :solid="navSolid" :title="navSolid ? '我的空间' : ''">
+      <gds-navbar fixed :solid="navSolid" :title="navSolid ? (isOwner ? '我的空间' : user.nickname + ' 的空间') : ''">
         <view v-if="!navSolid" class="nav-title">
-          <text>我的空间</text>
+          <text>{{ isOwner ? '我的空间' : user.nickname + ' 的空间' }}</text>
         </view>
         <template #right>
-          <view class="nav-right" :class="{ dark: navSolid }" @tap="goMine">
+          <view v-if="isOwner" class="nav-right" :class="{ dark: navSolid }" @tap="goMine">
             <text>⋯</text>
+          </view>
+          <view v-else class="nav-right" :class="{ dark: navSolid }" @tap="goMySpace">
+            <text>我的</text>
           </view>
         </template>
       </gds-navbar>
 
       <view class="profile" :style="{ paddingTop: appStore.navTotalHeight + 20 + 'px' }">
         <view class="row">
-          <image class="avatar" :src="user.avatar" mode="aspectFill" @tap="editProfile" />
+          <image class="avatar" :src="user.avatar" mode="aspectFill" />
           <view class="info">
             <view class="name-row">
               <text class="name">{{ user.nickname }}</text>
               <gds-tag :text="user.levelName || '普通用户'" color="#c8a15a" size="sm" />
+              <view v-if="!isOwner" class="follow-btn" :class="{ on: followed }" @tap="toggleFollow">
+                {{ followed ? '已关注' : '关注' }}
+              </view>
             </view>
             <text class="bio">{{ user.bio || '还没有填写简介' }}</text>
+            <text v-if="user.city" class="city">📍 {{ user.city }}</text>
           </view>
         </view>
 
         <view class="stats">
-          <view class="stat" @tap="goTab('/pages/space/space')">
+          <view class="stat">
             <text class="num">{{ user.stats.posts }}</text>
             <text class="lab">帖子</text>
           </view>
@@ -51,38 +58,60 @@
     </view>
 
     <view class="content">
-      <!-- 背景音乐卡 -->
+      <!-- 背景音乐卡（仅主人可更换） -->
       <view class="card music-card">
         <view class="card-head">
-          <text class="card-title">我的背景音乐</text>
-          <text class="card-more" @tap="chooseMusic">更换</text>
+          <text class="card-title">{{ isOwner ? '我的背景音乐' : (user.nickname + ' 的背景音乐') }}</text>
+          <text v-if="isOwner" class="card-more" @tap="chooseMusic">更换</text>
         </view>
         <gds-audio-bar :audio="bgm" :closable="false" />
-        <text class="tip">发布帖子时会自动挂载该音乐，也可在发帖时临时更换 · 可在设置中关闭</text>
+        <text v-if="isOwner" class="tip">发布帖子时会自动挂载该音乐，也可在发帖时临时更换 · 可在设置中关闭</text>
       </view>
 
-      <!-- 创作入口 -->
+      <!-- 创作 / 互动入口 -->
       <view class="quick">
-        <view class="quick-item" @tap="goPostEdit">
-          <text class="q-ico">✍️</text>
-          <text class="q-name">图文发帖</text>
-        </view>
-        <view class="quick-item" @tap="editProfile">
-          <text class="q-ico">👤</text>
-          <text class="q-name">编辑资料</text>
-        </view>
-        <view class="quick-item" @tap="toast('收藏夹开发中')">
-          <text class="q-ico">⭐️</text>
-          <text class="q-name">我的收藏</text>
-        </view>
-        <view class="quick-item" @tap="toast('浏览记录开发中')">
-          <text class="q-ico">🕘</text>
-          <text class="q-name">浏览记录</text>
-        </view>
+        <!-- 主人：创作与自我管理 -->
+        <template v-if="isOwner">
+          <view class="quick-item" @tap="goPostEdit">
+            <text class="q-ico">✍️</text>
+            <text class="q-name">图文发帖</text>
+          </view>
+          <view class="quick-item" @tap="editProfile">
+            <text class="q-ico">👤</text>
+            <text class="q-name">编辑资料</text>
+          </view>
+          <view class="quick-item" @tap="toast('收藏夹开发中')">
+            <text class="q-ico">⭐️</text>
+            <text class="q-name">我的收藏</text>
+          </view>
+          <view class="quick-item" @tap="toast('浏览记录开发中')">
+            <text class="q-ico">🕘</text>
+            <text class="q-name">浏览记录</text>
+          </view>
+        </template>
+        <!-- 访客：关注 / 私信 / 分享 / 回自己空间 -->
+        <template v-else>
+          <view class="quick-item" @tap="toggleFollow">
+            <text class="q-ico">{{ followed ? '✅' : '➕' }}</text>
+            <text class="q-name">{{ followed ? '已关注' : '关注' }}</text>
+          </view>
+          <view class="quick-item" @tap="toast('私信功能开发中')">
+            <text class="q-ico">💬</text>
+            <text class="q-name">私信</text>
+          </view>
+          <button class="quick-item share-btn" open-type="share">
+            <text class="q-ico">🔗</text>
+            <text class="q-name">分享TA</text>
+          </button>
+          <view class="quick-item" @tap="goMySpace">
+            <text class="q-ico">🏠</text>
+            <text class="q-name">我的空间</text>
+          </view>
+        </template>
       </view>
 
-      <!-- 我的帖子 -->
-      <gds-section-title title="我的帖子" :sub="`共 ${myPosts.length} 篇`" />
+      <!-- 帖子列表 -->
+      <gds-section-title :title="isOwner ? '我的帖子' : (user.nickname + ' 的帖子')" :sub="`共 ${myPosts.length} 篇`" />
       <view v-if="myPosts.length" class="post-list">
         <gds-post-card
           v-for="p in myPosts"
@@ -93,11 +122,17 @@
           @like="onLike"
         />
       </view>
-      <gds-empty v-else icon="📝" text="还没有发布过帖子" btn-text="去发第一帖" @action="goPostEdit" />
+      <gds-empty
+        v-else
+        icon="📝"
+        :text="isOwner ? '还没有发布过帖子' : 'TA 还没有发布帖子'"
+        :btn-text="isOwner ? '去发第一帖' : ''"
+        @action="goPostEdit"
+      />
     </view>
 
-    <!-- 发帖悬浮按钮 -->
-    <view class="fab" @tap="goPostEdit">
+    <!-- 发帖悬浮按钮：仅空间主人可见 -->
+    <view v-if="isOwner" class="fab" @tap="goPostEdit">
       <text class="plus">＋</text>
     </view>
   </view>
@@ -105,10 +140,10 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { onLoad, onShow, onPullDownRefresh, onShareAppMessage, onPageScroll } from '@dcloudio/uni-app'
+import { onLoad, onShow, onPullDownRefresh, onShareAppMessage, onShareTimeline, onPageScroll } from '@dcloudio/uni-app'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
-import { getMyPosts } from '@/api/user'
+import { getMyPosts, getSpaceOwner, getUserPosts } from '@/api/user'
 import { toggleLike as apiToggleLike } from '@/api/post'
 import { requireRole } from '@/utils/auth'
 
@@ -117,8 +152,27 @@ const userStore = useUserStore()
 
 const navSolid = ref(false)
 const myPosts = ref([])
+const targetUserId = ref(null) // 访客模式：被查看用户 id；自己空间为 null
+const owner = ref(null)        // 访客模式下被查看用户的档案
+const followed = ref(false)    // 访客关注态（演示）
 
-const user = computed(() => userStore.userInfo || { nickname: '未登录', stats: {} })
+// 是否空间主人（自己看自己）
+const isOwner = computed(() => {
+  const meId = userStore.userInfo && userStore.userInfo.id
+  return !targetUserId.value || targetUserId.value === meId
+})
+
+// 当前展示的用户档案：主人=当前登录用户，访客=被查看用户
+const user = computed(() =>
+  isOwner.value
+    ? (userStore.userInfo || { nickname: '未登录', stats: {} })
+    : (owner.value || { nickname: '加载中…', stats: {} }),
+)
+
+// 空间主人 id（用于分享路径）
+const ownerId = computed(() =>
+  isOwner.value ? (userStore.userInfo && userStore.userInfo.id) : targetUserId.value,
+)
 
 // 当前默认背景音乐（后续可存到用户设置）
 const bgm = ref({
@@ -129,6 +183,11 @@ const bgm = ref({
   source: 'library',
 })
 
+async function loadData() {
+  if (isOwner.value) await loadMyPosts()
+  else await loadOwnerSpace()
+}
+
 async function loadMyPosts() {
   try {
     const list = await getMyPosts()
@@ -138,16 +197,32 @@ async function loadMyPosts() {
   }
 }
 
-onLoad(() => {
+async function loadOwnerSpace() {
+  try {
+    const [profile, list] = await Promise.all([
+      getSpaceOwner(targetUserId.value),
+      getUserPosts(targetUserId.value),
+    ])
+    owner.value = profile || {}
+    myPosts.value = list || []
+  } catch (e) {
+    console.warn('[gds] 访客空间加载失败', e)
+  }
+}
+
+onLoad((options) => {
   appStore.initSystemInfo()
+  targetUserId.value = (options && options.userId) || null
+  loadData()
 })
 
 onShow(() => {
-  loadMyPosts()
+  if (!userStore.userInfo) userStore.silentLogin()
+  loadData()
 })
 
 onPullDownRefresh(async () => {
-  await loadMyPosts()
+  await loadData()
   uni.stopPullDownRefresh()
 })
 
@@ -167,6 +242,12 @@ async function onLike(p) {
   } catch (e) {
     /* ignore */
   }
+}
+
+function toggleFollow() {
+  if (isOwner.value) return
+  followed.value = !followed.value
+  uni.showToast({ title: followed.value ? '已关注' : '已取消关注', icon: 'none' })
 }
 
 function chooseMusic() {
@@ -201,6 +282,8 @@ const goPostEdit = () => {
 }
 const goDetail = (p) => uni.navigateTo({ url: `/pages/post-detail/post-detail?id=${p.id}` })
 const goMine = () => uni.switchTab({ url: '/pages/mine/mine' })
+// 访客点击"我的空间"：不带 userId 即回到自己的空间
+const goMySpace = () => uni.switchTab({ url: '/pages/space/space' })
 const goTab = (url) => uni.switchTab({ url })
 
 function changeBg() {
@@ -210,7 +293,6 @@ function changeBg() {
     sizeType: ['compressed'],
     success: async (res) => {
       const path = res.tempFilePaths[0]
-      // mock 阶段直接更新 userInfo.spaceBg；后端图床就绪后改 wx.uploadFile
       userStore.patchUser({ spaceBg: path })
       try {
         await (await import('@/api/user')).updateUserProfile({ spaceBg: path })
@@ -226,9 +308,14 @@ function changeBg() {
   // #endif
 }
 
+// 分享：路径带 userId，别人点开即进入对应空间（公开）
 onShareAppMessage(() => ({
   title: `${user.value.nickname} 的耕读空间`,
-  path: '/pages/index/index',
+  path: `/pages/space/space?userId=${ownerId.value}`,
+}))
+onShareTimeline(() => ({
+  title: `${user.value.nickname} 的耕读空间`,
+  query: `userId=${ownerId.value}`,
 }))
 </script>
 
@@ -274,6 +361,7 @@ onShareAppMessage(() => ({
   font-size: 40rpx;
   color: #fff;
   line-height: 1;
+  padding: 0 8rpx;
 
   &.dark {
     color: $gds-text;
@@ -314,6 +402,21 @@ onShareAppMessage(() => ({
         font-weight: 700;
         color: #fff;
       }
+
+      .follow-btn {
+        margin-left: auto;
+        font-size: 22rpx;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.22);
+        border: 1rpx solid rgba(255, 255, 255, 0.5);
+        padding: 6rpx 20rpx;
+        border-radius: 999rpx;
+
+        &.on {
+          background: rgba(255, 255, 255, 0.1);
+          color: rgba(255, 255, 255, 0.75);
+        }
+      }
     }
 
     .bio {
@@ -322,6 +425,13 @@ onShareAppMessage(() => ({
       color: rgba(255, 255, 255, 0.85);
       line-height: 1.5;
       margin-top: 10rpx;
+    }
+
+    .city {
+      display: block;
+      font-size: 21rpx;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 6rpx;
     }
   }
 
@@ -419,6 +529,20 @@ onShareAppMessage(() => ({
     .q-name {
       font-size: 22rpx;
       color: $gds-text-light;
+    }
+  }
+
+  // 分享按钮（open-type=share）去默认样式
+  .share-btn {
+    background: transparent;
+    line-height: normal;
+    padding: 0;
+    margin: 0;
+    font-size: inherit;
+    color: inherit;
+
+    &::after {
+      border: none;
     }
   }
 }

@@ -7,7 +7,7 @@
 import mockPosts, { commentSeed } from './posts'
 import mockFoods from './foods'
 import mockYards from './yards'
-import { mockUser, mockMyPosts } from './user'
+import { mockUser, mockMyPosts, mockVisitors } from './user'
 import { PLAZA_THRESHOLD } from '@/constants'
 
 /** 提现门槛（分）— 50 元 */
@@ -173,6 +173,49 @@ const routes = [
     method: 'PUT',
     pattern: /^\/users\/me$/,
     handler: ({ data }) => Object.assign(mockUser, data, { id: mockUser.id }),
+  },
+  /* 访客模式：查看任意用户的公开空间档案（GET /users/:id，me 已在前面精确匹配） */
+  {
+    method: 'GET',
+    pattern: /^\/users\/([^/]+)$/,
+    handler: ({ params }) => {
+      const id = params[0]
+      if (id === 'me') return clone(mockUser)
+      const found = mockVisitors.find((u) => u.id === id)
+      if (found) return clone(found)
+      // 兜底：未知 id 也返回一份公开档案，避免访客空间空白报错
+      return clone({
+        id,
+        role: 'member',
+        nickname: '耕读伙伴' + id.slice(-4),
+        avatar: img(id, 200, 200),
+        bio: '这个人很低调，还没有填写简介～',
+        level: '普通用户',
+        levelName: '普通用户',
+        gender: 0,
+        city: '',
+        stats: { posts: 0, likes: 0, favorites: 0, bookings: 0 },
+        spaceBg: '',
+      })
+    },
+  },
+  /* 访客模式：查看任意用户的帖子（GET /users/:id/posts） */
+  {
+    method: 'GET',
+    pattern: /^\/users\/([^/]+)\/posts$/,
+    handler: ({ params }) => {
+      const id = params[0]
+      let list = posts.filter((p) => p.authorId === id).map(clone)
+      if (!list.length) {
+        // 访客用户暂无专属帖子：从其公开帖子里虚拟归属几篇，保证"TA的空间"非空
+        list = posts
+          .filter((p) => p.isInPlaza)
+          .slice(0, 4)
+          .map((p) => ({ ...clone(p), authorId: id, authorName: 'TA', authorAvatar: img(id, 200, 200), liked: false }))
+      }
+      list.sort((a, b) => b.createdAt - a.createdAt)
+      return list
+    },
   },
   /* 邀请信息：邀请码 + 已邀请人数 + 累计奖励（统计历史订单 shareRebateAmount） */
   {

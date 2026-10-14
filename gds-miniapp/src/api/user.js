@@ -24,3 +24,11 @@ export const bindInviter = (inviteCode) =>
 /** 提现申请（满 50 元） */
 export const withdraw = (amount) =>
   request({ url: '/users/me/wallet/withdraw', method: 'POST', data: { amount } })
+
+/* ---------------- 空间访客模式（公开他人空间） ---------------- */
+
+/** 查看任意用户的公开空间档案：getSpaceOwner('u2001') → GET /users/u2001 */
+export const getSpaceOwner = (id) => request({ url: `/users/${id}` })
+
+/** 查看任意用户的帖子：getUserPosts('u2001') → GET /users/u2001/posts */
+export const getUserPosts = (id) => request({ url: `/users/${id}/posts` })
