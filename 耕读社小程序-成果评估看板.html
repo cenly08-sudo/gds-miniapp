@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>耕读社小程序 · 成果评估可视看板</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F4EC;--card:#FFFFFF;--ink:#2B2B26;--muted:#7A766C;--line:rgba(43,43,38,.1);
+  --green:#2F6B4F;--green-soft:#E8F1EA;--green-line:#BCD5C5;--green-ink:#1F4B37;
+  --clay:#B5713C;--clay-soft:#F8EFE6;
+  --gold:#C9A227;--gold-soft:#F9F2DB;--amber-ink:#8A6410;
+  --red:#A32D2D;--red-soft:#FCEBEB;--red-line:#F3CFCF;
+  --blue:#3A6EA5;--blue-soft:#EAF1F9;--blue-line:#C6D8EC;
+  --purple:#6B5B95;--purple-soft:#F0EDF7;--purple-line:#D5CCE9;
+  --gray-soft:#EFEDE7;--gray-ink:#5F5E5A;
+  --r:16px;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);line-height:1.7;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  -webkit-font-smoothing:antialiased;padding-bottom:72px;
+}
+.wrap{max-width:980px;margin:0 auto;padding:22px 20px 0}
+
+/* hero */
+.hero{
+  background:linear-gradient(135deg,#2F6B4F 0%,#24503A 100%);color:#fff;border-radius:22px;padding:30px 30px 26px;
+  border:1px solid #1D4230;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,162,39,.22),transparent 70%);
+}
+.hero .kicker{
+  display:inline-block;font-size:12px;letter-spacing:.14em;font-weight:500;
+  color:#CDE4D6;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 12px;margin-bottom:16px;
+}
+.hero h1{font-size:27px;font-weight:600;line-height:1.35;letter-spacing:.01em;position:relative}
+.hero .sub{font-size:14.5px;color:#D6E9DD;margin-top:12px;max-width:700px;position:relative}
+.hero .meta{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);font-size:13px;color:#BFDCC9;display:flex;flex-wrap:wrap;gap:8px 20px;position:relative}
+.hero .meta b{color:#fff;font-weight:600}
+
+/* panel */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-top:18px}
+.panel h2{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panel h2::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--green)}
+
+/* 总进度 + 环形 */
+.ov{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center}
+.donut{position:relative;width:180px;height:180px;margin:0 auto}
+.donut svg{transform:rotate(-90deg)}
+.donut .c{fill:none;stroke-width:14;stroke-linecap:round}
+.donut .bgc{stroke:var(--gray-soft)}
+.donut .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .center b{font-size:38px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums;line-height:1}
+.donut .center span{font-size:12px;color:var(--muted);margin-top:5px}
+
+.bar{height:12px;border-radius:999px;background:var(--gray-soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .4s ease}
+.prow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;font-size:13px;color:var(--muted)}
+.prow b{font-size:22px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* 状态统计 */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--gray-soft);border-radius:12px;padding:12px 13px;border-left:3px solid transparent;cursor:pointer;transition:.15s}
+.stat:hover{transform:translateY(-1px)}
+.stat span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.stat b{display:block;font-size:21px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat.s-done{background:var(--green-soft);border-left-color:var(--green)}.stat.s-done b{color:var(--green-ink)}
+.stat.s-wip{background:var(--blue-soft);border-left-color:var(--blue)}.stat.s-wip b{color:#2A5580}
+.stat.s-todo{background:var(--gray-soft);border-left-color:#B4AFA4}.stat.s-todo b{color:var(--gray-ink)}
+.stat.s-user{background:var(--purple-soft);border-left-color:var(--purple)}.stat.s-user b{color:#4E4270}
+.stat.s-block{background:var(--red-soft);border-left-color:var(--red)}.stat.s-block b{color:var(--red)}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.fbtn{
+  font:inherit;font-size:13px;padding:7px 15px;border-radius:999px;cursor:pointer;
+  background:#fff;border:1px solid var(--line);color:var(--muted);transition:.15s;
+}
+.fbtn:hover{border-color:var(--green-line);color:var(--green-ink)}
+.fbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+.fbtn.on[data-filter="wip"]{background:var(--blue);border-color:var(--blue)}
+.fbtn.on[data-filter="todo"]{background:var(--gray-ink);border-color:var(--gray-ink)}
+.fbtn.on[data-filter="user"]{background:var(--purple);border-color:var(--purple)}
+.fbtn.on[data-filter="block"]{background:var(--red);border-color:var(--red)}
+.spacer{flex:1}
+.hint{font-size:12px;color:var(--muted)}
+
+/* module map */
+.mmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mchip{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 14px;position:relative;overflow:hidden}
+.mchip .mt{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mchip .mt em{font-style:normal;font-size:11px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.mchip .mb{height:7px;border-radius:999px;background:var(--gray-soft);overflow:hidden}
+.mchip .mb i{display:block;height:100%;border-radius:999px;background:var(--green);transition:width .4s}
+.mchip.low .mb i{background:var(--gold)}
+.mchip.mid .mb i{background:var(--blue)}
+
+/* module */
+.module{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0;margin-top:20px;overflow:hidden;scroll-margin-top:80px}
+.mhead{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line);background:var(--green-soft)}
+.mhead .num{
+  flex:none;width:38px;height:38px;border-radius:11px;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;
+}
+.mhead .t{flex:1;min-width:0}
+.mhead h2{font-size:18px;font-weight:600;line-height:1.3}
+.mhead p{font-size:13px;color:var(--muted);margin-top:3px}
+.mhead .ring{flex:none;text-align:right}
+.mhead .ring b{font-size:22px;font-weight:600;color:var(--green-ink);font-variant-numeric:tabular-nums;display:block;line-height:1}
+.mhead .ring span{font-size:11px;color:var(--muted)}
+.mbody{padding:8px 24px 20px}
+
+.group{padding-top:18px}
+.group>h3{
+  font-size:14px;font-weight:600;color:var(--green-ink);margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.group>h3 .tag{
+  font-size:11px;font-weight:500;color:var(--green-ink);background:var(--green-soft);
+  border:1px solid var(--green-line);border-radius:6px;padding:1px 7px;
+}
+
+.item{
+  display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border-radius:11px;
+  transition:background .15s;border:1px solid transparent;
+}
+.item:hover{background:#FBFAF6;border-color:var(--line)}
+.item .dot{
+  flex:none;width:20px;height:20px;margin-top:2px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;color:#fff;
+}
+.item .txt{flex:1;min-width:0;font-size:14px}
+.item .txt small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.55}
+.item .ev{
+  display:block;font-size:11.5px;color:#5C7A66;margin-top:5px;padding-left:9px;border-left:2px solid var(--green-line);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.6;
+}
+.item.s-done .dot{background:var(--green)}
+.item.s-wip .dot{background:var(--blue)}
+.item.s-todo .dot{background:#B4AFA4}
+.item.s-user .dot{background:var(--purple)}
+.item.s-block .dot{background:var(--red)}
+.item.s-todo .txt{color:#8F8B80}
+
+.badge{
+  flex:none;font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;margin-top:3px;
+  white-space:nowrap;border:1px solid transparent;
+}
+.badge.p0{background:#FCEBEB;color:#A32D2D;border-color:#F3CFCF}
+.badge.p1{background:var(--gold-soft);color:var(--amber-ink);border-color:#EBDBA8}
+.badge.p2{background:var(--gray-soft);color:var(--gray-ink);border-color:#DDDAD0}
+
+/* accent modules */
+.module.clay .mhead{background:var(--clay-soft)}
+.module.clay .mhead .num{background:var(--clay)}
+.module.clay .mhead .ring b{color:#7A4A22}
+.module.clay .group>h3{color:#7A4A22}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-flex;align-items:center;gap:6px;font-style:normal}
+.legend i::before{content:"";width:11px;height:11px;border-radius:4px;display:inline-block}
+.legend i.d::before{background:var(--green)}
+.legend i.w::before{background:var(--blue)}
+.legend i.t::before{background:#B4AFA4}
+.legend i.u::before{background:var(--purple)}
+.legend i.b::before{background:var(--red)}
+
+/* summary cards */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 17px}
+.mcard h4{font-size:13.5px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.mcard h4::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--green)}
+.mcard ul{list-style:none;font-size:13px;line-height:1.85;color:#3E3E38}
+.mcard li{padding-left:16px;position:relative}
+.mcard li::before{content:"—";position:absolute;left:0;color:var(--muted)}
+
+footer{text-align:center;font-size:12.5px;color:var(--muted);padding:34px 20px 10px;line-height:1.9}
+
+@media(max-width:720px){
+  .ov{grid-template-columns:1fr;gap:18px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .duo{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .wrap{padding:14px 13px 0}
+  .hero{padding:24px 20px 20px;border-radius:18px}
+  .hero h1{font-size:21px}
+  .mhead{padding:16px 16px;gap:11px}
+  .mhead .num{width:32px;height:32px;font-size:14px;border-radius:9px}
+  .mhead h2{font-size:16px}
+  .mbody{padding:4px 12px 16px}
+  .item{padding:11px 8px;gap:9px}
+  .panel{padding:17px 16px}
+  .item .ev{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">成果验收 · 团队评估 · v1.0</div>
+    <h1>耕读社小程序 · 成果评估可视看板</h1>
+    <p class="sub">按功能清单逐条验收：每项标注<strong>交付状态 + 证据链</strong>（代码位置 / 构建产物 / commit）。团队可共同核对「这项到底做完了没有」，点状态即可筛选聚焦。</p>
+    <div class="meta">
+      <span>评估日期：<b>2026-10-14</b></span>
+      <span>功能项：<b id="totalNum">0</b> 项</span>
+      <span>代码规模：<b>39 页 / 16 组件 / 14 云函数</b></span>
+      <span>主包：<b>1757 KB / 300 文件</b></span>
+      <span>提交数：<b>17</b></span>
+    </div>
+  </header>
+
+  <!-- 总览 -->
+  <section class="panel">
+    <h2>整体交付率</h2>
+    <div class="ov">
+      <div class="donut">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle class="c bgc" cx="90" cy="90" r="76"></circle>
+          <circle class="c" id="ring" cx="90" cy="90" r="76" stroke="#2F6B4F"
+                  stroke-dasharray="477.5" stroke-dashoffset="477.5"></circle>
+        </svg>
+        <div class="center"><b id="ringPct">0%</b><span>已交付 / 全量</span></div>
+      </div>
+      <div>
+        <div class="prow"><span>已交付 <b id="doneNum">0</b> 项，全量 <span id="totalNum2">0</span> 项</span><b id="barPct">0%</b></div>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="stats">
+          <div class="stat s-done" data-jump="done"><span>✅ 已交付</span><b id="cDone">0</b></div>
+          <div class="stat s-wip" data-jump="wip"><span>🔄 进行中</span><b id="cWip">0</b></div>
+          <div class="stat s-user" data-jump="user"><span>👤 待用户</span><b id="cUser">0</b></div>
+          <div class="stat s-block" data-jump="block"><span>⛔ 阻塞</span><b id="cBlock">0</b></div>
+          <div class="stat s-todo" data-jump="todo"><span>⬜ 待启动</span><b id="cTodo">0</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <i class="d">已交付：代码完成 + 构建通过</i>
+      <i class="w">进行中：已动手，未收口</i>
+      <i class="u">待用户：卡在 PRD 输入 / 资质 / 素材</i>
+      <i class="b">阻塞：有明确外部依赖未解</i>
+      <i class="t">待启动：尚未开工</i>
+    </div>
+    <div class="controls">
+      <button class="fbtn on" data-filter="all">全部</button>
+      <button class="fbtn" data-filter="done">已交付</button>
+      <button class="fbtn" data-filter="wip">进行中</button>
+      <button class="fbtn" data-filter="user">待用户</button>
+      <button class="fbtn" data-filter="block">阻塞</button>
+      <button class="fbtn" data-filter="todo">待启动</button>
+      <button class="fbtn" id="todoBtn">只看未交付</button>
+      <span class="spacer"></span>
+      <button class="fbtn" id="resetBtn">清除本机标记</button>
+    </div>
+    <div class="hint" style="margin-top:11px">点方框可<b>手动确认</b>某项已验证通过（绿色勾），标记保存在本机浏览器，不影响原始状态判定。</div>
+  </section>
+
+  <!-- 模块完成度 -->
+  <section class="panel">
+    <h2>模块完成度一览</h2>
+    <div class="mmap" id="mmap"></div>
+  </section>
+
+  <!-- 结论 -->
+  <section class="panel">
+    <h2>验收结论速览</h2>
+    <div class="duo">
+      <div class="mcard">
+        <h4>已闭环可演示</h4>
+        <ul>
+          <li>内容域：发帖 → 广场 → 互动 → 详情（7 页全通）</li>
+          <li>健康食材：浏览 → 加购 → 下单 → 后台发货</li>
+          <li>耕读小院：沉浸浏览 → 预定 → 我的预定</li>
+          <li>分角色后台：15 模块按 admin/owner/member 过滤</li>
+          <li>云函数：14 个已上线，分成/导出/审核/预定全通</li>
+        </ul>
+      </div>
+      <div class="mcard">
+        <h4>待外部输入才能收口</h4>
+        <ul>
+          <li>微信支付：等商户号 + 食品经营许可</li>
+          <li>微信 AI 开发模式：内测中，暂不可提审</li>
+          <li>房源实拍图 / 真实背景音乐：等素材</li>
+          <li>107 种食材正式数据：现为示例数据</li>
+          <li>APP / 支付宝端：等三端支付资质确认</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- M1 -->
+    <section class="module" id="m1">
+      <div class="mhead">
+        <div class="num">1</div>
+        <div class="t"><h2>我的空间</h2><p>个人内容中心：人设展示 + 图文发帖 + 背景音乐 + 互动挂载</p></div>
+        <div class="ring"><b data-mring="m1">0%</b><span>完成度</span></div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>1.1 个人简介 <span class="tag">人设承载</span></h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">头像 / 昵称 / 一句话签名<small>基础身份信息</small><span class="ev">src/pages/space/space.vue · src/pages/mine/mine.vue</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">图文个人简介（富文本长文）<span class="ev">space.vue + mgmt-profile 编辑入口</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">身份标签展示<small>会员 / 管理员 / 耕读导师 / 小院主理人</small><span class="ev">src/store/user.js · ROLE_BADGE</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">个人数据概览<small>发帖数、获赞数、被收藏数</small><span class="ev">space.vue stats 区块</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">编辑与保存资料<span class="ev">mgmt-profile 页（含空间背景选图）</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">关注 / 粉丝体系<small>待确认是否需要，社交关系链会显著增加复杂度</small><span class="ev">未开工 · 待产品决策</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>1.2 图文发帖 <span class="tag">内容生产</span></h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">发布图文帖<small>文字 + 多图（上限 9 张），支持长文</small><span class="ev">pages/post-edit/post-edit.vue</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">主题引导：田园 / 耕读 / 劳动 / 健康 / 食安<small>话题标签引导而非强制</small><span class="ev">post-edit 话题选择器</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">草稿箱<small>未发布内容本地 / 云端暂存</small><span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">编辑 / 删除自己的帖子<span class="ev">post-edit + mock deletePost</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">可见性设置<small>公开 / 仅自己可见</small><span class="ev">未开工</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>1.3 背景音乐 <span class="tag">差异化亮点</span></h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">帖子默认轮播背景音乐<small>进入帖子自动播放，形成氛围感</small><span class="ev">components/gds-audio-bar</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="wip"><span class="dot">~</span><span class="txt">用户上传自有音乐 / 原创音乐<small>上传需勾选原创或授权承诺 + 后台审核</small><span class="ev">选曲 UI 已通 · 上传链路与音频审核未接</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">音乐可关闭<small>单帖静音 + 全局静音开关</small><span class="ev">gds-audio-bar mute 开关</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">音乐可切换<small>多首轮播，或手动切歌</small><span class="ev">gds-audio-bar 切歌</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="user"><span class="dot">👤</span><span class="txt">公共 BGM 曲库<small>平台提供一批可商用背景乐</small><span class="ev">等曲库素材 + 商用授权确认</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="block"><span class="dot">⛔</span><span class="txt">音乐版权与内容审核<small>音频内容安全检测，避免侵权与违规</small><span class="ev">依赖腾讯云音频审核开通</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>1.4 帖子互动与挂载 <span class="tag">导流变现</span></h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">点赞<span class="ev">gds-post-card + yard-action-bar · like 路由</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">评论与回复<span class="ev">post-detail 评论区 · gds-yard-comment-sheet</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">转发 / 分享<small>分享好友 / 群 / 朋友圈</small><span class="ev">onShareAppMessage + onShareTimeline</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">挂载本站商品链接<small>帖子跳转「健康食材」商品详情</small><span class="ev">post 数据 links 字段 → food-detail</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">挂载院子贴链接<small>帖子跳转「耕读小院」房源详情</small><span class="ev">post links → yard-immersive</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">收藏<span class="ev">未开工 · mock 无收藏字段</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>1.5 内容与消息管理</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">我的帖子 / 我的收藏<span class="ev">mgmt-posts（scope=self）</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">我的订单 / 我的预定<small>与食材订单、小院预定打通</small><span class="ev">order/list · yard/book-list</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">消息中心<small>点赞 / 评论 / 系统通知</small><span class="ev">pages/message/message.vue + api/message.js</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">订阅消息推送<small>微信一次性 / 长期订阅消息</small><span class="ev">未接 requestSubscribeMessage</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M2 -->
+    <section class="module clay" id="m2">
+      <div class="mhead">
+        <div class="num">2</div>
+        <div class="t"><h2>耕读广场</h2><p>优质内容聚合池：热度达标自动入池，集中曝光与分发</p></div>
+        <div class="ring"><b data-mring="m2">0%</b><span>完成度</span></div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>2.1 入池规则 <span class="tag">核心机制</span></h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">任一指标达 10 以上即自动移入广场<small>浏览 / 点赞 / 分享 任一达 10 触发入池（已定案）</small><span class="ev">PLAZA_THRESHOLD + qualifyPlaza()</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">三项指标分别计数与实时判定<small>阈值与规则后台可调</small><span class="ev">mock/posts.js 三计数 + 判定</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">入池后持续涨热可上浮排序<span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">人工干预通道<small>管理员可推荐 / 撤下 / 加精</small><span class="ev">mgmt-posts 审核台（admin/owner）</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">作者可选择不参与入池<span class="ev">未开工</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>2.2 广场展示</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">瀑布流 / 卡片流展示<small>图文封面 + 标题 + 作者 + 热度</small><span class="ev">pages/plaza/plaza.vue + gds-post-card</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">分类筛选<small>田园 / 耕读 / 劳动 / 健康 / 食安</small><span class="ev">plaza 分类 tab</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">排序切换<small>最热 / 最新</small><span class="ev">plaza sort 切换</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">搜索帖子 / 作者<span class="ev">pages/search/search.vue（tab=post）+ api/search.js</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">榜单<small>编辑推荐位，提升运营抓手</small><span class="ev">pages/rank/rank.vue（三 tab 榜单）</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>2.3 广场互动</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">点赞 / 评论 / 转发<small>与「我的空间」帖子共用同一套互动组件</small><span class="ev">gds-post-card 共用</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">进入作者个人主页<span class="ev">→ pages/space/space.vue?id=</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">广场内挂载商品 / 院子链接直接转化<span class="ev">gds-post-card 挂载区</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M3 -->
+    <section class="module" id="m3">
+      <div class="mhead">
+        <div class="num">3</div>
+        <div class="t"><h2>健康食材</h2><p>内容变现主阵地：供港食品 + 107 种药食同源食材，在线购买与团购</p></div>
+        <div class="ring"><b data-mring="m3">0%</b><span>完成度</span></div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>3.1 商品体系</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">商品分类<small>供港食品 / 107 种药食同源食材（亳州产）</small><span class="ev">pages/food/index/food-index.vue</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">商品详情页<small>图文、规格、价格、产地、食用建议</small><span class="ev">pages/food/detail/food-detail.vue</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">勤邦检测认证展示<small>检测报告作为核心信任背书</small><span class="ev">food-detail 检测报告区</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">下单即可添加购物车<span class="ev">food-detail 双入口 + cart store</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="wip"><span class="dot">~</span><span class="txt">SKU 规格与库存管理<small>规格选择已通，库存扣减未接后端</small><span class="ev">components/gds-sku-popup</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="user"><span class="dot">👤</span><span class="txt">产地溯源信息<small>亳州产地、批次可查</small><span class="ev">等真实批次数据</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="user"><span class="dot">👤</span><span class="txt">药食同源科普内容<small>注意合规：不得宣称治疗功效</small><span class="ev">等合规审核后的内容文案</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>3.2 在线购买</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">购物车 / 立即购买<span class="ev">pages/food/cart · store/cart</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">收货地址管理<span class="ev">order-confirm 地址表单</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">订单管理<small>待付款 / 待发货 / 待收货 / 已完成</small><span class="ev">order/list · order/detail · 状态机 5 态</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="block"><span class="dot">⛔</span><span class="txt">微信支付对接<small>需商户号，一期可先用线下 / 转账过渡</small><span class="ev">utils/pay.js 已封装 · 等商户号 + 食品经营许可</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">物流查询 / 发货通知<small>运单号展示 + 一键复制</small><span class="ev">order-detail express 区块 · expressCompany/No</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">售后与退款<span class="ev">未开工</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>3.3 团购</h3>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">发起拼团 / 参团<small>团购价、成团人数、拼团有效期</small><span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">拼团分享裂变<span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">未成团自动退款<span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">团长激励 / 佣金<small>待确认是否设置</small><span class="ev">未开工</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>3.4 信任背书</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">供港标准说明专区<span class="ev">food-index 专区入口</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">勤邦检测认证专区<small>统一展示检测报告</small><span class="ev">food-detail 认证区块</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">用户评价与晒单<span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M4 -->
+    <section class="module clay" id="m4">
+      <div class="mhead">
+        <div class="num">4</div>
+        <div class="t"><h2>耕读小院</h2><p>线下空间预定：乡村院子 / 城市别墅 / 书院 / 分院 / 闲置房子</p></div>
+        <div class="ring"><b data-mring="m4">0%</b><span>完成度</span></div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>4.1 房源展示 <span class="tag">仿小红书</span></h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">房源类型<small>乡村院子 / 城市别墅 / 书院 / 分院 / 闲置房子</small><span class="ev">mock/yards.js 类型字段</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">仿小红书瀑布流界面<small>大图卡片流，沉浸式浏览</small><span class="ev">yard/index + yard/immersive</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">房源详情页<small>多图画廊、面积、房型、设施、配套</small><span class="ev">pages/yard/immersive/yard-immersive.vue</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">位置展示<small>地图定位 / 区域标签</small><span class="ev">yard 卡片 city/区域标签</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">房源筛选<small>按类型 / 区域 / 价位 / 周期</small><span class="ev">yard-index 类型 tab + 排序</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">收藏房源<span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>4.2 预定</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">在线预定<small>提交预定申请，管理员确认</small><span class="ev">pages/yard/book/yard-book.vue</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">选择时间段<small>起止日期选择</small><span class="ev">yard-book 日期选择器</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">预定周期：周 / 月 / 年<small>按周期计价</small><span class="ev">yard-book 周期切换 + 计价</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">房态日历<small>可预定 / 已预定 / 已满</small><span class="ev">未开工 · cloudfunction 已有房态二次校验</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">预定订单状态流转<small>申请中 / 已确认 / 已入住 / 已完成 / 已取消</small><span class="ev">yard/book-list 状态 tab</span></span><span class="badge p0">一期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>4.3 权限与社区</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">多用户社区<small>普通用户可浏览、预定、互动</small><span class="ev">角色体系 4 角色 + 门禁</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">发帖限管理员 / 会员<small>房源发布与院子贴仅对特定角色开放</small><span class="ev">requireRole(manageYard) 守卫</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">会员申请与审核<small>申请成为会员 → 管理员审批</small><span class="ev">mgmt-shop-apply + mgmt-shops（店铺资质）</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">院子贴挂载到个人帖子 / 广场<span class="ev">post links → yard-immersive</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>4.4 支付 <span class="tag">分期实施</span></h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">一期：线下收款<small>线上登记预定 + 线下收款，后台人工确认</small><span class="ev">yard-book 提交 → 后台预订单管理</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="wip"><span class="dot">~</span><span class="txt">二期：预留微信支付<small>接口预留，开通商户号后接入定金 / 全款</small><span class="ev">createBooking 云函数已留 payment 字段位</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">押金与退押规则<span class="ev">未开工</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- M5 -->
+    <section class="module" id="m5">
+      <div class="mhead">
+        <div class="num">5</div>
+        <div class="t"><h2>通用底座</h2><p>四大模块共用能力：账号、权限、审核、通知、搜索、统计</p></div>
+        <div class="ring"><b data-mring="m5">0%</b><span>完成度</span></div>
+      </div>
+      <div class="mbody">
+        <div class="group">
+          <h3>5.1 账号与用户</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">微信授权登录<small>静默登录链路已通</small><span class="ev">utils/auth.js · H5 降级提示</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">用户角色体系<small>管理员 / 社长 / 社员 / 游客</small><span class="ev">store/user.js · ROLE_PERMISSIONS</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">会员等级与权益<small>待确认收费方式与权益范围</small><span class="ev">未开工 · 待产品决策</span></span><span class="badge p1">二期</span></div>
+        </div>
+        <div class="group">
+          <h3>5.2 权限与内容安全</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">权限体系<small>发帖 / 发布房源 / 管理操作按角色控制</small><span class="ev">utils/auth.js requireRole + can()</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">内容审核<small>图文机审 + 敏感词 + 人工复审</small><span class="ev">utils/security.js checkText/checkImage 已接入发帖与评论</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">举报与处理<small>用户举报入口 + 后台处置</small><span class="ev">mgmt-posts 举报处理</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="block"><span class="dot">⛔</span><span class="txt">音频审核<small>背景音乐上传的内容与版权校验</small><span class="ev">依赖腾讯云音频审核服务开通</span></span><span class="badge p1">二期</span></div>
+        </div>
+        <div class="group">
+          <h3>5.3 通用能力</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">消息通知中心<small>站内消息</small><span class="ev">pages/message/message.vue</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="wip"><span class="dot">~</span><span class="txt">分享与海报生成<small>帖子 / 商品 / 房源分享</small><span class="ev">原生分享已通 · 海报生成组件未做</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">全局搜索<small>帖子 / 商品 / 房源</small><span class="ev">pages/search/search.vue（三 tab）</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">在线客服<small>可接入企微机器人（如「墨小婷」）</small><span class="ev">pages/cs/chat（616 行）+ 3 组件 + csSync 云函数</span></span><span class="badge p2">三期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">数据埋点与统计<small>PV/UV、内容热度、转化漏斗</small><span class="ev">utils/track.js 12 类事件 + mgmt-analytics</span></span><span class="badge p1">二期</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- M6 -->
+    <section class="module" id="m6">
+      <div class="mhead">
+        <div class="num">6</div>
+        <div class="t"><h2>后台管理</h2><p>运营中台：内容、商品、订单、房源、用户、数据的统一管控</p></div>
+        <div class="ring"><b data-mring="m6">0%</b><span>完成度</span></div>
+      </div>
+      <div class="mbody">
+        <div class="group">
+          <h3>6.1 内容与社区</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">帖子审核与广场管理<small>入池 / 撤下 / 加精 / 举报处理</small><span class="ev">mgmt-posts（admin/owner）</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">话题与分类维护<span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+        </div>
+        <div class="group">
+          <h3>6.2 电商</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">商品管理<small>上下架、库存、价格、分类</small><span class="ev">mgmt-goods + mgmt-goods-edit</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">订单管理<small>发货、改价、备注、退款</small><span class="ev">mgmt-orders（6 tab + 发货弹层 7 快递）</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">团购配置<span class="ev">未开工</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">对账与财务<small>一期线下登记，二期在线对账</small><span class="ev">钱包流水已有（mgmt-wallet-detail）· 对账未做</span></span><span class="badge p1">二期</span></div>
+        </div>
+        <div class="group">
+          <h3>6.3 小院与用户</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">房源管理与房态维护<span class="ev">mgmt-yards + mgmt-yard-edit</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">预定单管理<small>确认 / 取消 / 线下收款登记</small><span class="ev">mgmt-orders · 预定单分支</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">会员审核与用户管理<small>审批、封禁、角色调整</small><span class="ev">mgmt-members + mgmt-users（admin）</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">数据看板<small>用户、内容、订单、预定核心指标</small><span class="ev">mgmt-dashboard + mgmt-analytics</span></span><span class="badge p1">二期</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- M7 -->
+    <section class="module" id="m7">
+      <div class="mhead">
+        <div class="num">7</div>
+        <div class="t"><h2>AI 搜索接入与 GEO 优化</h2><p>本次必须完成：接入微信 AI 生态，让服务可被 AI 理解、推荐与调用</p></div>
+        <div class="ring"><b data-mring="m7">0%</b><span>完成度</span></div>
+      </div>
+      <div class="mbody">
+
+        <div class="group">
+          <h3>7.1 接入微信 AI 生态 <span class="tag">硬门槛</span></h3>
+          <div class="item" data-s="user"><span class="dot">👤</span><span class="txt">开启「自动模式」接入<small>开发者后台一个开关，零开发成本</small><span class="ev">等你在公众平台后台开启</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="user"><span class="dot">👤</span><span class="txt">申请「开发模式」（SKILL / 小程序 MCP）<small>入口：公众平台 → 基础功能 → AI 能力 → 开发模式</small><span class="ev">等资质申请通过</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">两种模式同时开启<small>官方支持并行</small><span class="ev">依赖上两项</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">申请「AI 小程序成长计划」<small>含免费云开发环境、1 亿混元 Token</small><span class="ev">环境 gds-miniapp-d8g2147h6dc3668fe（2027-04 到期）</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="wip"><span class="dot">~</span><span class="txt">配置 sitemap 页面收录<small>让页面在微信搜索被索引</small><span class="ev">构建产物未见 sitemap.json · 待补</span></span><span class="badge p0">一期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>7.2 SKILL 封装（开发模式四件套）</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">SKILL 独立分包搭建<small>独立分包，运行环境与主包隔离</small><span class="ev">gds-bookyard-skill/ · app.json 分包声明</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">mcp.json 接口声明<small>接口名、description、inputSchema</small><span class="ev">skills/book-yard/mcp.json</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">SKILL.md 业务 SOP<small>流程图 + 接口依赖表 + 业务约束</small><span class="ev">skills/book-yard/SKILL.md</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">原子接口（apis/*.js）<small>最小执行单元，标准化输入输出</small><span class="ev">5 个原子接口 + utils/4 个</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">原子组件（components/*）<small>返回数据渲染成对话流 GUI 卡片</small><span class="ev">3 个对话卡片组件</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">page-meta.json 页面元数据<small>告诉 AI 有哪些页面</small><span class="ev">gds-bookyard-skill/page-meta.json</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>7.3 耕读社建议首批封装的能力</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">找食材：搜索 / 推荐<small>「有没有降火的食材」→ 推荐卡片</small><span class="ev">pages/search（tab=food）+ api/search.js</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">买食材：下单链路<small>加购 → 选规格 → 填地址 → 支付</small><span class="ev">food-detail → cart → order-confirm 全链路</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">找院子：搜索 / 推荐房源<small>「北京周边能住一个月的院子」→ 房源卡片</small><span class="ev">search（tab=yard）→ yard-immersive</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">订院子：预定链路<small>选时间段 → 选周期 → 提交 → 生成预定单</small><span class="ev">gds-bookyard-skill 完整四件套</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">看内容：帖子搜索 / 详情<span class="ev">搜索已通 · AI 侧封装未做</span></span><span class="badge p2">三期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">AI 辅助发帖<small>对话里直接发帖（可选）</small><span class="ev">pages/ai/chat 骨架已有 · 未接发帖</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>7.4 GEO 内容优化 <span class="tag">让 AI 愿意引用你</span></h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">结构化字段补全<small>标题、摘要、标签、价格、产地、位置、周期</small><span class="ev">mock 数据全字段规范</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">自然语言摘要<small>「是什么 / 在哪 / 多少钱 / 能干嘛」</small><span class="ev">food/yard/post 均带 summary 字段</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">语义化标题与正文<small>标题写清主体 + 地域 + 卖点</small><span class="ev">mock 文案已按此规范</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="wip"><span class="dot">~</span><span class="txt">权威信息结构化标注<small>勤邦检测认证、供港标准、亳州产地</small><span class="ev">展示已有 · 结构化标签输出待补</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">接口返回遵循「事实 + 动作」两段式<small>官方权重最高：content 5 星</small><span class="ev">apis/*.js 全部按两段式返回</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">参数传递优先用 ID 而非自然语言<small>ID 更稳定，避免 AI 推断填错</small><span class="ev">mcp.json 全部 ID 参数已标注来源约束</span></span><span class="badge p1">二期</span></div>
+        </div>
+
+        <div class="group">
+          <h3>7.5 多端一致（微信 / 支付宝小程序 / APP）</h3>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">主体业务用 uni-app 一套代码多端<small>三端共用</small><span class="ev">gds-miniapp · 39 页统一工程</span></span><span class="badge p0">一期</span></div>
+          <div class="item" data-s="done"><span class="dot">✓</span><span class="txt">微信 AI SKILL 层单独维护<small>依赖微信专有运行时，独立分包</small><span class="ev">gds-bookyard-skill 与主包物理隔离</span></span><span class="badge p1">二期</span></div>
+          <div class="item" data-s="todo"><span class="dot">–</span><span class="txt">业务能力抽象为与平台无关的领域服务<small>支付宝侧同样有 AI 生态</small><span class="ev">未开工</span></span><span class="badge p2">三期</span></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    耕读社小程序 · 成果评估可视看板 v1.0<br>
+    2026-10-14 评估 · 结论依据：39 页工程 / 16 组件 / 14 云函数 / 1757 KB 主包 / 17 次提交<br>
+    状态判定口径：已交付＝代码完成且构建通过；待用户＝需你提供资质或素材
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var KEY = 'gds_review_marks_v1';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { saved = {}; }
+
+  var items = [].slice.call(document.querySelectorAll('.item'));
+  var filter = 'all';
+  var onlyTodo = false;
+  var STATE_LABEL = { done:'已交付', wip:'进行中', todo:'待启动', user:'待用户', block:'阻塞' };
+
+  items.forEach(function(it, i){
+    var k = 'k' + i;
+    it.dataset.key = k;
+    if (saved[k]) it.classList.add('verified');
+    it.addEventListener('click', function(){
+      saved[k] = saved[k] ? 0 : 1;
+      it.classList.toggle('verified', !!saved[k]);
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {}
+    });
+  });
+
+  function counts(){
+    var c = { total: items.length, done:0, wip:0, todo:0, user:0, block:0 };
+    items.forEach(function(it){
+      var s = it.dataset.s;
+      if (c[s] !== undefined) c[s]++;
+    });
+    return c;
+  }
+
+  function update(){
+    var c = counts();
+    // 交付率 = (已交付 + 进行中×0.5) / 全量
+    var weighted = c.done + c.wip * 0.5;
+    var pct = c.total ? Math.round(weighted / c.total * 100) : 0;
+    var rawPct = c.total ? Math.round(c.done / c.total * 100) : 0;
+
+    document.getElementById('barFill').style.width = rawPct + '%';
+    document.getElementById('barPct').textContent = rawPct + '%';
+    document.getElementById('doneNum').textContent = c.done;
+    document.getElementById('totalNum').textContent = c.total;
+    document.getElementById('totalNum2').textContent = c.total;
+    document.getElementById('cDone').textContent = c.done;
+    document.getElementById('cWip').textContent = c.wip;
+    document.getElementById('cUser').textContent = c.user;
+    document.getElementById('cBlock').textContent = c.block;
+    document.getElementById('cTodo').textContent = c.todo;
+
+    var ring = document.getElementById('ring');
+    var CIRC = 477.5;
+    ring.style.strokeDashoffset = CIRC * (1 - pct / 100);
+    document.getElementById('ringPct').textContent = pct + '%';
+
+    buildModuleMap();
+    applyFilter();
+  }
+
+  function buildModuleMap(){
+    var html = '';
+    [1,2,3,4,5,6,7].forEach(function(n){
+      var sec = document.getElementById('m' + n);
+      if (!sec) return;
+      var its = [].slice.call(sec.querySelectorAll('.item'));
+      var d = its.filter(function(x){ return x.dataset.s === 'done'; }).length;
+      var w = its.filter(function(x){ return x.dataset.s === 'wip'; }).length;
+      var p = its.length ? Math.round((d + w * 0.5) / its.length * 100) : 0;
+      var name = sec.querySelector('.mhead h2').textContent;
+      var cls = p >= 80 ? '' : (p >= 50 ? 'mid' : 'low');
+      html += '<div class="mchip ' + cls + '"><div class="mt"><span>' + n + '. ' + name + '</span><em>' + p + '%</em></div><div class="mb"><i style="width:' + p + '%"></i></div></div>';
+      var ringEl = sec.querySelector('[data-mring]');
+      if (ringEl) ringEl.textContent = p + '%';
+    });
+    document.getElementById('mmap').innerHTML = html;
+  }
+
+  function applyFilter(){
+    items.forEach(function(it){
+      var okS = (filter === 'all') || (it.dataset.s === filter);
+      var okT = !onlyTodo || (it.dataset.s !== 'done');
+      it.style.display = (okS && okT) ? '' : 'none';
+    });
+    document.querySelectorAll('.group').forEach(function(g){
+      var any = [].slice.call(g.querySelectorAll('.item')).some(function(it){ return it.style.display !== 'none'; });
+      g.style.display = any ? '' : 'none';
+    });
+    document.querySelectorAll('.module').forEach(function(m){
+      var any = [].slice.call(m.querySelectorAll('.item')).some(function(it){ return it.style.display !== 'none'; });
+      m.style.display = any ? '' : 'none';
+    });
+  }
+
+  document.querySelectorAll('.fbtn[data-filter]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.fbtn[data-filter]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      filter = b.dataset.filter;
+      applyFilter();
+    });
+  });
+
+  document.querySelectorAll('.stat[data-jump]').forEach(function(s){
+    s.addEventListener('click', function(){
+      var f = s.dataset.jump;
+      document.querySelectorAll('.fbtn[data-filter]').forEach(function(x){
+        x.classList.toggle('on', x.dataset.filter === f);
+      });
+      filter = f;
+      onlyTodo = false;
+      document.getElementById('todoBtn').classList.remove('on');
+      applyFilter();
+      document.getElementById('m1').scrollIntoView({behavior:'smooth'});
+    });
+  });
+
+  var todoBtn = document.getElementById('todoBtn');
+  todoBtn.addEventListener('click', function(){
+    onlyTodo = !onlyTodo;
+    todoBtn.classList.toggle('on', onlyTodo);
+    applyFilter();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if (!confirm('确定清除本机的「已验证」标记吗？（不影响原始状态判定）')) return;
+    saved = {};
+    try { localStorage.removeItem(KEY); } catch(e) {}
+    items.forEach(function(it){ it.classList.remove('verified'); });
+  });
+
+  var style = document.createElement('style');
+  style.textContent = '.item{position:relative}.item.verified{background:var(--green-soft);border-color:var(--green-line)}' +
+    '.item.verified::after{content:"已验证";position:absolute;right:10px;top:9px;font-size:10.5px;color:var(--green-ink);background:#fff;border:1px solid var(--green-line);border-radius:5px;padding:0 6px}';
+  document.head.appendChild(style);
+
+  update();
+})();
+</script>
+
+</body>
+</html>

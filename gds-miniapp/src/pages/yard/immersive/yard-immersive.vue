@@ -81,6 +81,10 @@
                 <text class="ico">💬</text>
                 <text class="n">{{ $fmt.formatCount(y.commentCount || 0) }}</text>
               </view>
+              <view class="act" @tap="onFavorite(y)">
+                <text class="ico star" :class="{ on: y.favorited }">{{ y.favorited ? '★' : '☆' }}</text>
+                <text class="n">{{ y.favorited ? '已藏' : '收藏' }}</text>
+              </view>
               <view class="act" @tap="onShare(y)">
                 <text class="ico">↗</text>
                 <text class="n">{{ $fmt.formatCount(y.shareCount || 0) }}</text>
@@ -112,9 +116,11 @@
 import { ref, computed, onUnmounted } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getYards, toggleLike, shareYard, getYardComments, addYardComment } from '@/api/yard'
+import { toggleFavorite } from '@/api/favorite'
 import { getStorage } from '@/utils/storage'
 import { formatPrice, formatCount } from '@/utils/format'
 import { track } from '@/utils/track'
+import { requireRole } from '@/utils/auth'
 import gdsYardCommentSheet from '@/components/gds-yard-comment-sheet/gds-yard-comment-sheet.vue'
 
 const yards = ref([])
@@ -197,6 +203,21 @@ async function onLike(y) {
     y.liked = res.liked
     y.likeCount = res.likes
   } catch (e) {
+    uni.showToast({ title: '操作失败', icon: 'none' })
+  }
+}
+
+async function onFavorite(y) {
+  if (!requireRole('interact')) return
+  const prev = y.favorited
+  y.favorited = !prev
+  try {
+    const res = await toggleFavorite('yard', y.id)
+    y.favorited = res.favorited
+    uni.showToast({ title: res.favorited ? '已收藏' : '已取消收藏', icon: 'none' })
+    track('yard_favorite', { id: y.id, favorited: res.favorited })
+  } catch (e) {
+    y.favorited = prev
     uni.showToast({ title: '操作失败', icon: 'none' })
   }
 }
@@ -529,6 +550,10 @@ onShareTimeline(() => ({
 
         &.on {
           color: $gds-danger;
+        }
+
+        &.star.on {
+          color: #f5d76e;
         }
       }
 

@@ -235,6 +235,8 @@ async function loadWallet() {
 const tradeItems = [
   { key: 'orders', name: '我的订单', icon: '📦', url: '/pages/order/list/order-list' },
   { key: 'bookings', name: '小院预定', icon: '🏡', url: '/pages/yard/book-list/yard-book-list' },
+  { key: 'favorites', name: '我的收藏', icon: '⭐', url: '/pages/favorite/favorite' },
+  { key: 'drafts', name: '草稿箱', icon: '📝', url: '/pages/draft/draft' },
   { key: 'groupon', name: '我的团购', icon: '👥' },
   { key: 'reports', name: '检测报告', icon: '🧪' },
 ]

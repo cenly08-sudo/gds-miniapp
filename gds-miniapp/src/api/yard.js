@@ -17,6 +17,20 @@ export const getYardDetail = (id) =>
 export const checkAvailability = (id, data) =>
   request({ url: `/yards/${id}/availability`, method: 'POST', data })
 
+/**
+ * 房态日历：返回某院子未来 N 天的可预定状态
+ * @param {string} id 院子 id
+ * @param {number} days 天数（14-180，默认 60）
+ * @returns { yardId, yardName, today, days: [{ date, ts, status, weekday }] }
+ *   status: available | booked | full | past
+ */
+export const getYardCalendar = (id, days = 60) =>
+  USE_MOCK
+    ? request({ url: `/yards/${id}/calendar`, data: { days } })
+    : cloudQuery('yard_calendar', { where: { yardId: id }, limit: 1 }).then(
+        (r) => (r.list && r.list[0]) || { yardId: id, days: [] }
+      )
+
 /** 提交预定（一期：线下收款，后台人工确认） */
 export const createBooking = (data) =>
   USE_MOCK ? request({ url: '/bookings', method: 'POST', data }) : cloudCall('createBooking', data)

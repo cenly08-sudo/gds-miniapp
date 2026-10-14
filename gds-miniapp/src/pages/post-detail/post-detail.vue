@@ -110,6 +110,10 @@
           <text class="a-ico">💬</text>
           <text class="a-num">{{ $fmt.formatCount(post.comments) }}</text>
         </view>
+        <view class="act" :class="{ active: post.favorited }" @tap="onFavorite">
+          <text class="a-ico">{{ post.favorited ? '★' : '☆' }}</text>
+          <text class="a-num">{{ post.favorited ? '已藏' : '收藏' }}</text>
+        </view>
         <button class="act share" open-type="share">
           <text class="a-ico">↗</text>
           <text class="a-num">{{ $fmt.formatCount(post.shares) }}</text>
@@ -154,6 +158,7 @@
 import { ref, computed } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getPostDetail, getComments, addComment, toggleLike as apiToggleLike, reportShare } from '@/api/post'
+import { toggleFavorite } from '@/api/favorite'
 import { TOPIC_MAP } from '@/constants'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
@@ -230,6 +235,21 @@ async function onLike() {
       post.value._plazaTipShown = true
     }
   } catch (e) {
+    uni.showToast({ title: '操作失败', icon: 'none' })
+  }
+}
+
+async function onFavorite() {
+  if (!requireRole('interact')) return
+  const prev = post.value.favorited
+  post.value.favorited = !prev // 乐观更新
+  try {
+    const res = await toggleFavorite('post', postId.value)
+    post.value.favorited = res.favorited
+    uni.showToast({ title: res.favorited ? '已收藏' : '已取消收藏', icon: 'none' })
+    track('post_favorite', { id: postId.value, favorited: res.favorited })
+  } catch (e) {
+    post.value.favorited = prev // 回滚
     uni.showToast({ title: '操作失败', icon: 'none' })
   }
 }

@@ -29,6 +29,18 @@
       >{{ c.name }}</view>
     </scroll-view>
 
+    <!-- 供港标准专区入口（仅供港分类显示） -->
+    <view v-if="activeCat === 'gonggang' || activeCat === 'all'" class="gg-banner" @tap="goGonggang">
+      <view class="gb-left">
+        <text class="gb-badge">供港标准</text>
+        <text class="gb-title">同线同标同质 · 六小时冷链直达</text>
+        <text class="gb-sub">68 项农残检测 · 批批留样可追溯</text>
+      </view>
+      <view class="gb-right">
+        <text class="gb-btn">了解标准 ›</text>
+      </view>
+    </view>
+
     <!-- 排序 -->
     <view class="sort-bar">
       <view class="sort" :class="{ active: sort === 'default' }" @tap="switchSort('default')">综合</view>
@@ -77,6 +89,7 @@ import { onLoad, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dc
 import { FOOD_CATEGORIES } from '@/constants'
 import { getFoods } from '@/api/food'
 import { useCartStore } from '@/store/cart'
+import { track } from '@/utils/track'
 
 const categories = FOOD_CATEGORIES
 const cartStore = useCartStore()
@@ -146,6 +159,11 @@ function goCart() {
 
 function goHome() {
   uni.switchTab({ url: '/pages/index/index' })
+}
+
+function goGonggang() {
+  track('gg_banner_click', {})
+  uni.navigateTo({ url: '/pages/food/gonggang/gonggang-zone' })
 }
 
 onLoad(() => load(true))
@@ -227,6 +245,59 @@ onShareAppMessage(() => ({
       font-size: 20rpx;
       text-align: center;
     }
+  }
+}
+
+/* 供港标准横幅 */
+.gg-banner {
+  display: flex;
+  align-items: center;
+  margin: 16rpx 24rpx 0;
+  padding: 26rpx 24rpx;
+  background: linear-gradient(135deg, #1f4a36 0%, #2e6b4f 65%, #3d7d5c 100%);
+  border-radius: $gds-radius;
+  overflow: hidden;
+
+  .gb-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gb-badge {
+    align-self: flex-start;
+    padding: 3rpx 14rpx;
+    font-size: 19rpx;
+    color: #2e6b4f;
+    background-color: $gds-accent-light;
+    border-radius: 100rpx;
+    letter-spacing: 1rpx;
+  }
+
+  .gb-title {
+    margin-top: 12rpx;
+    font-size: 27rpx;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .gb-sub {
+    margin-top: 8rpx;
+    font-size: 21rpx;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .gb-right {
+    flex-shrink: 0;
+    margin-left: 16rpx;
+  }
+
+  .gb-btn {
+    padding: 12rpx 22rpx;
+    font-size: 22rpx;
+    color: $gds-primary-deep;
+    background-color: $gds-accent-light;
+    border-radius: 100rpx;
   }
 }
 

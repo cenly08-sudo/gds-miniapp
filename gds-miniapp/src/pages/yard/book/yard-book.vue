@@ -30,15 +30,15 @@
         </view>
       </view>
 
-      <!-- 起始日期 -->
+      <!-- 入住日期（房态日历） -->
       <view class="block">
         <text class="b-title">入住日期</text>
-        <picker mode="date" :value="startDate" @change="onDate">
-          <view class="field">
-            <text :class="['fv', { ph: !startDate }]">{{ startDate || '请选择开始日期' }}</text>
-            <text class="arr">›</text>
-          </view>
-        </picker>
+        <gds-yard-calendar
+          v-if="yardId"
+          v-model:selected="startDate"
+          :yard-id="yardId"
+          :days="90"
+        />
       </view>
 
       <!-- 月数（月/年租时填写） -->
@@ -143,10 +143,6 @@ const amount = computed(() => {
   if (period.value === 'year') return y.priceYear * months.value
   return y.priceMonth * months.value
 })
-
-function onDate(e) {
-  startDate.value = e.detail.value
-}
 
 async function submit() {
   if (!requireRole('book')) return

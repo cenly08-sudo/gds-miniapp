@@ -168,7 +168,7 @@ import { createPost } from '@/api/post'
 import { getFoods } from '@/api/food'
 import { getYards } from '@/api/yard'
 import { TOPICS } from '@/constants'
-import { getDraft, setDraft, clearDraft } from '@/utils/storage'
+import { getDraft, setDraft, clearDraft, saveDraftToBox, getDraftById, removeDraftFromBox } from '@/utils/storage'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
 import { track } from '@/utils/track'
@@ -199,22 +199,45 @@ const form = reactive({
 const musicSource = ref('library')
 const copyrightPromise = ref(false)
 const draftTip = ref('')
+const editingDraftId = ref('') // 正在编辑的草稿箱条目 id
 let goodsPool = []
 let yardsPool = []
 
+/** 草稿快照（用于写入草稿箱） */
+function draftPayload() {
+  return {
+    title: form.title,
+    content: form.content,
+    images: [...form.images],
+    topicKey: form.topicKey,
+    audio: form.audio,
+    linkedGoods: form.linkedGoods,
+    linkedYard: form.linkedYard,
+  }
+}
+
 const canPublish = computed(() => form.title.trim().length > 0 || form.content.trim().length > 0)
 
-onLoad(async () => {
+onLoad(async (options = {}) => {
   if (!requireRole('post')) {
     uni.showToast({ title: '无发帖权限', icon: 'none' })
     setTimeout(() => uni.navigateBack(), 800)
     return
   }
-  // 恢复草稿
-  const draft = getDraft()
-  if (draft) {
-    Object.assign(form, draft)
-    draftTip.value = '已恢复上次未发布的草稿'
+  // 优先载入草稿箱里指定草稿；否则恢复上次未发布的单草稿
+  if (options.draftId) {
+    const d = getDraftById(options.draftId)
+    if (d) {
+      Object.assign(form, d)
+      editingDraftId.value = d.id
+      draftTip.value = '正在编辑草稿'
+    }
+  } else {
+    const draft = getDraft()
+    if (draft) {
+      Object.assign(form, draft)
+      draftTip.value = '已恢复上次未发布的草稿'
+    }
   }
   // 预取可挂载的商品与院子
   try {
@@ -226,7 +249,7 @@ onLoad(async () => {
   }
 })
 
-// 自动存草稿（节流）
+// 自动存草稿（节流）：单草稿 + 草稿箱双写
 let draftTimer = null
 watch(
   () => [form.title, form.content, form.images.length, form.topicKey],
@@ -234,6 +257,10 @@ watch(
     clearTimeout(draftTimer)
     draftTimer = setTimeout(() => {
       setDraft({ ...form })
+      // 有内容才进草稿箱，避免空草稿堆积
+      if (form.title.trim() || form.content.trim() || form.images.length) {
+        editingDraftId.value = saveDraftToBox(draftPayload(), editingDraftId.value)
+      }
       draftTip.value = '草稿已自动保存 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false })
     }, 1200)
   }
@@ -306,7 +333,11 @@ async function pickYard() {
 
 function saveDraft() {
   setDraft({ ...form })
-  uni.showToast({ title: '草稿已保存', icon: 'success' })
+  // 同步进草稿箱（无内容则不入库）
+  if (form.title.trim() || form.content.trim() || form.images.length) {
+    editingDraftId.value = saveDraftToBox(draftPayload(), editingDraftId.value)
+  }
+  uni.showToast({ title: '已存入草稿箱', icon: 'success' })
 }
 
 async function publish() {
@@ -336,6 +367,11 @@ async function publish() {
       linkedYard: form.linkedYard,
     })
     clearDraft()
+    // 发布成功后从草稿箱移除该条目
+    if (editingDraftId.value) {
+      removeDraftFromBox(editingDraftId.value)
+      editingDraftId.value = ''
+    }
     uni.hideLoading()
     uni.showToast({ title: '发布成功', icon: 'success' })
     track('post_publish', { topicKey: form.topicKey })

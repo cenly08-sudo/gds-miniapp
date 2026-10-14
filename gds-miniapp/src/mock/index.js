@@ -8,6 +8,7 @@ import mockPosts, { commentSeed } from './posts'
 import mockFoods from './foods'
 import mockYards from './yards'
 import { mockUser, mockMyPosts, mockVisitors } from './user'
+import { buildReviews, summarizeReviews } from './food-reviews'
 import { PLAZA_THRESHOLD } from '@/constants'
 
 /** 提现门槛（分）— 50 元 */
@@ -47,6 +48,12 @@ const mockNotifications = [
 ]
 let notifications = clone(mockNotifications)
 const comments = clone(commentSeed)
+
+/* ---------------- 收藏体系（帖子 / 商品 / 房源 三合一） ---------------- */
+const FAV_TYPES = ['post', 'food', 'yard']
+// 以 `type:id` 为 key 的集合；预置几条演示数据，保证首次进入「我的收藏」不空
+const favorites = new Set(['post:p1001', 'post:p1003', 'food:f3001', 'yard:y4001', 'yard:y4003'])
+
 // 院子评论：以 yard id 为 key 的数组（种子来自各 yard.commentList）
 const yardComments = {}
 yards.forEach((y) => {
@@ -420,6 +427,36 @@ const routes = [
       return clone(f)
     },
   },
+  /* 商品评价 / 晒单（确定性生成，无需预存全量数据） */
+  {
+    method: 'GET',
+    pattern: /^\/foods\/([^/]+)\/reviews$/,
+    handler: ({ params, data = {} }) => {
+      const f = foods.find((x) => x.id === params[0])
+      if (!f) return { __error: true, code: 404, message: '商品不存在' }
+      let list = buildReviews(f.id)
+      // 支持「只看有图」
+      if (data.filter === 'image') list = list.filter((r) => (r.images || []).length)
+      const summary = summarizeReviews(buildReviews(f.id))
+      return { list: clone(list), summary }
+    },
+  },
+  /* 提交评价（演示：仅回成功，不落库） */
+  {
+    method: 'POST',
+    pattern: /^\/foods\/([^/]+)\/reviews$/,
+    handler: ({ data = {} }) => {
+      const rating = Math.min(5, Math.max(1, Number(data.rating) || 5))
+      return {
+        ok: true,
+        id: 'rv' + Date.now(),
+        rating,
+        content: data.content || '',
+        createdAt: Date.now(),
+        __log: '评价已提交（mock 演示，未落库）',
+      }
+    },
+  },
 
   /* ---------------- 订单（健康食材电商） ---------------- */
   {
@@ -679,6 +716,57 @@ const routes = [
     method: 'GET',
     pattern: /^\/bookings$/,
     handler: () => bookings.map(clone),
+  },
+  /* 房态日历：返回某院子未来 N 天的可预定状态
+   * - 依据 id + 日期 的稳定哈希生成「已预定」日（保证同一院子每次查询一致）
+   * - 叠加真实 bookings 中该院子的占用区间 → 「已满」
+   * 状态：available | booked（他人已订）| full（不可订）
+   */
+  {
+    method: 'GET',
+    pattern: /^\/yards\/([^/]+)\/calendar$/,
+    handler: ({ params, data = {} }) => {
+      const yardId = params[0]
+      const y = yards.find((x) => x.id === yardId)
+      if (!y) return { __error: true, code: 404, message: '院子不存在' }
+      const days = Math.min(Math.max(Number(data.days) || 60, 14), 180)
+      const start = new Date()
+      start.setHours(0, 0, 0, 0)
+      const today = start.getTime()
+      const DAY = 86400000
+
+      // 真实预定占用区间（pending / confirmed 都算占用）
+      const occupied = bookings
+        .filter((b) => b.yardId === yardId && b.status !== 'cancelled' && b.startDate)
+        .map((b) => {
+          const s = new Date(b.startDate).getTime()
+          const unitDays = b.period === 'week' ? 7 : b.period === 'year' ? 365 : 30
+          const span = (b.months || 1) * unitDays
+          return [s, s + span * DAY]
+        })
+
+      const list = []
+      for (let i = 0; i < days; i++) {
+        const t = today + i * DAY
+        const d = new Date(t)
+        const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        let status = 'available'
+
+        // 1) 已过今天 = 不可选
+        if (i === 0) status = 'past'
+        // 2) 真实占用
+        else if (occupied.some(([s, e]) => t >= s && t < e)) status = 'full'
+        // 3) 稳定伪随机：约 22% 的日子被订走
+        else {
+          const h = seedHash(yardId + dateStr)
+          if (h % 100 < 22) status = 'booked'
+        }
+
+        list.push({ date: dateStr, ts: t, status, weekday: d.getDay() })
+      }
+
+      return { yardId, yardName: y.name, today, days: list }
+    },
   },
 
   /* ---------------- 管理后台 ---------------- */
@@ -1167,6 +1255,55 @@ const routes = [
     handler: () => {
       notifications.forEach((n) => (n.isRead = true))
       return { ok: true }
+    },
+  },
+  /* ---------------- 收藏体系（帖子 / 商品 / 房源 三合一） ----------------
+   * 存储：以 `type:id` 为 key 的 Set，随会话保持；真实环境由 favorites 集合承载
+   * type: 'post' | 'food' | 'yard'
+   */
+  {
+    method: 'POST',
+    pattern: /^\/favorites\/([^/]+)\/([^/]+)\/toggle$/,
+    handler: ({ params }) => {
+      const [type, id] = params
+      if (!FAV_TYPES.includes(type)) return { __error: true, code: 400, message: '不支持的收藏类型' }
+      const key = `${type}:${id}`
+      const target =
+        type === 'post' ? posts.find((x) => x.id === id)
+        : type === 'food' ? foods.find((x) => x.id === id)
+        : yards.find((x) => x.id === id)
+      if (!target) return { __error: true, code: 404, message: '收藏对象不存在' }
+      if (favorites.has(key)) favorites.delete(key)
+      else favorites.add(key)
+      const favorited = favorites.has(key)
+      // 同步到目标对象的标记位，便于列表渲染
+      target.favorited = favorited
+      const list = target.favoriteCount
+      target.favoriteCount = Math.max(0, (target.favoriteCount || 0) + (favorited ? 1 : -1))
+      return { type, id, favorited, favoriteCount: target.favoriteCount }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/favorites$/,
+    handler: ({ data = {} }) => {
+      const type = data.type || 'all'
+      const out = { posts: [], foods: [], yards: [], total: favorites.size }
+      favorites.forEach((key) => {
+        const [t, id] = key.split(':')
+        if (t === 'post') {
+          const p = posts.find((x) => x.id === id)
+          if (p) out.posts.push({ ...clone(p), favorited: true })
+        } else if (t === 'food') {
+          const f = foods.find((x) => x.id === id)
+          if (f) out.foods.push({ ...clone(f), favorited: true })
+        } else if (t === 'yard') {
+          const y = yards.find((x) => x.id === id)
+          if (y) out.yards.push({ ...clone(y), favorited: true })
+        }
+      })
+      if (type !== 'all') out.total = out[type === 'post' ? 'posts' : type === 'food' ? 'foods' : 'yards'].length
+      return out
     },
   },
   /* ---------------- 全局搜索（聚合 posts/yards/foods） ---------------- */

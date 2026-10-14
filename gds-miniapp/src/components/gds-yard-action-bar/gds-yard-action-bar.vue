@@ -10,6 +10,11 @@
       <text class="txt">{{ $fmt.formatCount(comments) }}</text>
     </view>
 
+    <view class="act" @tap="$emit('favorite')">
+      <text class="ico star" :class="{ on: favorited }">{{ favorited ? '★' : '☆' }}</text>
+      <text class="txt">{{ favorited ? '已藏' : '收藏' }}</text>
+    </view>
+
     <view class="act" @tap="$emit('share')">
       <text class="ico">↗</text>
       <text class="txt">{{ $fmt.formatCount(shares) }}</text>
@@ -25,11 +30,12 @@ defineProps({
   likes: { type: Number, default: 0 },
   shares: { type: Number, default: 0 },
   comments: { type: Number, default: 0 },
+  favorited: { type: Boolean, default: false },
   bookable: { type: Boolean, default: true },
   vertical: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['like', 'share', 'comment', 'book'])
+const emit = defineEmits(['like', 'share', 'comment', 'book', 'favorite'])
 </script>
 
 <style lang="scss" scoped>
@@ -52,6 +58,10 @@ const emit = defineEmits(['like', 'share', 'comment', 'book'])
 
       &.on {
         color: $gds-danger;
+      }
+
+      &.star.on {
+        color: #f5d76e;
       }
     }
 

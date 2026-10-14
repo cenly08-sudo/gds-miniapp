@@ -33,6 +33,27 @@
         <text v-for="t in food.tags" :key="t" class="tag">{{ t }}</text>
       </view>
 
+      <!-- 生成分享海报 -->
+      <view class="poster-entry" @tap="showPoster = true">
+        <text class="pe-ico">🎨</text>
+        <text class="pe-txt">生成分享海报</text>
+        <text class="pe-arr">›</text>
+      </view>
+
+      <!-- 供港标准说明入口（仅供港类商品展示） -->
+      <view
+        v-if="food.category === 'gonggang'"
+        class="gg-entry"
+        @tap="goGonggang"
+      >
+        <text class="ge-ico">🥬</text>
+        <view class="ge-body">
+          <text class="ge-title">供港标准 · 同线同标同质</text>
+          <text class="ge-sub">6h 冷链 · 68 项农残 · 批批留样可追溯</text>
+        </view>
+        <text class="ge-arr">›</text>
+      </view>
+
       <!-- 检测报告信任背书 -->
       <view v-if="food.reports && food.reports.length" class="report">
         <view class="r-head">
@@ -54,6 +75,14 @@
         <text class="b-desc">{{ food.desc }}</text>
       </view>
 
+      <!-- 用户评价 / 晒单 -->
+      <view class="review-block">
+        <view class="rv-head-bar">
+          <text class="rb-title">用户评价</text>
+        </view>
+        <gds-reviews :food-id="food.id" />
+      </view>
+
       <view class="bottom-gap" />
     </template>
 
@@ -64,6 +93,9 @@
       <view class="f-cart" @tap="goCart">
         <text class="ico">🛒</text>
         <text v-if="cartStore.totalCount" class="badge">{{ cartStore.totalCount > 99 ? '99+' : cartStore.totalCount }}</text>
+      </view>
+      <view class="f-fav" :class="{ active: food.favorited }" @tap="onFavorite">
+        <text class="ico">{{ food.favorited ? '★' : '☆' }}</text>
       </view>
       <view class="f-cs" @tap="contact">客服</view>
       <view class="f-actions">
@@ -87,13 +119,20 @@
     <view class="home-fab" @tap="goHome">
       <text class="ico">🏠</text>
     </view>
+
+    <!-- 分享海报 -->
+    <gds-share-poster
+      v-model:show="showPoster"
+      :data="posterData"
+    />
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { getFoodDetail } from '@/api/food'
+import { toggleFavorite } from '@/api/favorite'
 import { useCartStore } from '@/store/cart'
 import { requireRole } from '@/utils/auth'
 import { track } from '@/utils/track'
@@ -102,6 +141,21 @@ const cartStore = useCartStore()
 const id = ref('')
 const food = ref(null)
 const showSku = ref(false)
+const showPoster = ref(false)
+
+/** 海报数据 */
+const posterData = computed(() => {
+  const f = food.value || {}
+  return {
+    type: 'food',
+    title: f.name || '',
+    sub: `${f.origin || '亳州'}产 · ${(f.tags || []).slice(0, 3).join(' / ')}`,
+    price: f.isGroup ? f.groupPrice : f.price,
+    cover: (f.images && f.images[0]) || f.cover || '',
+    tags: f.tags || [],
+    qrText: '微信扫一扫 · 查看商品',
+  }
+})
 
 onLoad((opt) => {
   id.value = opt.id
@@ -127,8 +181,29 @@ function goCart() {
   uni.navigateTo({ url: '/pages/food/cart/food-cart' })
 }
 
+async function onFavorite() {
+  if (!food.value) return
+  if (!requireRole('interact')) return
+  const prev = food.value.favorited
+  food.value.favorited = !prev
+  try {
+    const res = await toggleFavorite('food', food.value.id)
+    food.value.favorited = res.favorited
+    uni.showToast({ title: res.favorited ? '已收藏' : '已取消收藏', icon: 'none' })
+    track('food_favorite', { id: food.value.id, favorited: res.favorited })
+  } catch (e) {
+    food.value.favorited = prev
+    uni.showToast({ title: '操作失败', icon: 'none' })
+  }
+}
+
 function goHome() {
   uni.switchTab({ url: '/pages/index/index' })
+}
+
+function goGonggang() {
+  track('gg_entry_click', { from: 'food-detail', id: id.value })
+  uni.navigateTo({ url: '/pages/food/gonggang/gonggang-zone' })
 }
 
 function onAddCart(payload) {
@@ -266,11 +341,32 @@ onShareAppMessage(() => ({
   }
 }
 
+.poster-entry {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin: 0 0 20rpx;
+  padding: 26rpx 28rpx;
+  background-color: #fff;
+
+  .pe-ico {
+    font-size: 34rpx;
+  }
+  .pe-txt {
+    flex: 1;
+    font-size: 27rpx;
+    color: #2b2b26;
+  }
+  .pe-arr {
+    font-size: 32rpx;
+    color: #c5c0b4;
+  }
+}
+
 .report {
   margin: 20rpx 0;
   background-color: #fff;
   padding: 24rpx 28rpx;
-
   .r-head {
     display: flex;
     align-items: center;
@@ -350,6 +446,76 @@ onShareAppMessage(() => ({
   height: 140rpx;
 }
 
+/* 供港标准入口 */
+.gg-entry {
+  display: flex;
+  align-items: center;
+  margin: 20rpx 24rpx 0;
+  padding: 26rpx 24rpx;
+  background: linear-gradient(135deg, #eaf3ed, #f5f9f6);
+  border: 1rpx solid $gds-primary-soft;
+  border-radius: $gds-radius;
+
+  .ge-ico {
+    font-size: 42rpx;
+  }
+
+  .ge-body {
+    flex: 1;
+    margin-left: 18rpx;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ge-title {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: $gds-primary-deep;
+  }
+
+  .ge-sub {
+    margin-top: 6rpx;
+    font-size: 22rpx;
+    color: $gds-primary;
+    opacity: 0.8;
+  }
+
+  .ge-arr {
+    font-size: 34rpx;
+    color: $gds-primary;
+  }
+}
+
+/* 评价区块 */
+.review-block {
+  margin-top: 20rpx;
+  padding: 26rpx 0 10rpx;
+
+  .rv-head-bar {
+    padding: 0 24rpx 20rpx;
+  }
+
+  .rb-title {
+    font-size: 30rpx;
+    font-weight: 700;
+    color: $gds-text;
+    position: relative;
+    padding-left: 20rpx;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8rpx;
+      height: 30rpx;
+      background-color: $gds-primary;
+      border-radius: 4rpx;
+    }
+  }
+}
+
   .footbar {
     position: fixed;
     left: 0;
@@ -384,6 +550,20 @@ onShareAppMessage(() => ({
         color: #fff;
         font-size: 20rpx;
         text-align: center;
+      }
+    }
+
+    .f-fav {      position: relative;
+      width: 76rpx;
+      text-align: center;
+
+      .ico {
+        font-size: 40rpx;
+        color: #c9c4b8;
+      }
+
+      &.active .ico {
+        color: #c9a227;
       }
     }
 

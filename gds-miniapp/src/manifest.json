@@ -40,7 +40,8 @@
     "usingComponents": true,
     "lazyCodeLoading": "requiredComponents",
     "requiredPrivateInfos": [],
-    "permission": {}
+    "permission": {},
+    "sitemapLocation": "sitemap.json"
   },
   "mp-alipay": {
     "usingComponents": true,

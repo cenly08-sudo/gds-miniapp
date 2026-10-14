@@ -1,0 +1,94 @@
+{
+  "desc": "关于本文件的更多信息，请参考文档 https://developers.weixin.qq.com/miniprogram/dev/framework/sitemap.html",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "pages/index/index"
+    },
+    {
+      "action": "allow",
+      "page": "pages/plaza/plaza"
+    },
+    {
+      "action": "allow",
+      "page": "pages/food/index/food-index"
+    },
+    {
+      "action": "allow",
+      "page": "pages/yard/index/yard-index"
+    },
+    {
+      "action": "allow",
+      "page": "pages/space/space"
+    },
+    {
+      "action": "allow",
+      "page": "pages/rank/rank"
+    },
+    {
+      "action": "allow",
+      "page": "pages/search/search"
+    },
+    {
+      "action": "allow",
+      "page": "pages/post-detail/post-detail",
+      "params": [
+        { "key": "id", "value": "$id" }
+      ]
+    },
+    {
+      "action": "allow",
+      "page": "pages/food/detail/food-detail",
+      "params": [
+        { "key": "id", "value": "$id" }
+      ]
+    },
+    {
+      "action": "allow",
+      "page": "pages/yard/immersive/yard-immersive",
+      "params": [
+        { "key": "id", "value": "$id" }
+      ]
+    },
+    {
+      "action": "allow",
+      "page": "pages/favorite/favorite"
+    },
+    {
+      "action": "allow",
+      "page": "pages/yard/book-list/yard-book-list"
+    },
+    {
+      "action": "allow",
+      "page": "pages/order/list/order-list"
+    },
+    {
+      "action": "allow",
+      "page": "pages/message/message"
+    },
+    {
+      "action": "disallow",
+      "page": "pages/mgmt"
+    },
+    {
+      "action": "disallow",
+      "page": "pages/ai/chat/ai-chat"
+    },
+    {
+      "action": "disallow",
+      "page": "pages/cs/chat/cs-chat"
+    },
+    {
+      "action": "disallow",
+      "page": "pages/order/confirm/order-confirm"
+    },
+    {
+      "action": "disallow",
+      "page": "pages/order/detail/order-detail"
+    },
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
