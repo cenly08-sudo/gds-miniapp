@@ -171,6 +171,7 @@ import { TOPICS } from '@/constants'
 import { getDraft, setDraft, clearDraft, saveDraftToBox, getDraftById, removeDraftFromBox } from '@/utils/storage'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
+import { pickAndUploadAudio } from '@/api/upload'
 import { track } from '@/utils/track'
 
 const musicSources = [
@@ -283,24 +284,24 @@ function pickBgm(m) {
   form.audio = { ...m }
 }
 
-function pickUploadMusic() {
-  uni.chooseMessageFile
-    ? uni.chooseMessageFile({
-        count: 1,
-        type: 'file',
-        extension: ['mp3', 'm4a', 'wav', 'aac'],
-        success: (res) => {
-          const f = res.tempFiles && res.tempFiles[0]
-          if (!f) return
-          if (!copyrightPromise.value) {
-            uni.showToast({ title: '请先勾选版权承诺', icon: 'none' })
-            return
-          }
-          form.audio = { id: 'up-' + Date.now(), name: f.name, artist: '我上传的', url: f.path, source: 'upload' }
-        },
-        fail: () => uni.showToast({ title: '未选择文件', icon: 'none' }),
-      })
-    : uni.showToast({ title: '当前平台不支持选择音频文件', icon: 'none' })
+async function pickUploadMusic() {
+  // 版权承诺前置校验：先让用户确认，再让他选文件。
+  // 否则选完才被拦，用户白忙一场还得重选。
+  if (!copyrightPromise.value) {
+    uni.showToast({ title: '请先勾选版权承诺', icon: 'none' })
+    return
+  }
+
+  const r = await pickAndUploadAudio()
+  if (!r) return // 用户取消，或上传失败（失败已在 api 层提示）
+
+  form.audio = {
+    id: 'up-' + Date.now(),
+    name: r.name || '我上传的音乐',
+    artist: '我上传的',
+    url: r.url,
+    source: 'upload',
+  }
 }
 
 async function pickGoods() {

@@ -1,7 +1,7 @@
 <template>
   <view class="gds-audio-bar" :class="{ 'is-compact': compact }">
     <view class="play" :class="{ playing }" @tap="toggle">
-      <text>{{ playing ? '❚❚' : '▶' }}</text>
+      <text>{{ preparing ? '···' : playing ? '❚❚' : '▶' }}</text>
     </view>
 
     <view class="meta">
@@ -20,6 +20,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { cachedAudioUrl } from '@/api/upload'
 
 const props = defineProps({
   audio: { type: Object, default: null },
@@ -30,6 +31,8 @@ const props = defineProps({
 const emit = defineEmits(['close', 'change'])
 
 const playing = ref(false)
+/** 首次播放需把音乐落到本地缓存，期间给按钮一个「…」态，让用户知道在加载 */
+const preparing = ref(false)
 const waves = [10, 20, 32, 18, 26, 12, 22]
 
 const artistText = computed(() => {
@@ -41,10 +44,17 @@ const artistText = computed(() => {
 
 let ctx = null
 
-function ensureCtx() {
+async function ensureCtx() {
   if (ctx || !props.audio || !props.audio.url) return
+
+  // 优先用本地缓存地址：背景音乐是循环播放的，在线播会持续吃 CDN 流量，
+  // 一个用户听 10 分钟就能跑掉几十 MB。下到本地后重复播放零流量。
+  // 缓存拿不到会自动降级为在线地址 —— 播不出来比费流量严重得多。
+  const src = await cachedAudioUrl(props.audio.url)
+  if (ctx) return // 等待下载期间状态已变化，别重复建 context
+
   ctx = uni.createInnerAudioContext()
-  ctx.src = props.audio.url
+  ctx.src = src || props.audio.url
   ctx.loop = true
   ctx.onPlay(() => (playing.value = true))
   ctx.onPause(() => (playing.value = false))
@@ -56,14 +66,26 @@ function ensureCtx() {
   })
 }
 
-function toggle() {
-  ensureCtx()
-  if (!ctx) {
+async function toggle() {
+  // 已有实例：直接暂停/续播，不用再等
+  if (ctx) {
+    if (playing.value) ctx.pause()
+    else ctx.play()
+    return
+  }
+  if (!props.audio || !props.audio.url) {
     uni.showToast({ title: '暂无可用背景音乐', icon: 'none' })
     return
   }
-  if (playing.value) ctx.pause()
-  else ctx.play()
+  if (preparing.value) return
+
+  preparing.value = true
+  try {
+    await ensureCtx()
+    if (ctx) ctx.play()
+  } finally {
+    preparing.value = false
+  }
 }
 
 function onClose() {

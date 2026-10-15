@@ -17,6 +17,8 @@ specs = {
     'orderPay': {'files': ['index.js', 'package.json'], 'shared': True},
     'payNotify': {'files': ['index.js', 'package.json'], 'shared': True},
     'orderAdmin': {'files': ['index.js', 'package.json'], 'shared': False},
+    # COS 直传凭证：需要 _shared/cos-sign.js（签名逻辑单一真源）
+    'getUploadToken': {'files': ['index.js', 'package.json'], 'shared': True},
 }
 
 shared_dir = os.path.join(base, '_shared')

@@ -77,6 +77,7 @@
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import request from '@/utils/request'
+import { pickImages, uploadSingle } from '@/api/upload'
 
 const isEdit = ref(false)
 const id = ref('')
@@ -140,16 +141,12 @@ function onOwnerChange(e) {
   form.value.ownerType = ownerTypes[ownerIdx.value]
 }
 
-function chooseCover() {
-  // #ifdef MP-WEIXIN
-  uni.chooseImage({
-    count: 1, sizeType: ['compressed'],
-    success: (res) => { form.value.cover = res.tempFilePaths[0] },
-  })
-  // #endif
-  // #ifdef H5
-  uni.showToast({ title: 'H5 暂未支持', icon: 'none' })
-  // #endif
+async function chooseCover() {
+  const paths = await pickImages({ count: 1 })
+  if (!paths.length) return
+  const url = await uploadSingle(paths[0])
+  if (!url) return
+  form.value.cover = url
 }
 
 function previewImg(url) {

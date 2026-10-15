@@ -17,7 +17,7 @@
           <view class="btn ghost" @tap="clearBg" v-if="form.spaceBg">🗑️ 清除</view>
         </view>
       </view>
-      <text class="b-note">说明：当前为本地预览（mock 阶段），后端图床就绪后会自动切 wx.uploadFile 真上传</text>
+      <text class="b-note">说明：{{ uploadEnabled ? '已接入对象存储直传，上传后自动返回 CDN 地址' : '演示模式（USE_UPLOAD=false）：仅本地预览；配好 COS 后打开 src/env.js 的 USE_UPLOAD 即走真上传' }}</text>
     </view>
 
     <!-- 基础资料 -->
@@ -81,6 +81,7 @@ import { ref, computed, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { updateUserProfile } from '@/api/user'
+import { pickImages, uploadSingle, uploadEnabled } from '@/api/upload'
 
 const userStore = useUserStore()
 const original = ref({})
@@ -105,42 +106,26 @@ function onGenderChange(e) {
   form.value.gender = Number(e.detail.value)
 }
 
-function chooseAvatar() {
-  // #ifdef MP-WEIXIN
-  uni.chooseImage({
-    count: 1,
-    sizeType: ['compressed'],
-    success: (res) => {
-      const path = res.tempFilePaths[0]
-      form.value.avatar = path
-      uni.showToast({ title: '已选本地图片', icon: 'none' })
-    },
-  })
-  // #endif
-  // #ifdef H5
-  uni.showToast({ title: 'H5 暂未支持，请用 URL 输入', icon: 'none' })
-  // #endif
+async function chooseAvatar() {
+  const paths = await pickImages({ count: 1 })
+  if (!paths.length) return
+  const url = await uploadSingle(paths[0])
+  if (!url) return
+  form.value.avatar = url
+  uni.showToast({ title: '头像已更新', icon: 'none' })
 }
 
 function resetAvatar() {
   form.value.avatar = DEFAULT_AVATAR
 }
 
-function chooseBg() {
-  // #ifdef MP-WEIXIN
-  uni.chooseImage({
-    count: 1,
-    sizeType: ['compressed'],
-    success: (res) => {
-      const path = res.tempFilePaths[0]
-      form.value.spaceBg = path
-      uni.showToast({ title: '已选本地图片', icon: 'none' })
-    },
-  })
-  // #endif
-  // #ifdef H5
-  uni.showToast({ title: 'H5 暂未支持，请用 URL 输入', icon: 'none' })
-  // #endif
+async function chooseBg() {
+  const paths = await pickImages({ count: 1 })
+  if (!paths.length) return
+  const url = await uploadSingle(paths[0])
+  if (!url) return
+  form.value.spaceBg = url
+  uni.showToast({ title: '背景已更新', icon: 'none' })
 }
 
 function clearBg() {

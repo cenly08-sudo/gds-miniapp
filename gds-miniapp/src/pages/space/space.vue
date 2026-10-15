@@ -146,6 +146,7 @@ import { useUserStore } from '@/store/user'
 import { getMyPosts, getSpaceOwner, getUserPosts } from '@/api/user'
 import { toggleLike as apiToggleLike } from '@/api/post'
 import { requireRole } from '@/utils/auth'
+import { pickImages, uploadSingle } from '@/api/upload'
 
 const appStore = useAppStore()
 const userStore = useUserStore()
@@ -286,26 +287,20 @@ const goMine = () => uni.switchTab({ url: '/pages/mine/mine' })
 const goMySpace = () => uni.switchTab({ url: '/pages/space/space' })
 const goTab = (url) => uni.switchTab({ url })
 
-function changeBg() {
-  // #ifdef MP-WEIXIN
-  uni.chooseImage({
-    count: 1,
-    sizeType: ['compressed'],
-    success: async (res) => {
-      const path = res.tempFilePaths[0]
-      userStore.patchUser({ spaceBg: path })
-      try {
-        await (await import('@/api/user')).updateUserProfile({ spaceBg: path })
-        uni.showToast({ title: '背景已更新', icon: 'success' })
-      } catch (e) {
-        uni.showToast({ title: '保存失败', icon: 'none' })
-      }
-    },
-  })
-  // #endif
-  // #ifdef H5
-  uni.showToast({ title: 'H5 暂未支持', icon: 'none' })
-  // #endif
+async function changeBg() {
+  const paths = await pickImages({ count: 1 })
+  if (!paths.length) return // 用户取消
+
+  const url = await uploadSingle(paths[0])
+  if (!url) return // 上传失败（uploadSingle 内部已提示）
+
+  userStore.patchUser({ spaceBg: url })
+  try {
+    await (await import('@/api/user')).updateUserProfile({ spaceBg: url })
+    uni.showToast({ title: '背景已更新', icon: 'success' })
+  } catch (e) {
+    uni.showToast({ title: '保存失败', icon: 'none' })
+  }
 }
 
 // 分享：路径带 userId，别人点开即进入对应空间（公开）

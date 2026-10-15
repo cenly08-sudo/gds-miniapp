@@ -11,7 +11,12 @@
         </view>
       </view>
 
-      <view v-if="list.length < max" class="cell add" @tap="choose">
+      <view v-if="uploading" class="cell add busy">
+        <text class="plus">{{ progress }}%</text>
+        <text class="tip">上传中</text>
+      </view>
+
+      <view v-else-if="list.length < max" class="cell add" @tap="choose">
         <text class="plus">＋</text>
         <text class="tip">{{ list.length }}/{{ max }}</text>
       </view>
@@ -21,7 +26,8 @@
 </template>
 
 <script setup>
-import { USE_MOCK } from '@/env'
+import { ref } from 'vue'
+import { pickImages, uploadImages } from '@/api/upload'
 
 const props = defineProps({
   list: { type: Array, default: () => [] },
@@ -31,32 +37,41 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:list', 'change'])
 
-function choose() {
+/** 上传中状态：把「＋」格子替换成进度格子，用户看得见在动 */
+const uploading = ref(false)
+const progress = ref(0)
+
+async function choose() {
   const remain = props.max - props.list.length
-  if (remain <= 0) return
-  uni.chooseImage({
-    count: remain,
-    sizeType: ['compressed'],
-    sourceType: ['album', 'camera'],
-    success: async (res) => {
-      const paths = res.tempFilePaths || []
-      // 骨架期：直接用本地临时路径预览
-      // 正式阶段：这里应改为 uni.uploadFile 上传到 OSS/CDN，拿到永久 URL 再入库
-      let next = props.list.concat(paths)
-      if (!USE_MOCK) {
-        try {
-          // 正式阶段开启：uni.uploadFile 上传到 OSS/CDN，拿永久 URL 再入库
-          // const { uploadImage } = await import('@/api/upload')
-          // next = props.list.concat(await Promise.all(paths.map((p) => uploadImage(p))))
-        } catch (e) {
-          uni.showToast({ title: '上传失败，请重试', icon: 'none' })
-          return
-        }
-      }
+  if (remain <= 0 || uploading.value) return
+
+  const paths = await pickImages({ count: remain })
+  if (!paths.length) return // 用户取消
+
+  uploading.value = true
+  progress.value = 0
+  try {
+    let uploaded = paths
+    // uploadImages 在「未开启真上传」时会原样返回本地路径，
+    // 所以这里不需要判断模式 —— 组件对两种状态一视同仁
+    const r = await uploadImages(paths, {
+      onProgress: (p) => (progress.value = p),
+    })
+    uploaded = r.urls
+    if (r.failed.length) {
+      uni.showToast({ title: `${r.failed.length} 张上传失败`, icon: 'none' })
+    }
+    if (uploaded.length) {
+      const next = props.list.concat(uploaded)
       emit('update:list', next)
       emit('change', next)
-    },
-  })
+    }
+  } catch (e) {
+    uni.showToast({ title: (e && e.message) || '上传失败，请重试', icon: 'none' })
+  } finally {
+    uploading.value = false
+    progress.value = 0
+  }
 }
 
 function remove(i) {
@@ -142,6 +157,21 @@ function preview(i) {
         font-size: 20rpx;
         color: $gds-text-light;
         margin-top: 8rpx;
+      }
+
+      &.busy {
+        border-style: solid;
+        border-color: #cfe0d5;
+        background-color: #f1f7f3;
+
+        .plus {
+          font-size: 34rpx;
+          color: $gds-primary;
+        }
+
+        .tip {
+          color: $gds-primary;
+        }
       }
     }
   }

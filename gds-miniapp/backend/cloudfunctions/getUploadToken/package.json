@@ -1,0 +1,9 @@
+{
+  "name": "getUploadToken",
+  "version": "1.0.0",
+  "description": "签发腾讯云 COS 直传凭证（PostObject policy 签名）。用户上传的图片/音频文件流从手机直连 COS，不经过服务器。",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

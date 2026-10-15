@@ -65,6 +65,7 @@
 import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
+import { pickImages, uploadSingle } from '@/api/upload'
 
 const userStore = useUserStore()
 const form = ref({ name: '', category: '', contact: '', intro: '', licenseUrl: '' })
@@ -95,17 +96,12 @@ function onCatChange(e) {
   form.value.category = categories[catIdx.value]
 }
 
-function chooseLic() {
-  // #ifdef MP-WEIXIN
-  uni.chooseImage({
-    count: 1,
-    sizeType: ['compressed'],
-    success: (res) => { form.value.licenseUrl = res.tempFilePaths[0] },
-  })
-  // #endif
-  // #ifdef H5
-  uni.showToast({ title: 'H5 暂未支持，请用 URL', icon: 'none' })
-  // #endif
+async function chooseLic() {
+  const paths = await pickImages({ count: 1 })
+  if (!paths.length) return
+  const url = await uploadSingle(paths[0])
+  if (!url) return
+  form.value.licenseUrl = url
 }
 
 function previewLic() {
