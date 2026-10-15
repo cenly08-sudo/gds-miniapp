@@ -4,6 +4,8 @@
  * 正式接入后替换为自家 CDN。
  */
 
+import { POST_RICH, COMMENT_RICH } from './post-rich'
+
 // 本地占位图池（随包拷贝，模拟器/真机稳定可见；正式接入后替换为自家 CDN）
 const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
 const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
@@ -13,7 +15,7 @@ const ava = (seed) => MOCK_POOL[(seedHash(seed) + 7) % MOCK_POOL.length]
 const DAY = 24 * 60 * 60 * 1000
 const now = Date.now()
 
-export default [
+const rawPosts = [
   {
     id: 'p1001',
     authorId: 'u2001',
@@ -865,7 +867,12 @@ export default [
 // ===== end 30 posts =====
 ]
 
-export const commentSeed = {
+// 合并「充实层」：更完整的正文 + 真实配图（见 mock/post-rich.js）
+const posts = rawPosts.map((p) => (POST_RICH[p.id] ? { ...p, ...POST_RICH[p.id] } : p))
+
+export default posts
+
+const baseCommentSeed = {
   p1001: [
     { id: 'c1', userName: '沁园食记', avatar: ava('qinyuan'), content: '这院子真好，请问在哪个省？', createdAt: now - 1 * 60 * 60 * 1000 },
     { id: 'c2', userName: '阿禾', avatar: ava('ahe'), content: '在婺源，春天来最好。', createdAt: now - 40 * 60 * 1000 },
@@ -999,3 +1006,17 @@ export const commentSeed = {
   ],
 // ===== end 30 comments =====
 }
+
+// 合并对口评论（原通用套话被按主题重写的评论覆盖）
+const richComments = {}
+for (const [pid, list] of Object.entries(COMMENT_RICH)) {
+  richComments[pid] = list.map((c, i) => ({
+    id: pid + 'rc' + (i + 1),
+    userName: c.userName,
+    avatar: ava(c.avatarSeed),
+    content: c.content,
+    createdAt: now - c.mins * 60 * 1000,
+  }))
+}
+
+export const commentSeed = { ...baseCommentSeed, ...richComments }
