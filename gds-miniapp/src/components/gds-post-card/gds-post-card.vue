@@ -10,6 +10,9 @@
         <view v-if="post.isInPlaza" class="plaza-badge">
           <text>耕读广场</text>
         </view>
+        <view v-if="audit" class="audit-badge" :class="`is-${post.auditStatus}`">
+          <text>{{ audit.name }}</text>
+        </view>
       </view>
       <view class="body">
         <view class="tag-row">
@@ -32,6 +35,7 @@
       <view class="body">
         <view class="tag-row">
           <gds-tag :text="topic.name" :color="topic.color" size="sm" />
+          <gds-tag v-if="audit" :text="audit.name" :color="audit.color" size="sm" plain />
           <gds-tag v-if="post.isInPlaza" text="广场" color="#c8a15a" size="sm" plain />
         </view>
         <text class="title gds-clamp-2">{{ post.title }}</text>
@@ -60,7 +64,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { TOPIC_MAP } from '@/constants'
+import { TOPIC_MAP, auditMeta } from '@/constants'
 
 const props = defineProps({
   post: { type: Object, required: true },
@@ -71,6 +75,12 @@ const emit = defineEmits(['tap', 'like'])
 const topic = computed(() => TOPIC_MAP[props.post.topicKey] || { name: '耕读', color: '#2e6b4f' })
 const cover = computed(() => (props.post.images && props.post.images[0]) || '')
 const audioBadge = computed(() => !!(props.post.audio && props.post.audio.url))
+
+/** 未过审的内容（只有作者本人能看到）打个角标，让他知道还没公开 */
+const audit = computed(() => {
+  const st = props.post.auditStatus
+  return st && st !== 'pass' ? auditMeta(st) : null
+})
 
 function onLike() {
   emit('like', props.post)
@@ -127,6 +137,34 @@ function onLike() {
         font-size: 20rpx;
         color: #fff;
         letter-spacing: 1rpx;
+      }
+    }
+
+    /* 未过审内容的角标（只有作者本人看得到这类卡片） */
+    .audit-badge {
+      position: absolute;
+      left: 16rpx;
+      top: 16rpx;
+      padding: 6rpx 18rpx;
+      border-radius: 999rpx;
+      background-color: rgba(136, 135, 128, 0.92);
+
+      text {
+        font-size: 20rpx;
+        color: #fff;
+        letter-spacing: 1rpx;
+      }
+
+      &.is-pending {
+        background-color: rgba(230, 162, 60, 0.92);
+      }
+
+      &.is-risky {
+        background-color: rgba(192, 57, 43, 0.92);
+      }
+
+      &.is-review {
+        background-color: rgba(217, 119, 6, 0.92);
       }
     }
   }

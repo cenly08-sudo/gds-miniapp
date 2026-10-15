@@ -124,6 +124,131 @@ const appendLedger = ({ type, amount, memo }) => {
 let bookings = []
 let bookingSeq = 5000
 
+/* ---------------- 内容审核（机审模拟） ----------------
+ * 真实环境：微信 mediaCheckAsync 提交后 30 分钟内回调，后端 /security/* 接收并落库。
+ * mock 阶段：提交后 2.5 秒自动出结论，采用「惰性推进」——
+ *   不依赖 setTimeout（页面切走就丢了），每次读取审核状态时顺带结算到期任务。
+ *
+ * 演示「审核不通过」：帖子标题或正文里带上「违规测试」四个字即可。
+ */
+const AUDIT_REJECT_HINTS = ['违规测试', '测试违规']
+const AUDIT_DELAY = 2500
+
+/** traceId -> 审核任务 */
+const auditTasks = new Map()
+/** 'type:id' -> 聚合状态 */
+const auditTargets = new Map()
+
+const auditKeyOf = (t, id) => `${t}:${id}`
+
+/** 查业务对象（决定 machine 审核结论时用） */
+const auditFindTarget = (targetType, targetId) => {
+  if (targetType === 'post') return posts.find((x) => x.id === targetId)
+  if (targetType === 'goods') return foods.find((x) => x.id === targetId)
+  if (targetType === 'yard') return yards.find((x) => x.id === targetId)
+  return null
+}
+
+/** 模拟机审结论：命中提示词 → risky，否则 pass */
+const auditDecide = (targetType, targetId) => {
+  const obj = auditFindTarget(targetType, targetId)
+  const text = obj ? [obj.title, obj.content, obj.name, obj.desc, obj.copy].filter(Boolean).join(' ') : ''
+  if (AUDIT_REJECT_HINTS.some((kw) => text.includes(kw))) {
+    return { status: 'risky', label: '20002', labelText: '违规内容' }
+  }
+  return { status: 'pass', label: '100', labelText: '正常' }
+}
+
+/** 把审核结论写回业务对象（列表/详情靠这个字段过滤） */
+const applyAudit = (targetType, targetId, status) => {
+  const obj = auditFindTarget(targetType, targetId)
+  if (obj) obj.auditStatus = status
+}
+
+/** 结算所有到期任务 */
+const auditTick = () => {
+  const now = Date.now()
+  auditTargets.forEach((st, key) => {
+    if (st.status !== 'pending' || !st.dueAt || now < st.dueAt) return
+    const d = auditDecide(st.targetType, st.targetId)
+    st.status = d.status
+    st.label = d.label
+    st.labelText = d.labelText
+    st.labels = d.status === 'risky' ? [d.labelText] : []
+    st.updatedAt = now
+    st.dueAt = 0
+    applyAudit(st.targetType, st.targetId, d.status)
+    auditTasks.forEach((t) => {
+      if (auditKeyOf(t.targetType, t.targetId) === key) {
+        t.status = d.status
+        t.label = d.label
+        t.labelText = d.labelText
+        t.updatedAt = now
+      }
+    })
+  })
+}
+
+/** 提交审核任务 */
+const auditSubmit = ({ targetType, targetId, items = [] }) => {
+  const now = Date.now()
+  const tasks = items.map((it, i) => {
+    const traceId = `mock_${targetType}_${targetId}_${now}_${i}`
+    auditTasks.set(traceId, {
+      traceId,
+      targetType,
+      targetId,
+      fileKey: it.fileKey || it.mediaUrl || '',
+      mediaType: it.mediaType || 'image',
+      status: 'pending',
+      label: '',
+      labelText: '',
+      createdAt: now,
+      updatedAt: now,
+    })
+    return { fileKey: it.fileKey || it.mediaUrl || '', traceId, ok: true, status: 'pending' }
+  })
+
+  auditTargets.set(auditKeyOf(targetType, targetId), {
+    targetType,
+    targetId,
+    status: 'pending',
+    labels: [],
+    count: tasks.length,
+    updatedAt: now,
+    dueAt: now + AUDIT_DELAY,
+  })
+  applyAudit(targetType, targetId, 'pending')
+
+  return {
+    ok: true,
+    mode: 'mock',
+    message: `已提交自动审核，约 ${AUDIT_DELAY / 1000} 秒出结果（mock 模拟微信异步回调）`,
+    auditStatus: 'pending',
+    tasks,
+  }
+}
+
+const auditGetTarget = (targetType, targetId) => {
+  auditTick()
+  const st = auditTargets.get(auditKeyOf(targetType, targetId))
+  if (!st) return { targetType, targetId, status: 'pass', labels: [], count: 0 }
+  const { dueAt, ...rest } = st
+  // 未到时给前端一个剩余毫秒数，方便页面显示「审核中…」
+  return dueAt ? { ...rest, pendingMs: Math.max(0, dueAt - Date.now()) } : rest
+}
+
+/**
+ * 可见性过滤：未过审的内容只对作者本人可见
+ * 列表/详情都要过这一道，否则「先存后检」就白做了
+ */
+const auditVisible = (obj) => {
+  const st = obj.auditStatus || 'pass'
+  if (st === 'pass') return true
+  return obj.authorId === mockUser.id || obj.ownerId === mockUser.id || obj.createdBy === mockUser.id
+}
+
+
 // 订单（健康食材电商）：状态机 unpaid → paid(待发货) → shipped(已发货/待收货) → done(已完成) → closed(已关闭)
 let orders = []
 let orderSeq = 8000
@@ -298,7 +423,10 @@ const routes = [
     pattern: /^\/posts$/,
     handler: ({ data = {} }) => {
       const { sort = 'new', topic, keyword, plaza, authorId, page, pageSize } = data
+      auditTick()
       let list = posts.slice()
+      // 未过审的内容只有作者本人能看到（先存后检的可见性规则）
+      list = list.filter(auditVisible)
       if (plaza) list = list.filter(qualifyPlaza)
       if (topic && topic !== 'all') list = list.filter((p) => p.topicKey === topic)
       if (authorId) list = list.filter((p) => p.authorId === authorId)
@@ -316,10 +444,16 @@ const routes = [
     method: 'GET',
     pattern: /^\/posts\/([^/]+)$/,
     handler: ({ params }) => {
+      auditTick()
       const p = posts.find((x) => x.id === params[0])
       if (!p) return { __error: true, code: 404, message: '帖子不存在或已删除' }
+      const st = p.auditStatus || 'pass'
+      // 未过审且不是自己的 → 对外不可见（作者本人仍能预览自己审核中的内容）
+      if (st !== 'pass' && !auditVisible(p)) {
+        return { __error: true, code: 404, message: '内容审核中，暂不可见' }
+      }
       p.views += 1 // 浏览 +1
-      return { ...clone(p), isInPlaza: qualifyPlaza(p) }
+      return { ...clone(p), isInPlaza: qualifyPlaza(p), visibleToOthers: st === 'pass' }
     },
   },
   {
@@ -343,6 +477,9 @@ const routes = [
         shares: 0,
         views: 0,
         isInPlaza: false,
+        // 有图/有音频 → 先标待审，前端随后调 /security/media/submit 提交；
+        // 纯文字帖直接放行（文本已在发布前同步检测过）
+        auditStatus: (data.images && data.images.length) || data.audio ? 'pending' : 'pass',
         linkedGoods: data.linkedGoods || null,
         linkedYard: data.linkedYard || null,
         createdAt: now,
@@ -406,7 +543,9 @@ const routes = [
     pattern: /^\/foods$/,
     handler: ({ data = {} }) => {
       const { category, keyword, sort = 'default', page, pageSize } = data
+      auditTick()
       let list = foods.slice()
+      list = list.filter(auditVisible)
       if (category && category !== 'all') list = list.filter((f) => f.category === category)
       if (keyword) {
         const kw = String(keyword).trim()
@@ -600,7 +739,9 @@ const routes = [
     pattern: /^\/yards$/,
     handler: ({ data = {} }) => {
       const { type, keyword, sort = 'default', page, pageSize } = data
+      auditTick()
       let list = yards.slice()
+      list = list.filter(auditVisible)
       if (type && type !== 'all') list = list.filter((y) => y.type === type)
       if (keyword) {
         const kw = String(keyword).trim()
@@ -775,6 +916,7 @@ const routes = [
     pattern: /^\/mgmt\/posts$/,
     handler: ({ data = {} }) => {
       const { status } = data
+      auditTick()
       let list = posts.map((p) => ({ ...clone(p), status: p.status || 'pending' }))
       if (status && status !== 'all') list = list.filter((p) => (p.status || 'pending') === status)
       return list.sort((a, b) => b.createdAt - a.createdAt)
@@ -1257,6 +1399,148 @@ const routes = [
       return { ok: true }
     },
   },
+  /* ---------------- 内容审核（模拟微信异步回调） ---------------- */
+  {
+    method: 'POST',
+    pattern: /^\/security\/media\/submit$/,
+    handler: ({ data = {} }) => {
+      const { targetType = '', targetId = '', items = [] } = data
+      if (!targetType || !targetId) return { __error: true, code: 400, message: 'targetType 与 targetId 必填' }
+      if (!items.length) {
+        applyAudit(targetType, targetId, 'pass')
+        return { ok: true, mode: 'skipped', message: '无媒体文件，无需机审', auditStatus: 'pass', tasks: [] }
+      }
+      return auditSubmit({ targetType, targetId, items })
+    },
+  },
+  /* 云函数提交后回传 traceId 登记（保证微信回调能对上号） */
+  {
+    method: 'POST',
+    pattern: /^\/security\/media\/register$/,
+    handler: ({ data = {} }) => {
+      const { targetType = '', targetId = '', traces = [] } = data
+      if (!targetType || !targetId) return { __error: true, code: 400, message: 'targetType 与 targetId 必填' }
+      if (!traces.length) return { __error: true, code: 400, message: 'traces 不能为空' }
+      const now = Date.now()
+      traces.forEach((t) => {
+        if (!t || !t.traceId) return
+        auditTasks.set(t.traceId, {
+          traceId: t.traceId,
+          targetType,
+          targetId,
+          fileKey: t.fileKey || '',
+          mediaType: t.mediaType || 'image',
+          status: 'pending',
+          label: '',
+          labelText: '',
+          createdAt: now,
+          updatedAt: now,
+        })
+      })
+      auditTargets.set(auditKeyOf(targetType, targetId), {
+        targetType,
+        targetId,
+        status: 'pending',
+        labels: [],
+        count: traces.length,
+        updatedAt: now,
+        dueAt: now + AUDIT_DELAY,
+      })
+      applyAudit(targetType, targetId, 'pending')
+      return { ok: true, registered: traces.map((t) => t.traceId), auditStatus: 'pending' }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/security\/config$/,
+    handler: () => ({
+      configured: false,
+      mode: 'mock',
+      message: 'mock 模式：提交后 2.5 秒自动出结论；正文含「违规测试」会判不通过',
+      taskCount: auditTasks.size,
+    }),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/security\/target\/([^/]+)\/([^/]+)$/,
+    handler: ({ params }) => {
+      const st = auditGetTarget(params[0], params[1])
+      const traceIds = [...auditTasks.values()]
+        .filter((t) => t.targetType === params[0] && t.targetId === params[1])
+        .map((t) => t.traceId)
+      return { ...st, traceIds }
+    },
+  },
+  /* 按内容批量复核（后台一键放行 / 下架） */
+  {
+    method: 'POST',
+    pattern: /^\/security\/target\/([^/]+)\/([^/]+)\/review$/,
+    handler: ({ params, data = {} }) => {
+      auditTick()
+      const [targetType, targetId] = params
+      const status = data.status
+      if (!['pass', 'risky', 'review'].includes(status)) {
+        return { __error: true, code: 400, message: 'status 只能是 pass / risky / review' }
+      }
+      const hit = [...auditTasks.values()].filter(
+        (t) => t.targetType === targetType && t.targetId === targetId
+      )
+      if (!hit.length) return { __error: true, code: 404, message: '该内容没有审核任务' }
+      const text = status === 'pass' ? '人工放行' : status === 'risky' ? '人工判定违规' : '人工转复核'
+      hit.forEach((t) => {
+        t.status = status
+        t.labelText = text
+        t.source = 'manual'
+        t.updatedAt = Date.now()
+      })
+      const st = auditTargets.get(auditKeyOf(targetType, targetId))
+      if (st) {
+        st.status = status
+        st.labels = status === 'pass' ? [] : [text]
+        st.dueAt = 0
+        st.updatedAt = Date.now()
+      }
+      applyAudit(targetType, targetId, status)
+      return { ok: true, updated: hit.length, target: auditGetTarget(targetType, targetId) }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/security\/status\/([^/]+)$/,
+    handler: ({ params }) => {
+      auditTick()
+      const t = auditTasks.get(params[0])
+      if (!t) return { __error: true, code: 404, message: '审核任务不存在' }
+      return clone(t)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/security\/review\/([^/]+)$/,
+    handler: ({ params, data = {} }) => {
+      auditTick()
+      const t = auditTasks.get(params[0])
+      if (!t) return { __error: true, code: 404, message: '审核任务不存在' }
+      const status = data.status
+      if (!['pass', 'risky', 'review'].includes(status)) {
+        return { __error: true, code: 400, message: 'status 只能是 pass / risky / review' }
+      }
+      t.status = status
+      t.labelText = status === 'pass' ? '人工放行' : '人工判定违规'
+      t.source = 'manual'
+      t.updatedAt = Date.now()
+      const st = auditTargets.get(auditKeyOf(t.targetType, t.targetId))
+      if (st) {
+        st.status = status
+        st.labels = status === 'pass' ? [] : [t.labelText]
+        st.dueAt = 0
+        st.updatedAt = Date.now()
+      }
+      applyAudit(t.targetType, t.targetId, status)
+      return { ok: true, task: clone(t) }
+    },
+  },
+
   /* ---------------- 收藏体系（帖子 / 商品 / 房源 三合一） ----------------
    * 存储：以 `type:id` 为 key 的 Set，随会话保持；真实环境由 favorites 集合承载
    * type: 'post' | 'food' | 'yard'

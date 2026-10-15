@@ -19,6 +19,8 @@ specs = {
     'orderAdmin': {'files': ['index.js', 'package.json'], 'shared': False},
     # COS 直传凭证：需要 _shared/cos-sign.js（签名逻辑单一真源）
     'getUploadToken': {'files': ['index.js', 'package.json'], 'shared': True},
+    # 内容审核提交：config.json 声明 openapi 权限（security.mediaCheckAsync），必须一并打包
+    'mediaCheck': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
 }
 
 shared_dir = os.path.join(base, '_shared')

@@ -18,6 +18,12 @@
           <view class="author-go"><text>进空间 ›</text></view>
         </view>
 
+        <!-- 审核状态提示（仅未过审时出现；他人根本看不到这条内容） -->
+        <view v-if="needAuditTip" class="audit-bar" :style="{ backgroundColor: auditInfo.bg }">
+          <text class="a-badge" :style="{ backgroundColor: auditInfo.color }">{{ auditInfo.name }}</text>
+          <text class="a-tip" :style="{ color: auditInfo.color }">{{ auditTip }}</text>
+        </view>
+
         <!-- 标题与正文 -->
         <text class="title">{{ post.title }}</text>
         <text class="body-text">{{ post.content }}</text>
@@ -159,7 +165,7 @@ import { ref, computed } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getPostDetail, getComments, addComment, toggleLike as apiToggleLike, reportShare } from '@/api/post'
 import { toggleFavorite } from '@/api/favorite'
-import { TOPIC_MAP } from '@/constants'
+import { TOPIC_MAP, auditMeta, auditSelfTip } from '@/constants'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
 import { track } from '@/utils/track'
@@ -185,6 +191,12 @@ const shareRebateRate = computed(() => {
   const lg = post.value && post.value.linkedGoods
   return lg && lg.shareRebateRate && lg.shareRebateRate > 0 ? lg.shareRebateRate : 0
 })
+
+/* 审核状态：未过审的内容只有作者本人能看到，这里告诉他为什么 + 还要等多久 */
+const auditStatus = computed(() => (post.value && post.value.auditStatus) || 'pass')
+const needAuditTip = computed(() => auditStatus.value !== 'pass')
+const auditInfo = computed(() => auditMeta(auditStatus.value))
+const auditTip = computed(() => auditSelfTip(auditStatus.value))
 
 onLoad(async (options) => {
   console.log('[gds-post-detail] onLoad options:', options)
@@ -328,6 +340,29 @@ onShareTimeline(() => ({
 
 .content {
   padding: 28rpx;
+}
+
+.audit-bar {
+  display: flex;
+  align-items: center;
+  margin: 20rpx 0 4rpx;
+  padding: 16rpx 20rpx;
+  border-radius: $gds-radius;
+
+  .a-badge {
+    flex: none;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    font-size: 22rpx;
+    color: #fff;
+    margin-right: 14rpx;
+  }
+
+  .a-tip {
+    flex: 1;
+    font-size: 24rpx;
+    line-height: 1.5;
+  }
 }
 
 .author {

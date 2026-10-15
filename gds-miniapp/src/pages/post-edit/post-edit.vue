@@ -171,6 +171,7 @@ import { TOPICS } from '@/constants'
 import { getDraft, setDraft, clearDraft, saveDraftToBox, getDraftById, removeDraftFromBox } from '@/utils/storage'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
+import { auditPost } from '@/api/security'
 import { pickAndUploadAudio } from '@/api/upload'
 import { track } from '@/utils/track'
 
@@ -373,8 +374,16 @@ async function publish() {
       removeDraftFromBox(editingDraftId.value)
       editingDraftId.value = ''
     }
+    // 媒体送审：故意不 await —— 图片/音频是异步审核（微信 30 分钟内回调），
+    // 让用户卡在 loading 上等结果是最常见的错法。
+    // auditPost 内部已做全链路兜底，最差也只是转人工，不会让发布失败。
+    auditPost(post)
     uni.hideLoading()
-    uni.showToast({ title: '发布成功', icon: 'success' })
+    const needAudit = post.auditStatus && post.auditStatus !== 'pass'
+    uni.showToast({
+      title: needAudit ? '已发布，图片审核中' : '发布成功',
+      icon: needAudit ? 'none' : 'success',
+    })
     track('post_publish', { topicKey: form.topicKey })
     setTimeout(() => {
       uni.redirectTo({ url: `/pages/post-detail/post-detail?id=${post.id}` })

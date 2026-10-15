@@ -1,0 +1,9 @@
+{
+  "name": "mediaCheck",
+  "version": "1.0.0",
+  "description": "提交图片/音频异步内容审核（微信 openapi security.mediaCheckAsync）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

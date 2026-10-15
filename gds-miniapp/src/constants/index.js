@@ -93,6 +93,50 @@ export const ROLE_BADGE = {
 }
 
 /**
+ * 内容审核状态
+ *
+ * 与后端 /security/* 完全同口径（backend/utils/media-check.js 的 SUGGEST）：
+ *   pending 已提交，等微信回调（30 分钟内）
+ *   pass    机审通过 → 他人可见
+ *   risky   机审判定违规 → 下架 + 删文件
+ *   review  转人工（未配审核 / 提交失败 / 模型给不出结论）→ 后台复核
+ *
+ * ⚠️ 除 pass 之外的状态，内容只对作者本人可见。
+ */
+export const AUDIT_STATUS = {
+  PENDING: 'pending',
+  PASS: 'pass',
+  RISKY: 'risky',
+  REVIEW: 'review',
+}
+
+export const AUDIT_STATUS_META = {
+  pending: { name: '审核中', short: '审', color: '#e6a23c', bg: 'rgba(230,162,60,0.14)', tip: '正在自动检测，通常几分钟内完成' },
+  pass: { name: '已通过', short: '过', color: '#4caf7d', bg: 'rgba(76,175,125,0.14)', tip: '内容正常' },
+  risky: { name: '未通过', short: '禁', color: '#c0392b', bg: 'rgba(192,57,43,0.14)', tip: '含违规内容，仅自己可见' },
+  review: { name: '待复核', short: '复', color: '#d97706', bg: 'rgba(217,119,6,0.14)', tip: '需人工复核，暂不对他人展示' },
+}
+
+/** 审核状态的展示元信息（未知状态兜底为 review，绝不默认放行） */
+export const auditMeta = (status) => AUDIT_STATUS_META[status] || AUDIT_STATUS_META.review
+
+/** 该状态的内容，除了作者本人，别人能不能看到 */
+export const isVisibleToOthers = (status) => status === AUDIT_STATUS.PASS
+
+/** 是不是「还在路上」的状态（前端可据此轮询 / 显示倒计时） */
+export const isAuditInFlight = (status) =>
+  status === AUDIT_STATUS.PENDING || status === AUDIT_STATUS.REVIEW
+
+/** 作者本人看到的提示文案 */
+export const auditSelfTip = (status) => {
+  if (status === AUDIT_STATUS.PENDING) return '审核中：目前仅你可见，通过后自动公开'
+  if (status === AUDIT_STATUS.RISKY) return '未通过审核：请检查内容是否含违规信息'
+  if (status === AUDIT_STATUS.REVIEW) return '待人工复核：通过后自动公开'
+  return ''
+}
+
+
+/**
  * 管理后台模块定义（分角色可见）
  * roles 决定哪些角色能在后台首页看到该模块入口；
  * 模块内部再按角色过滤数据范围（如 content 模块 member 仅看自己）。

@@ -19,10 +19,17 @@
         <text class="meta">{{ p.authorName }} · {{ $fmt.formatDate(p.createdAt) }}</text>
         <view class="badges">
           <text class="b" :class="p.status">{{ statusName(p.status) }}</text>
+          <text
+            v-if="p.auditStatus && p.auditStatus !== 'pass'"
+            class="b"
+            :class="`au-${p.auditStatus}`"
+          >机审·{{ auditName(p.auditStatus) }}</text>
           <text v-if="p.pinned" class="b pin">置顶</text>
         </view>
       </view>
       <view class="ops" v-if="canReview">
+        <text v-if="p.auditStatus && p.auditStatus !== 'pass'" class="op" @tap="review(p, 'pass')">放行</text>
+        <text v-if="p.auditStatus && p.auditStatus !== 'pass'" class="op warn" @tap="review(p, 'risky')">下架</text>
         <text v-if="p.status !== 'approved'" class="op" @tap="act(p, 'approve')">通过</text>
         <text v-if="p.status !== 'rejected'" class="op" @tap="act(p, 'reject')">拒绝</text>
         <text class="op" @tap="act(p, 'pin')">置顶</text>
@@ -40,6 +47,7 @@
 import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import request from '@/utils/request'
+import { auditMeta } from '@/constants'
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
@@ -52,12 +60,15 @@ const tabs = [
   { key: 'pending', name: '待审核' },
   { key: 'approved', name: '已通过' },
   { key: 'rejected', name: '已拒绝' },
+  { key: 'audit', name: '机审未过' },
 ]
 const cur = ref('all')
 const list = ref([])
 const loading = ref(false)
 
 const statusName = (s) => ({ pending: '待审核', approved: '已通过', rejected: '已拒绝' }[s] || s)
+/** 机审状态名（pending 审核中 / risky 未通过 / review 待复核） */
+const auditName = (s) => auditMeta(s).name
 
 async function load() {
   loading.value = true
@@ -67,12 +78,31 @@ async function load() {
       const myId = userStore.userInfo && userStore.userInfo.id
       data = data.filter((p) => p.authorId === myId)
     }
-    if (cur.value !== 'all') data = data.filter((p) => (p.status || 'pending') === cur.value)
+    if (cur.value === 'audit') {
+      data = data.filter((p) => p.auditStatus && p.auditStatus !== 'pass')
+    } else if (cur.value !== 'all') {
+      data = data.filter((p) => (p.status || 'pending') === cur.value)
+    }
     list.value = data
   } catch (e) {
     uni.showToast({ title: '加载失败', icon: 'none' })
   } finally {
     loading.value = false
+  }
+}
+
+/**
+ * 机审复核：人工覆盖机器结论
+ * 走「按内容」而不是「按 traceId」——管理员看到的是「这条内容有问题」，
+ * 不该让他去记一堆 trace_id
+ */
+async function review(p, status) {
+  try {
+    await request({ url: `/security/target/post/${p.id}/review`, method: 'POST', data: { status } })
+    uni.showToast({ title: status === 'pass' ? '已放行' : '已下架', icon: 'none' })
+    load()
+  } catch (e) {
+    uni.showToast({ title: e.message || '操作失败', icon: 'none' })
   }
 }
 
@@ -202,6 +232,19 @@ onShow(() => load())
       color: #c8a15a;
       background: rgba(200, 161, 90, 0.14);
     }
+    /* 机审状态（与人审 status 并存，是两个独立的维度） */
+    &.au-pending {
+      color: #e6a23c;
+      background: rgba(230, 162, 60, 0.12);
+    }
+    &.au-risky {
+      color: #c0392b;
+      background: rgba(192, 57, 43, 0.12);
+    }
+    &.au-review {
+      color: #d97706;
+      background: rgba(217, 119, 6, 0.12);
+    }
   }
 
   .ops {
@@ -221,6 +264,11 @@ onShow(() => load())
     &.danger {
       background: rgba(217, 83, 79, 0.1);
       color: #d9534f;
+    }
+
+    &.warn {
+      background: rgba(217, 119, 6, 0.12);
+      color: #b45309;
     }
   }
 }
