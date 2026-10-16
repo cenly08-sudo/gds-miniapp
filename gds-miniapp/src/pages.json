@@ -321,7 +321,8 @@
       }
       // #endif
       // #ifndef H5
-      // 小程序端 tabBar 上限 5 个，暂维持原 4 个（如需 5 tab 方案再议）
+      // 小程序端 tabBar 上限 5 个：首页/耕读广场/健康食材/耕读小院/我的
+      // 「我的空间」入口保留在首页宫格与「我的」页，不再占用 tab
       {
         "pagePath": "pages/index/index",
         "text": "首页",
@@ -335,10 +336,16 @@
         "selectedIconPath": "static/tabbar/plaza-active.png"
       },
       {
-        "pagePath": "pages/space/space",
-        "text": "我的空间",
-        "iconPath": "static/tabbar/space.png",
-        "selectedIconPath": "static/tabbar/space-active.png"
+        "pagePath": "pages/food/index/food-index",
+        "text": "健康食材",
+        "iconPath": "static/tabbar/food.png",
+        "selectedIconPath": "static/tabbar/food-active.png"
+      },
+      {
+        "pagePath": "pages/yard/index/yard-index",
+        "text": "耕读小院",
+        "iconPath": "static/tabbar/yard.png",
+        "selectedIconPath": "static/tabbar/yard-active.png"
       },
       {
         "pagePath": "pages/mine/mine",

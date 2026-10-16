@@ -169,6 +169,7 @@ import { TOPIC_MAP, auditMeta, auditSelfTip } from '@/constants'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
 import { track } from '@/utils/track'
+import { openTab } from '@/utils/tab'
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
@@ -308,8 +309,8 @@ const goAuthorSpace = () => {
   const id = post.value && post.value.authorId
   if (!id) return
   const meId = userStore.userInfo && userStore.userInfo.id
-  if (id === meId) uni.switchTab({ url: '/pages/space/space' })
-  else uni.navigateTo({ url: '/pages/space/space?userId=' + id })
+  // 自己：H5 端为 tab 用 switchTab；他人：带 userId（H5 经 storage 中转，小程序端 navigateTo）
+  openTab('/pages/space/space', id === meId ? null : { userId: id })
 }
 
 onShareAppMessage(() => {

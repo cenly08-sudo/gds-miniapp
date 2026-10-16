@@ -116,6 +116,7 @@ import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { USE_MOCK } from '@/env'
 import { requireRole } from '@/utils/auth'
+import { openTab } from '@/utils/tab'
 import { useCartStore } from '@/store/cart'
 import { getPosts, toggleLike as apiToggleLike } from '@/api/post'
 import { getFoods } from '@/api/food'
@@ -175,7 +176,7 @@ onPageScroll((e) => {
 
 function goModule(m) {
   if (m.type === 'tab') {
-    uni.switchTab({ url: m.url })
+    openTab(m.url)
   } else if (m.type === 'page') {
     uni.navigateTo({ url: m.url })
   } else {

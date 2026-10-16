@@ -201,6 +201,7 @@ import { useMessageStore } from '@/store/message'
 import { USE_MOCK } from '@/env'
 import { ROLES, ROLE_LABELS } from '@/constants'
 import { getInviteInfo, withdraw as apiWithdraw } from '@/api/user'
+import { openTab } from '@/utils/tab'
 
 const userStore = useUserStore()
 const user = computed(() => userStore.userInfo || {})
@@ -322,7 +323,7 @@ function logoutDemo() {
   switchRole('guest')
 }
 
-const goTab = (url) => uni.switchTab({ url })
+const goTab = (url) => openTab(url)
 </script>
 
 <style lang="scss" scoped>

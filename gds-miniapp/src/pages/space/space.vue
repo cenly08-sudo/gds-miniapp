@@ -146,6 +146,7 @@ import { useUserStore } from '@/store/user'
 import { getMyPosts, getSpaceOwner, getUserPosts } from '@/api/user'
 import { toggleLike as apiToggleLike } from '@/api/post'
 import { requireRole } from '@/utils/auth'
+import { openTab, consumeTabParam } from '@/utils/tab'
 import { pickImages, uploadSingle } from '@/api/upload'
 
 const appStore = useAppStore()
@@ -219,6 +220,11 @@ onLoad((options) => {
 
 onShow(() => {
   if (!userStore.userInfo) userStore.silentLogin()
+  // 经 openTab 从 tab 跳转带参（H5 端我的空间是 tab，参数经 storage 中转）
+  const p = consumeTabParam('/pages/space/space')
+  if (p && p.userId && p.userId !== targetUserId.value) {
+    targetUserId.value = p.userId
+  }
   loadData()
 })
 
@@ -284,7 +290,7 @@ const goPostEdit = () => {
 const goDetail = (p) => uni.navigateTo({ url: `/pages/post-detail/post-detail?id=${p.id}` })
 const goMine = () => uni.switchTab({ url: '/pages/mine/mine' })
 // 访客点击"我的空间"：不带 userId 即回到自己的空间
-const goMySpace = () => uni.switchTab({ url: '/pages/space/space' })
+const goMySpace = () => openTab('/pages/space/space')
 const goTab = (url) => uni.switchTab({ url })
 
 async function changeBg() {
