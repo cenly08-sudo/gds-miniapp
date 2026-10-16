@@ -85,7 +85,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { onLoad, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dcloudio/uni-app'
+import { onLoad, onShow, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dcloudio/uni-app'
 import { FOOD_CATEGORIES } from '@/constants'
 import { getFoods } from '@/api/food'
 import { useCartStore } from '@/store/cart'
@@ -167,6 +167,18 @@ function goGonggang() {
 }
 
 onLoad(() => load(true))
+
+// tabBar 页面：其它页面通过 storage 中转带分类参数跳转（switchTab 不能带参）
+onShow(() => {
+  const pending = uni.getStorageSync('pending_food_category')
+  if (pending) {
+    uni.removeStorageSync('pending_food_category')
+    if (pending !== activeCat.value && categories.some((c) => c.key === pending)) {
+      activeCat.value = pending
+      load(true)
+    }
+  }
+})
 
 onPullDownRefresh(() => load(true))
 

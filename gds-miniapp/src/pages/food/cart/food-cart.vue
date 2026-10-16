@@ -54,7 +54,7 @@ onShow(() => {
 })
 
 function goFoods() {
-  uni.navigateTo({ url: '/pages/food/index/food-index' })
+  uni.switchTab({ url: '/pages/food/index/food-index' })
 }
 
 const goHome = () => uni.switchTab({ url: '/pages/index/index' })

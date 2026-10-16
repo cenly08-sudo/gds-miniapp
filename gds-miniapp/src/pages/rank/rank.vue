@@ -130,7 +130,7 @@ function onTab(key) {
 }
 
 const goPost = (p) => uni.navigateTo({ url: `/pages/post-detail/post-detail?id=${p.id}` })
-const goYard = () => uni.navigateTo({ url: '/pages/yard/index/yard-index' })
+const goYard = () => uni.switchTab({ url: '/pages/yard/index/yard-index' })
 
 onShow(() => {
   load()

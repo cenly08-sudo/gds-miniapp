@@ -86,6 +86,14 @@
       <view class="bottom-gap" />
     </template>
 
+    <gds-empty
+      v-else-if="!loading"
+      icon="🌾"
+      text="商品不存在或已下架"
+      sub-text="可能链接已失效，去看看其他健康食材吧"
+      btn-text="去逛食材"
+      @action="goFoodList"
+    />
     <gds-empty v-else icon="🌾" text="商品加载中…" />
 
     <!-- 底部操作栏 -->
@@ -140,6 +148,7 @@ import { track } from '@/utils/track'
 const cartStore = useCartStore()
 const id = ref('')
 const food = ref(null)
+const loading = ref(true)
 const showSku = ref(false)
 const showPoster = ref(false)
 
@@ -163,6 +172,11 @@ onLoad((opt) => {
 })
 
 async function load() {
+  if (!id.value) {
+    // 无 id 直接进入（例如刷新页面丢了 query）：不要停在「加载中」，给明确空态
+    loading.value = false
+    return
+  }
   try {
     const f = await getFoodDetail(id.value)
     food.value = f
@@ -170,7 +184,13 @@ async function load() {
     uni.setNavigationBarTitle({ title: f.name })
   } catch (e) {
     uni.showToast({ title: '商品不存在', icon: 'none' })
+  } finally {
+    loading.value = false
   }
+}
+
+function goFoodList() {
+  uni.switchTab({ url: '/pages/food/index/food-index' })
 }
 
 function openSku() {

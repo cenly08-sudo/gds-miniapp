@@ -282,6 +282,46 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
+      // #ifdef H5
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/plaza/plaza",
+        "text": "耕读广场",
+        "iconPath": "static/tabbar/plaza.png",
+        "selectedIconPath": "static/tabbar/plaza-active.png"
+      },
+      {
+        "pagePath": "pages/space/space",
+        "text": "我的空间",
+        "iconPath": "static/tabbar/space.png",
+        "selectedIconPath": "static/tabbar/space-active.png"
+      },
+      {
+        "pagePath": "pages/food/index/food-index",
+        "text": "健康食材",
+        "iconPath": "static/tabbar/food.png",
+        "selectedIconPath": "static/tabbar/food-active.png"
+      },
+      {
+        "pagePath": "pages/yard/index/yard-index",
+        "text": "耕读小院",
+        "iconPath": "static/tabbar/yard.png",
+        "selectedIconPath": "static/tabbar/yard-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "static/tabbar/mine.png",
+        "selectedIconPath": "static/tabbar/mine-active.png"
+      }
+      // #endif
+      // #ifndef H5
+      // 小程序端 tabBar 上限 5 个，暂维持原 4 个（如需 5 tab 方案再议）
       {
         "pagePath": "pages/index/index",
         "text": "首页",
@@ -306,6 +346,7 @@
         "iconPath": "static/tabbar/mine.png",
         "selectedIconPath": "static/tabbar/mine-active.png"
       }
+      // #endif
     ]
   },
   "globalStyle": {

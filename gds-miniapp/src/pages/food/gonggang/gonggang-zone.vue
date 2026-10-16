@@ -238,7 +238,9 @@ function goDetail(f) {
 }
 
 function goZone() {
-  uni.navigateTo({ url: '/pages/food/index/food-index?category=gonggang' })
+  // food-index 已是 tabBar 页面，switchTab 不能带参，用 storage 中转
+  uni.setStorageSync('pending_food_category', 'gonggang')
+  uni.switchTab({ url: '/pages/food/index/food-index' })
 }
 
 function goHome() {

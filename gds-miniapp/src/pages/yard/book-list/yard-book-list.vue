@@ -116,7 +116,7 @@ function goYard(b) {
 }
 
 function goYards() {
-  uni.navigateTo({ url: '/pages/yard/index/yard-index' })
+  uni.switchTab({ url: '/pages/yard/index/yard-index' })
 }
 
 const goHome = () => uni.switchTab({ url: '/pages/index/index' })

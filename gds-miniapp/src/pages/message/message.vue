@@ -85,7 +85,7 @@ function onTap(n) {
   } else if (n.relatedType === 'order') {
     uni.navigateTo({ url: '/pages/order/list/order-list' })
   } else if (n.relatedType === 'yard') {
-    uni.navigateTo({ url: '/pages/yard/index/yard-index' })
+    uni.switchTab({ url: '/pages/yard/index/yard-index' })
   }
 }
 

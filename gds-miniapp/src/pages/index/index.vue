@@ -134,8 +134,8 @@ const yards = ref([])
 const modules = [
   { key: 'space', name: '我的空间', desc: '发帖 · 背景音乐', icon: '🌱', bg: '#e8f0ea', type: 'tab', url: '/pages/space/space' },
   { key: 'plaza', name: '耕读广场', desc: '优质内容聚合', icon: '🏞️', bg: '#f7f0e0', type: 'tab', url: '/pages/plaza/plaza' },
-  { key: 'food', name: '健康食材', desc: '供港 · 药食同源', icon: '🌾', bg: '#eef4ee', type: 'page', url: '/pages/food/index/food-index' },
-  { key: 'yard', name: '耕读小院', desc: '乡村院子预定', icon: '🏡', bg: '#f0eae2', type: 'page', url: '/pages/yard/index/yard-index' },
+  { key: 'food', name: '健康食材', desc: '供港 · 药食同源', icon: '🌾', bg: '#eef4ee', type: 'tab', url: '/pages/food/index/food-index' },
+  { key: 'yard', name: '耕读小院', desc: '乡村院子预定', icon: '🏡', bg: '#f0eae2', type: 'tab', url: '/pages/yard/index/yard-index' },
 ]
 
 async function loadData() {
@@ -194,8 +194,8 @@ const goPostEdit = () => {
   if (!requireRole('post')) return
   uni.navigateTo({ url: '/pages/post-edit/post-edit' })
 }
-const goFoods = () => uni.navigateTo({ url: '/pages/food/index/food-index' })
-const goYards = () => uni.navigateTo({ url: '/pages/yard/index/yard-index' })
+const goFoods = () => uni.switchTab({ url: '/pages/food/index/food-index' })
+const goYards = () => uni.switchTab({ url: '/pages/yard/index/yard-index' })
 const goCart = () => uni.navigateTo({ url: '/pages/food/cart/food-cart' })
 
 function goPostDetail(p) {
