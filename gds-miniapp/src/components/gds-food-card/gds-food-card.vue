@@ -1,5 +1,5 @@
 <template>
-  <view class="gds-food-card" @tap="$emit('tap')">
+  <view class="gds-food-card" @tap="$emit('open')">
     <view class="img-wrap">
       <image class="img" :src="food.images[0]" mode="aspectFill" />
       <view class="cert-badge">勤邦检测</view>
@@ -37,7 +37,7 @@ const props = defineProps({
   food: { type: Object, required: true },
 })
 
-defineEmits(['tap'])
+defineEmits(['open'])
 
 const showPrice = computed(() =>
   props.food.isGroup && props.food.groupPrice ? props.food.groupPrice : props.food.price

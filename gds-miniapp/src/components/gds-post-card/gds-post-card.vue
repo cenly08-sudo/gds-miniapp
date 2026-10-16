@@ -1,5 +1,5 @@
 <template>
-  <view class="gds-post-card" :class="[`is-${mode}`]" @tap="$emit('tap', post)">
+  <view class="gds-post-card" :class="[`is-${mode}`]" @tap="$emit('open', post)">
     <!-- 瀑布流：上图下文 -->
     <template v-if="mode === 'waterfall'">
       <view class="cover-wrap">
@@ -70,7 +70,7 @@ const props = defineProps({
   post: { type: Object, required: true },
   mode: { type: String, default: 'waterfall' }, // waterfall | list
 })
-const emit = defineEmits(['tap', 'like'])
+const emit = defineEmits(['open', 'like'])
 
 const topic = computed(() => TOPIC_MAP[props.post.topicKey] || { name: '耕读', color: '#2e6b4f' })
 const cover = computed(() => (props.post.images && props.post.images[0]) || '')

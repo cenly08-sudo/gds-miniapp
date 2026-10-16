@@ -95,7 +95,7 @@
             :key="f.id"
             :food="f"
             class="cell"
-            @tap="goDetail(f)"
+            @open="goDetail(f)"
           />
         </view>
         <view class="col">
@@ -104,7 +104,7 @@
             :key="f.id"
             :food="f"
             class="cell"
-            @tap="goDetail(f)"
+            @open="goDetail(f)"
           />
         </view>
       </view>

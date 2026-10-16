@@ -37,7 +37,7 @@
             :key="p.id"
             :post="p"
             mode="list"
-            @tap="goPost"
+            @open="goPost"
           />
           <text v-if="r.posts.length > 3" class="more" @tap="tab = 'post'">查看全部帖子 ›</text>
         </view>
@@ -72,7 +72,7 @@
           :key="p.id"
           :post="p"
           mode="list"
-          @tap="goPost"
+          @open="goPost"
         />
       </block>
 

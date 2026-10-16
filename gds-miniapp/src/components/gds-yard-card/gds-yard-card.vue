@@ -1,5 +1,5 @@
 <template>
-  <view class="gds-yard-card" @tap="$emit('tap', yard)">
+  <view class="gds-yard-card" @tap="$emit('open', yard)">
     <!-- 封面 -->
     <view class="cover" :style="{ height: imgH + 'rpx' }">
       <image class="cv-img" :src="cover" mode="aspectFill" lazy-load />
@@ -45,7 +45,7 @@ const props = defineProps({
   imgH: { type: Number, default: 320 },
 })
 
-const emit = defineEmits(['tap', 'like'])
+const emit = defineEmits(['open', 'like'])
 
 const cover = computed(() => props.yard.cover || (props.yard.images && props.yard.images[0]) || '')
 const tags = computed(() => (props.yard.tags || []).slice(0, 2))

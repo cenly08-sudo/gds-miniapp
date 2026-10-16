@@ -118,7 +118,7 @@
           :key="p.id"
           :post="p"
           mode="list"
-          @tap="goDetail"
+          @open="goDetail"
           @like="onLike"
         />
       </view>

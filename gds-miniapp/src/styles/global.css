@@ -1,0 +1,37 @@
+/*
+ * 全局响应式兜底（H5 重点）
+ * 问题背景：手机打开 H5 时整页"针尖感 / 文字标签很小"，
+ * 最常见根因是页面存在横向溢出 → 移动浏览器为把整页塞进屏幕而自动缩小。
+ * 这里从三处下手：禁横向溢出、媒体自适应、盒模型防撑宽；
+ * 并对宽屏做居中收窄（移动端宽度 < 750 不受影响）。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  /* 关键：阻止任意元素溢出视口触发浏览器整页缩放 */
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 媒体元素自适应，避免大图/视频把布局撑破导致缩放 */
+img,
+video,
+image,
+.gds-img,
+.cover-img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 宽屏（桌面/平板）下内容收窄居中；移动端(宽度<750)自动全宽，无副作用 */
+uni-page-body {
+  max-width: 750px;
+  margin: 0 auto;
+}

@@ -47,7 +47,7 @@
             :post="p"
             mode="waterfall"
             class="wf-item"
-            @tap="goPostDetail"
+            @open="goPostDetail"
             @like="onLike"
           />
         </view>
@@ -58,7 +58,7 @@
             :post="p"
             mode="waterfall"
             class="wf-item"
-            @tap="goPostDetail"
+            @open="goPostDetail"
             @like="onLike"
           />
         </view>
@@ -246,10 +246,10 @@ onShareTimeline(() => ({
   align-items: center;
 
   .brand-name {
-    font-size: 34rpx;
+    font-size: 48rpx;
     font-weight: 700;
     color: #fff;
-    letter-spacing: 4rpx;
+    letter-spacing: 6rpx;
   }
 
   .brand-slogan {

@@ -40,7 +40,7 @@
             :yard="y"
             :img-h="heights[i % heights.length]"
             class="wf-item"
-            @tap="goImmersive"
+            @open="goImmersive"
             @like="onLike"
           />
         </view>
@@ -51,7 +51,7 @@
             :yard="y"
             :img-h="heights[(i + 1) % heights.length]"
             class="wf-item"
-            @tap="goImmersive"
+            @open="goImmersive"
             @like="onLike"
           />
         </view>
