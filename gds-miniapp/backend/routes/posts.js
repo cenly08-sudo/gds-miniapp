@@ -6,6 +6,7 @@ const express = require('express')
 const router = express.Router()
 const { hydratePost } = require('../utils/post')
 const mediaCheck = require('../utils/media-check')
+const { verify } = require('../utils/jwt')
 
 const PLAZA_THRESHOLD = 10
 const heatOf = (p) => (p.views || 0) + (p.likes || 0) * 2 + (p.shares || 0) * 3
@@ -19,11 +20,37 @@ function paginate(list, page = 1, pageSize = 10) {
   return { list: slice, page: p, pageSize: size, total: list.length, hasMore: start + size < list.length }
 }
 
+/**
+ * 不强制登录地取 viewer：feed / 评论列表是公开接口，但登录用户应看到「已屏蔽用户」被过滤后的内容。
+ * 仅当请求带有效 token 时才个性化过滤；无 token 或 token 非法则不过滤（公开兜底）。
+ */
+function getViewerId(req) {
+  const h = req.headers.authorization || ''
+  const t = h.replace(/^Bearer\s+/i, '').trim()
+  if (!t) return null
+  try {
+    const p = verify(t)
+    return p && p.id ? p.id : null
+  } catch (e) {
+    return null
+  }
+}
+
+/** 当前 viewer 屏蔽的用户 id 集合（未登录返回空集） */
+function blockedIdsOf(viewerId) {
+  if (!viewerId) return new Set()
+  const db = require('../db')
+  const rows = db.prepare('SELECT blocked_id FROM block_lists WHERE blocker_id = ?').all(viewerId)
+  return new Set(rows.map((r) => r.blocked_id))
+}
+
 /* GET /posts?sort=new|hot&topic&keyword&plaza&authorId&page&pageSize */
 router.get('/posts', (req, res) => {
   const { sort = 'new', topic, keyword, plaza, authorId, page, pageSize } = req.query
   const db = require('../db')
+  const blocked = blockedIdsOf(getViewerId(req))
   let list = db.prepare('SELECT * FROM posts WHERE status = ?').all('approved')
+  list = list.filter((p) => !blocked.has(p.user_id)) // 过滤被屏蔽作者
   list = list.map(hydratePost)
   if (plaza === '1' || plaza === 'true') list = list.filter(qualifyPlaza)
   if (topic && topic !== 'all') list = list.filter((p) => p.topic_key === topic)
@@ -116,8 +143,9 @@ router.post('/posts/:id/share', (req, res) => {
 /* GET /posts/:id/comments */
 router.get('/posts/:id/comments', (req, res) => {
   const db = require('../db')
+  const blocked = blockedIdsOf(getViewerId(req))
   const list = db.prepare('SELECT * FROM post_comments WHERE post_id = ? ORDER BY created_at ASC').all(req.params.id)
-  res.json(list)
+  res.json(list.filter((c) => !blocked.has(c.user_id))) // 过滤被屏蔽用户的评论
 })
 
 /* POST /posts/:id/comments */

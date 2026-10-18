@@ -95,7 +95,14 @@
               <view class="c-body">
                 <text class="c-name">{{ c.userName }}</text>
                 <text class="c-content">{{ c.content }}</text>
-                <text class="c-time">{{ $fmt.fromNow(c.createdAt) }}</text>
+                <view class="c-foot">
+                  <text class="c-time">{{ $fmt.fromNow(c.createdAt) }}</text>
+                  <text
+                    v-if="c.userId && c.userId !== userStore.userInfo?.id"
+                    class="c-report"
+                    @tap="openReport(REPORT_TARGET_TYPES.COMMENT, c.id, c.userId)"
+                  >举报</text>
+                </view>
               </view>
             </view>
           </view>
@@ -124,6 +131,10 @@
           <text class="a-ico">↗</text>
           <text class="a-num">{{ $fmt.formatCount(post.shares) }}</text>
         </button>
+        <view class="act" @tap="openReport(REPORT_TARGET_TYPES.POST, postId.value, post.value && post.value.authorId)">
+          <text class="a-ico">⚐</text>
+          <text class="a-num">举报</text>
+        </view>
       </view>
 
       <!-- 评论输入弹层 -->
@@ -140,6 +151,15 @@
           <view class="send" :class="{ disabled: !commentText.trim() }" @tap="sendComment">发送</view>
         </view>
       </view>
+
+      <!-- 举报弹层 -->
+      <gds-report-sheet
+        v-model="reportVisible"
+        :target-type="reportTarget.type"
+        :target-id="reportTarget.id"
+        :target-user-id="reportTarget.userId"
+        @submit="onReportSubmit"
+      />
     </template>
 
     <view v-else-if="loading" class="loading">
@@ -165,7 +185,8 @@ import { ref, computed } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getPostDetail, getComments, addComment, toggleLike as apiToggleLike, reportShare } from '@/api/post'
 import { toggleFavorite } from '@/api/favorite'
-import { TOPIC_MAP, auditMeta, auditSelfTip } from '@/constants'
+import { submitReport } from '@/api/report'
+import { TOPIC_MAP, auditMeta, auditSelfTip, REPORT_TARGET_TYPES } from '@/constants'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
 import { track } from '@/utils/track'
@@ -182,6 +203,25 @@ const commentBox = ref(false)
 const commentText = ref('')
 const postId = ref('')
 const loadError = ref(null)
+
+/* 举报弹层状态 */
+const reportVisible = ref(false)
+const reportTarget = ref({ type: 'post', id: '', userId: '' })
+
+function openReport(type, id, userId) {
+  if (!requireRole('interact')) return
+  reportTarget.value = { type, id, userId: userId || '' }
+  reportVisible.value = true
+}
+
+async function onReportSubmit(payload) {
+  try {
+    await submitReport(payload)
+    uni.showToast({ title: '举报已提交', icon: 'success' })
+  } catch (e) {
+    uni.showToast({ title: (e && e.message) || '举报失败', icon: 'none' })
+  }
+}
 
 const topic = computed(() =>
   post.value ? TOPIC_MAP[post.value.topicKey] || { name: '耕读', color: '#2e6b4f' } : { name: '', color: '' }
@@ -593,6 +633,19 @@ onShareTimeline(() => ({
       display: block;
       font-size: 20rpx;
       color: $gds-text-light;
+    }
+
+    .c-foot {
+      display: flex;
+      align-items: center;
+      gap: 22rpx;
+      margin-top: 6rpx;
+    }
+
+    .c-report {
+      font-size: 20rpx;
+      color: #c0392b;
+      opacity: 0.7;
     }
   }
 }

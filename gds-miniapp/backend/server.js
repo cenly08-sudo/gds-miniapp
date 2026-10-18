@@ -41,6 +41,7 @@ app.use('/api', require('./routes/bookings'))   // /api/bookings ...
 app.use('/api', require('./routes/admin'))      // /api/admin/* /api/mgmt/*
 app.use('/api', require('./routes/upload'))     // /api/upload/config /api/upload/policy（COS 直传凭证）
 app.use('/api', require('./routes/security'))   // /api/security/*（图片音频异步审核 + 微信回调接收）
+app.use('/api', require('./routes/reports'))     // /api/reports（举报）+ /api/users/me/block*（用户屏蔽）
 
 // 404
 app.use((req, res) => {

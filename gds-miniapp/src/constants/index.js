@@ -123,6 +123,40 @@ export const auditMeta = (status) => AUDIT_STATUS_META[status] || AUDIT_STATUS_M
 /** 该状态的内容，除了作者本人，别人能不能看到 */
 export const isVisibleToOthers = (status) => status === AUDIT_STATUS.PASS
 
+/** 举报目标类型 */
+export const REPORT_TARGET_TYPES = {
+  POST: 'post',
+  COMMENT: 'comment',
+  USER: 'user',
+}
+
+/** 举报原因（与后端 reports.js 白名单、mock 同口径） */
+export const REPORT_REASONS = [
+  '色情低俗',
+  '政治敏感',
+  '违法违规',
+  '诈骗赌博',
+  '人身攻击',
+  '垃圾广告',
+  '侵权抄袭',
+  '其他不当',
+]
+
+/** 举报处理动作的中文名（后台展示用） */
+export const REPORT_HANDLE_ACTIONS = {
+  dismiss: '驳回举报',
+  warn: '警告发布者',
+  hide: '下架内容',
+  ban: '封禁用户',
+}
+
+/** 举报状态中文名 */
+export const REPORT_STATUS = {
+  pending: { name: '待处理', color: '#e6a23c' },
+  resolved: { name: '已受理', color: '#4caf7d' },
+  rejected: { name: '已驳回', color: '#a8a8a8' },
+}
+
 /** 是不是「还在路上」的状态（前端可据此轮询 / 显示倒计时） */
 export const isAuditInFlight = (status) =>
   status === AUDIT_STATUS.PENDING || status === AUDIT_STATUS.REVIEW
@@ -156,6 +190,7 @@ export const MGMT_MODULES = [
   // admin 独享
   { key: 'shops', name: '店铺审核', icon: '🏪', roles: ['admin'], page: '/pages/mgmt/shops/mgmt-shops', desc: '审核店主资质申请' },
   { key: 'logs', name: '操作日志', icon: '📜', roles: ['admin'], page: '/pages/mgmt/logs/mgmt-logs', desc: '全平台管理操作记录' },
+  { key: 'reports', name: '举报管理', icon: '⚐', roles: ['admin'], page: '/pages/mgmt/reports/mgmt-reports', desc: '处理帖子/评论/用户举报（驳回/警告/下架/封禁）' },
   { key: 'export', name: '数据导出', icon: '📤', roles: ['admin'], page: '/pages/mgmt/dashboard/mgmt-dashboard?tab=export', desc: '订单 / 成员 / 财务数据导出' },
   { key: 'user', name: '用户管理', icon: '👥', roles: ['admin'], page: '/pages/mgmt/users/mgmt-users', desc: '全平台用户与资料' },
   { key: 'settings', name: '系统设置', icon: '⚙️', roles: ['admin'], page: '/pages/mgmt/settings/mgmt-settings', desc: '平台配置与权限' },

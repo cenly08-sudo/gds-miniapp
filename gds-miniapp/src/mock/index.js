@@ -49,6 +49,16 @@ const mockNotifications = [
 let notifications = clone(mockNotifications)
 const comments = clone(commentSeed)
 
+/* ---------------- 举报 / 屏蔽（演示期，随会话保持） ----------------
+ * reports：帖子 / 评论 / 用户 三类举报
+ * blocked：当前登录用户（mockUser）屏蔽的人 id 集合，用于 feed 与访客空间过滤
+ */
+const MOCK_REPORTS = [
+  { id: 'rp1', reporterId: 'u1000', targetType: 'post', targetId: 'p1002', targetUserId: 'u2002', reason: '垃圾广告', detail: '疑似推销', status: 'pending', handlerId: '', handleAction: '', handleNote: '', createdAt: Date.now() - 3600000, handledAt: 0 },
+  { id: 'rp2', reporterId: 'u1000', targetType: 'user', targetId: 'u2003', targetUserId: 'u2003', reason: '人身攻击', detail: '', status: 'resolved', handlerId: 'u1000', handleAction: 'warn', handleNote: '已警告', createdAt: Date.now() - 86400000, handledAt: Date.now() - 80000000 },
+]
+const blocked = new Set() // mockUser 屏蔽的用户 id
+
 /* ---------------- 收藏体系（帖子 / 商品 / 房源 三合一） ---------------- */
 const FAV_TYPES = ['post', 'food', 'yard']
 // 以 `type:id` 为 key 的集合；预置几条演示数据，保证首次进入「我的收藏」不空
@@ -340,6 +350,8 @@ const routes = [
     handler: ({ params }) => {
       const raw = params[0]
       const id = raw === 'me' ? mockUser.id : raw
+      // 访客若屏蔽了空间主人，整页不展示其帖子
+      if (id !== mockUser.id && blocked.has(id)) return []
       let list = posts.filter((p) => p.authorId === id).map(clone)
       if (!list.length && id !== mockUser.id) {
         // 访客用户暂无专属帖子：从其公开帖子里虚拟归属几篇，保证"TA的空间"非空
@@ -427,6 +439,8 @@ const routes = [
       let list = posts.slice()
       // 未过审的内容只有作者本人能看到（先存后检的可见性规则）
       list = list.filter(auditVisible)
+      // 屏蔽过滤：当前用户屏蔽的人，其帖子不在 feed 出现
+      if (blocked.size) list = list.filter((p) => !blocked.has(p.authorId))
       if (plaza) list = list.filter(qualifyPlaza)
       if (topic && topic !== 'all') list = list.filter((p) => p.topicKey === topic)
       if (authorId) list = list.filter((p) => p.authorId === authorId)
@@ -515,7 +529,7 @@ const routes = [
   {
     method: 'GET',
     pattern: /^\/posts\/([^/]+)\/comments$/,
-    handler: ({ params }) => comments[params[0]] || [],
+    handler: ({ params }) => (comments[params[0]] || []).filter((c) => !blocked.has(c.userId)),
   },
   {
     method: 'POST',
@@ -525,6 +539,7 @@ const routes = [
       const list = comments[id] || (comments[id] = [])
       const item = {
         id: 'c' + Date.now(),
+        userId: mockUser.id,
         userName: mockUser.nickname,
         avatar: mockUser.avatar,
         content: data.content || '',
@@ -1611,6 +1626,103 @@ const routes = [
         .map(clone)
       return { posts: postHits, yards: yardHits, foods: foodHits }
     },
+  },
+  /* ---------------- 举报（帖子 / 评论 / 用户） ---------------- */
+  {
+    method: 'POST',
+    pattern: /^\/reports$/,
+    handler: ({ data = {} }) => {
+      const { targetType, targetId, reason, detail, targetUserId } = data
+      if (!['post', 'comment', 'user'].includes(targetType)) {
+        return { __error: true, code: 400, message: 'targetType 只能是 post / comment / user' }
+      }
+      if (!targetId) return { __error: true, code: 400, message: 'targetId 必填' }
+      const id = 'rp' + Date.now() + Math.floor(Math.random() * 1000)
+      MOCK_REPORTS.unshift({
+        id,
+        reporterId: mockUser.id,
+        targetType,
+        targetId,
+        targetUserId: targetUserId || (targetType === 'user' ? targetId : ''),
+        reason,
+        detail: (detail || '').slice(0, 500),
+        status: 'pending',
+        handlerId: '',
+        handleAction: '',
+        handleNote: '',
+        createdAt: Date.now(),
+        handledAt: 0,
+      })
+      return { id, status: 'pending', message: '举报已提交，平台将尽快核实处理' }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/reports$/,
+    handler: ({ data = {} }) => {
+      const { status = 'all', type = 'all' } = data
+      let list = MOCK_REPORTS.slice()
+      if (status && status !== 'all') list = list.filter((r) => r.status === status)
+      if (type && type !== 'all') list = list.filter((r) => r.targetType === type)
+      return list.sort((a, b) => b.createdAt - a.createdAt)
+    },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/reports\/([^/]+)\/handle$/,
+    handler: ({ params, data = {} }) => {
+      const r = MOCK_REPORTS.find((x) => x.id === params[0])
+      if (!r) return { __error: true, code: 404, message: '举报记录不存在' }
+      if (r.status !== 'pending') return { __error: true, code: 409, message: '该举报已处理' }
+      const action = data.action
+      if (!['dismiss', 'warn', 'hide', 'ban'].includes(action)) {
+        return { __error: true, code: 400, message: 'action 只能是 dismiss / warn / hide / ban' }
+      }
+      if (action === 'hide' && r.targetType === 'post') {
+        const p = posts.find((x) => x.id === r.targetId)
+        if (p) p.status = 'rejected'
+      }
+      if (action === 'ban') {
+        const uid = r.targetType === 'user' ? r.targetId : r.targetUserId
+        const u = MOCK_USERS.find((x) => x.id === uid)
+        if (u) { u.role = 'guest'; u.banned = true }
+      }
+      r.status = action === 'dismiss' ? 'rejected' : 'resolved'
+      r.handlerId = mockUser.id
+      r.handleAction = action
+      r.handleNote = (data.note || '').slice(0, 500)
+      r.handledAt = Date.now()
+      return { id: r.id, status: r.status, handleAction: r.handleAction, message: action === 'dismiss' ? '已驳回举报' : '已受理举报' }
+    },
+  },
+  /* ---------------- 用户屏蔽 ---------------- */
+  {
+    method: 'POST',
+    pattern: /^\/users\/me\/block$/,
+    handler: ({ data = {} }) => {
+      const userId = data.userId
+      if (!userId) return { __error: true, code: 400, message: 'userId 必填' }
+      if (userId === mockUser.id) return { __error: true, code: 400, message: '不能屏蔽自己' }
+      blocked.add(userId)
+      return { ok: true, blocked: true, userId, message: '已屏蔽，对方内容将不再出现' }
+    },
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/users\/me\/block\/([^/]+)$/,
+    handler: ({ params }) => {
+      blocked.delete(params[0])
+      return { ok: true, blocked: false, userId: params[0], message: '已取消屏蔽' }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/users\/me\/blocks$/,
+    handler: () =>
+      [...blocked].map((id) => {
+        const u = MOCK_USERS.find((x) => x.id === id)
+        return { userId: id, nickname: u ? u.name : '用户' + id.slice(-4), avatar: '', createdAt: Date.now() }
+      }),
   },
 ]
 

@@ -254,3 +254,33 @@ CREATE TABLE IF NOT EXISTS bookings (
   status      TEXT DEFAULT 'pending',                -- pending/confirmed/paid/cancelled
   created_at  INTEGER NOT NULL
 );
+
+-- 举报（帖子 / 评论 / 用户 三类）
+-- status: pending(待处理) / resolved(已受理) / rejected(已驳回)
+CREATE TABLE IF NOT EXISTS reports (
+  id            TEXT PRIMARY KEY,
+  reporter_id   TEXT NOT NULL,                       -- 举报人 user id
+  target_type   TEXT NOT NULL,                        -- post / comment / user
+  target_id     TEXT NOT NULL,                        -- 被举报对象 id（user 类即被举报人 id）
+  target_user_id TEXT DEFAULT '',                     -- 被举报内容/用户的归属 user id（便于后台定位与统计）
+  reason        TEXT NOT NULL,                        -- 举报原因（见 REPORT_REASONS）
+  detail        TEXT DEFAULT '',                      -- 补充说明
+  status        TEXT DEFAULT 'pending',               -- pending / resolved / rejected
+  handler_id    TEXT DEFAULT '',                      -- 处理人（admin id）
+  handle_action TEXT DEFAULT '',                      -- 处理动作：dismiss(驳回) / warn(警告) / hide(下架内容) / ban(封禁用户)
+  handle_note   TEXT DEFAULT '',
+  created_at    INTEGER NOT NULL,
+  handled_at    INTEGER DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
+CREATE INDEX IF NOT EXISTS idx_reports_target ON reports(target_type, target_id);
+
+-- 用户屏蔽关系（A 屏蔽 B 后，A 的 feed / 访客空间不再出现 B 的内容）
+CREATE TABLE IF NOT EXISTS block_lists (
+  id          TEXT PRIMARY KEY,
+  blocker_id  TEXT NOT NULL,                           -- 发起屏蔽的人
+  blocked_id  TEXT NOT NULL,                           -- 被屏蔽的人
+  created_at  INTEGER NOT NULL,
+  UNIQUE(blocker_id, blocked_id)
+);
+CREATE INDEX IF NOT EXISTS idx_block_blocker ON block_lists(blocker_id);

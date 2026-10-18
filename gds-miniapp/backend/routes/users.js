@@ -169,9 +169,21 @@ router.get('/wallet/ledger', auth, (req, res) => {
  * 注册在文件末尾 —— 必须排在所有 /users/me/* 之后，否则会抢走 me 的匹配。
  */
 router.get('/users/:id/posts', (req, res) => {
+  const targetId = req.params.id
+  // 访客若屏蔽了空间主人，则不再展示其任何内容（其余公开接口已按 viewer 过滤，这里兜底整页）
+  const viewerId = (() => {
+    const h = req.headers.authorization || ''
+    const t = h.replace(/^Bearer\s+/i, '').trim()
+    if (!t) return null
+    try { const p = require('../utils/jwt').verify(t); return p && p.id ? p.id : null } catch (e) { return null }
+  })()
+  if (viewerId) {
+    const blocked = db.prepare('SELECT 1 FROM block_lists WHERE blocker_id = ? AND blocked_id = ?').get(viewerId, targetId)
+    if (blocked) return ok(res, [])
+  }
   const list = db
     .prepare('SELECT * FROM posts WHERE user_id = ? ORDER BY created_at DESC')
-    .all(req.params.id)
+    .all(targetId)
   ok(res, list.map(hydratePost))
 })
 

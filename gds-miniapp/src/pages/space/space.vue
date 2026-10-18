@@ -107,6 +107,14 @@
             <text class="q-ico">🏠</text>
             <text class="q-name">我的空间</text>
           </view>
+          <view class="quick-item" @tap="openUserReport">
+            <text class="q-ico">⚐</text>
+            <text class="q-name">举报</text>
+          </view>
+          <view class="quick-item" @tap="toggleBlock">
+            <text class="q-ico">{{ blocked ? '🔓' : '🔒' }}</text>
+            <text class="q-name">{{ blocked ? '已屏蔽' : '屏蔽' }}</text>
+          </view>
         </template>
       </view>
 
@@ -135,6 +143,15 @@
     <view v-if="isOwner" class="fab" @tap="goPostEdit">
       <text class="plus">＋</text>
     </view>
+
+    <!-- 举报弹层 -->
+    <gds-report-sheet
+      v-model="reportVisible"
+      :target-type="REPORT_TARGET_TYPES.USER"
+      :target-id="ownerId"
+      :target-user-id="ownerId"
+      @submit="onReportSubmit"
+    />
   </view>
 </template>
 
@@ -145,6 +162,8 @@ import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { getMyPosts, getSpaceOwner, getUserPosts } from '@/api/user'
 import { toggleLike as apiToggleLike } from '@/api/post'
+import { submitReport, blockUser, unblockUser, getMyBlocks } from '@/api/report'
+import { REPORT_TARGET_TYPES } from '@/constants'
 import { requireRole } from '@/utils/auth'
 import { openTab, consumeTabParam } from '@/utils/tab'
 import { pickImages, uploadSingle } from '@/api/upload'
@@ -157,6 +176,8 @@ const myPosts = ref([])
 const targetUserId = ref(null) // 访客模式：被查看用户 id；自己空间为 null
 const owner = ref(null)        // 访客模式下被查看用户的档案
 const followed = ref(false)    // 访客关注态（演示）
+const blocked = ref(false)     // 是否已屏蔽该空间主人
+const reportVisible = ref(false)
 
 // 是否空间主人（自己看自己）
 const isOwner = computed(() => {
@@ -207,8 +228,23 @@ async function loadOwnerSpace() {
     ])
     owner.value = profile || {}
     myPosts.value = list || []
+    syncBlockState()
   } catch (e) {
     console.warn('[gds] 访客空间加载失败', e)
+  }
+}
+
+/** 同步「我是否屏蔽了该空间主人」的状态 */
+async function syncBlockState() {
+  if (isOwner.value) {
+    blocked.value = false
+    return
+  }
+  try {
+    const list = await getMyBlocks()
+    blocked.value = (list || []).some((b) => b.userId === ownerId.value)
+  } catch (e) {
+    /* ignore */
   }
 }
 
@@ -255,6 +291,41 @@ function toggleFollow() {
   if (isOwner.value) return
   followed.value = !followed.value
   uni.showToast({ title: followed.value ? '已关注' : '已取消关注', icon: 'none' })
+}
+
+function openUserReport() {
+  if (isOwner.value) return
+  if (!requireRole('interact')) return
+  reportVisible.value = true
+}
+
+async function onReportSubmit(payload) {
+  try {
+    await submitReport(payload)
+    uni.showToast({ title: '举报已提交', icon: 'success' })
+  } catch (e) {
+    uni.showToast({ title: (e && e.message) || '举报失败', icon: 'none' })
+  }
+}
+
+async function toggleBlock() {
+  if (isOwner.value) return
+  if (!requireRole('interact')) return
+  const id = ownerId.value
+  if (!id) return
+  try {
+    if (blocked.value) {
+      await unblockUser(id)
+      blocked.value = false
+      uni.showToast({ title: '已取消屏蔽', icon: 'none' })
+    } else {
+      await blockUser(id)
+      blocked.value = true
+      uni.showToast({ title: '已屏蔽，对方内容将不再出现', icon: 'none' })
+    }
+  } catch (e) {
+    uni.showToast({ title: (e && e.message) || '操作失败', icon: 'none' })
+  }
 }
 
 function chooseMusic() {

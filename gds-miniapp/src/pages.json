@@ -245,6 +245,12 @@
       }
     },
     {
+      "path": "pages/mgmt/reports/mgmt-reports",
+      "style": {
+        "navigationBarTitleText": "举报管理"
+      }
+    },
+    {
       "path": "pages/ai/chat/ai-chat",
       "style": {
         "navigationBarTitleText": "耕读 AI 助手"
