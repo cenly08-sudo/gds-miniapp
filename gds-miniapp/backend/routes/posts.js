@@ -5,6 +5,7 @@
 const express = require('express')
 const router = express.Router()
 const { hydratePost } = require('../utils/post')
+const mediaCheck = require('../utils/media-check')
 
 const PLAZA_THRESHOLD = 10
 const heatOf = (p) => (p.views || 0) + (p.likes || 0) * 2 + (p.shares || 0) * 3
@@ -52,11 +53,29 @@ router.get('/posts/:id', (req, res) => {
 })
 
 /* POST /posts */
-router.post('/posts', (req, res) => {
+router.post('/posts', async (req, res) => {
   const db = require('../db')
   const userId = req.body.userId || 'u1000'
   const u = db.prepare('SELECT nickname, avatar, level_name FROM users WHERE id = ?').get(userId)
   if (!u) return res.status(400).json({ __error: true, code: 400, message: '用户不存在' })
+
+  // gap1：服务端文本审核兜底（msgSecCheck，fail-closed）
+  // 前端已经拦过一次，这里再拦一道 —— 前端可被绕过，服务端这道是硬关卡
+  const postText = `${req.body.title || ''}\n${req.body.content || ''}`.trim()
+  if (postText) {
+    const chk = await mediaCheck.submitTextCheck({
+      content: postText,
+      openid: req.body.openid || process.env.DEFAULT_OPENID || '',
+      scene: mediaCheck.SCENE.forum,
+    })
+    if (!chk.pass) {
+      if (chk.error) {
+        return res.status(503).json({ __error: true, code: 503, message: '内容安全服务暂时不可用，请稍后重试' })
+      }
+      return res.status(422).json({ __error: true, code: 422, message: `内容未通过安全审核${chk.labelText ? '：' + chk.labelText : ''}` })
+    }
+  }
+
   const now = Date.now()
   const id = 'p' + now
   const images = JSON.stringify(req.body.images || [])
@@ -102,11 +121,28 @@ router.get('/posts/:id/comments', (req, res) => {
 })
 
 /* POST /posts/:id/comments */
-router.post('/posts/:id/comments', (req, res) => {
+router.post('/posts/:id/comments', async (req, res) => {
   const db = require('../db')
   const userId = req.body.userId || 'u1000'
   const u = db.prepare('SELECT nickname, avatar FROM users WHERE id = ?').get(userId)
   if (!u) return res.status(400).json({ __error: true, code: 400, message: '用户不存在' })
+
+  // gap1：评论文本服务端审核兜底
+  const cText = (req.body.content || '').trim()
+  if (cText) {
+    const chk = await mediaCheck.submitTextCheck({
+      content: cText,
+      openid: req.body.openid || process.env.DEFAULT_OPENID || '',
+      scene: mediaCheck.SCENE.comment,
+    })
+    if (!chk.pass) {
+      if (chk.error) {
+        return res.status(503).json({ __error: true, code: 503, message: '内容安全服务暂时不可用，请稍后重试' })
+      }
+      return res.status(422).json({ __error: true, code: 422, message: `评论未通过安全审核${chk.labelText ? '：' + chk.labelText : ''}` })
+    }
+  }
+
   const id = 'c' + Date.now()
   db.prepare('INSERT INTO post_comments (id, post_id, user_id, user_name, avatar, content, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
     id, req.params.id, userId, u.nickname, u.avatar, req.body.content || '', Date.now(),

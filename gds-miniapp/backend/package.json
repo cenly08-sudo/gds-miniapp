@@ -19,6 +19,7 @@
     "deploy:all": "node scripts/deploy-all.js"
   },
   "dependencies": {
+    "@cloudbase/node-sdk": "^3.18.3",
     "better-sqlite3": "^11.3.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

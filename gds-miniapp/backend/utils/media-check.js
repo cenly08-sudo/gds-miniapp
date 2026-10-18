@@ -25,6 +25,8 @@ const crypto = require('crypto')
 const STABLE_TOKEN_API = 'https://api.weixin.qq.com/cgi-bin/stable_token'
 /** 异步审核提交接口 */
 const MEDIA_CHECK_API = 'https://api.weixin.qq.com/wxa/media_check_async'
+/** 同步文本审核接口（v1，返回即为结论，无需等回调） */
+const MSG_SEC_CHECK_API = 'https://api.weixin.qq.com/wxa/msg_sec_check/v1'
 
 /** media_type：1 音频、2 图片（微信只支持这两类） */
 const MEDIA_TYPE = { audio: 1, image: 2 }
@@ -184,6 +186,60 @@ async function submitBatch(items, { openid, scene, cfg } = {}) {
 }
 
 /* ------------------------------------------------------------------ *
+ * 文本同步审核（msgSecCheck）
+ *
+ * 与 mediaCheckAsync 不同：这是同步接口，request 完立刻返回 result，
+ * 所以可以直接作为「发布前服务端二次校验」的拦截点（见 gap1）。
+ *
+ * 策略（与前端一致，fail-closed）：
+ *   - 命中 risky  → 不通过，拦截发布
+ *   - 接口报错/未配置 → 按「未审内容不放行」处理（error=true），由调用方决定给 503
+ *   - 未配置 WX     → skipped=true，放行（与图片/音频「未配转人工」的降级口径一致）
+ * ------------------------------------------------------------------ */
+async function submitTextCheck({ content, openid, scene, cfg } = {}) {
+  const c = cfg || readConfig()
+  const text = (content || '').trim()
+  if (!text) return { pass: true, skipped: true }
+
+  if (!isConfigured(c)) {
+    return { pass: true, skipped: true, reason: '未配置 WX_APPID / WX_SECRET，跳过服务端文本审核' }
+  }
+
+  try {
+    const token = await getAccessToken(c)
+    const res = await requestJson(`${MSG_SEC_CHECK_API}?access_token=${token}`, {
+      method: 'POST',
+      body: {
+        content: text,
+        version: 2,
+        scene: scene || c.scene,
+        openid: openid || '',
+      },
+    })
+
+    if (res.errcode !== 0) {
+      // 调用失败 → fail-closed：不让未审内容过
+      console.error('[gds-security] msgSecCheck 调用失败，fail-closed:', res.errcode, res.errmsg)
+      return { pass: false, error: true, code: res.errcode, errmsg: res.errmsg }
+    }
+
+    const result = res.result || {}
+    const suggest = String(result.suggest || '').toLowerCase()
+    const label = Number(result.label) || 0
+    return {
+      pass: suggest !== 'risky',
+      label,
+      labelText: LABEL_TEXT[label] || (label ? '其他' : ''),
+      suggest,
+      prob: Number(result.prob || 0),
+    }
+  } catch (e) {
+    console.error('[gds-security] msgSecCheck 异常，fail-closed:', e.message)
+    return { pass: false, error: true, message: e.message }
+  }
+}
+
+/* ------------------------------------------------------------------ *
  * 回调解析
  * ------------------------------------------------------------------ */
 
@@ -314,6 +370,7 @@ module.exports = {
   buildMediaUrl,
   getAccessToken,
   submitMediaCheck,
+  submitTextCheck,
   submitBatch,
   parseXml,
   parseCallback,
