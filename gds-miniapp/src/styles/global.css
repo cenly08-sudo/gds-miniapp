@@ -4,7 +4,11 @@
  * 最常见根因是页面存在横向溢出 → 移动浏览器为把整页塞进屏幕而自动缩小。
  * 这里从三处下手：禁横向溢出、媒体自适应、盒模型防撑宽；
  * 并对宽屏做居中收窄（移动端宽度 < 750 不受影响）。
+ *
+ * ⚠️ 整个文件仅 H5 生效：html/body、uni-page-body 是 H5 独有标签，
+ *    通配选择器 * 会让微信 WXSS 编译直接报错（unexpected token '*'）。
  */
+/* #ifdef H5 */
 
 *,
 *::before,
@@ -35,3 +39,5 @@ uni-page-body {
   max-width: 750px;
   margin: 0 auto;
 }
+
+/* #endif */
