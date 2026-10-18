@@ -13,14 +13,10 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../db')
-const { auth } = require('../middleware/auth')
+const { auth, adminOnly } = require('../middleware/auth')
 const { ok, fail } = require('../utils/response')
 
-/* 中间件：检查 admin 角色（只挂到具体子路径，避免 fall-through 误吃其他 /api/*） */
-function adminOnly(req, res, next) {
-  if (req.user.role !== 'admin') return fail(res, 403, '需要 admin 权限')
-  next()
-}
+// adminOnly 统一在 middleware/auth.js 定义，供后台路由与 /api/security 人工复核接口共用同一份口径
 
 // 注意：app.use('/api', this) 会让任何 /api/* 的请求先经过本 router
 // 所以不在这里写 router.use(auth, checkAdmin) 这种 fall-through 中间件

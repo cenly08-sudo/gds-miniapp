@@ -10,7 +10,7 @@
       <image class="cover" :src="(f.images && f.images[0]) || ''" mode="aspectFill" />
       <view class="info">
         <text class="title">{{ f.name }}</text>
-        <text class="meta">{{ f.category }} · ¥{{ f.price }} · 销量 {{ f.sales || 0 }}</text>
+        <text class="meta">{{ f.category }} · ¥{{ $fmt.formatPrice(f.price) }} · 销量 {{ f.sales || 0 }}</text>
         <text class="meta" :class="f.onShelf ? 'on' : 'off'">{{ f.onShelf ? '已上架' : '已下架' }}</text>
       </view>
       <view class="ops">

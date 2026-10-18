@@ -9,6 +9,7 @@ const express = require('express')
 const router = express.Router()
 const db = require('../db')
 const { auth, rowToUser } = require('../middleware/auth')
+const { hydratePost, safeJSON } = require('../utils/post')
 const { sign } = require('../utils/jwt')
 const { ok, fail } = require('../utils/response')
 
@@ -49,6 +50,17 @@ router.put('/users/me', auth, (req, res) => {
   db.prepare(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`).run(...values)
   const row = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id)
   ok(res, rowToUser(row))
+})
+
+/* ---------- 我的帖子（「我的空间 · 我的帖子」） ----------
+ * ⚠️ 必须注册在下面的 /users/:id/posts 之前，否则 me 会被当成普通 user id 匹配走。
+ * 前端："getMyPosts() → GET /users/me/posts"
+ */
+router.get('/users/me/posts', auth, (req, res) => {
+  const list = db
+    .prepare('SELECT * FROM posts WHERE user_id = ? ORDER BY created_at DESC')
+    .all(req.user.id)
+  ok(res, list.map(hydratePost))
 })
 
 /* ---------- 邀请信息（邀请码 + 已邀请人数 + 累计奖励） ---------- */
@@ -151,6 +163,37 @@ router.get('/wallet/ledger', auth, (req, res) => {
     refOrderId: r.ref_order_id,
     createdAt: r.created_at,
   })))
+})
+
+/* ---------- 访客模式：查看任意用户的公开空间（分享链接打开用） ----------
+ * 注册在文件末尾 —— 必须排在所有 /users/me/* 之后，否则会抢走 me 的匹配。
+ */
+router.get('/users/:id/posts', (req, res) => {
+  const list = db
+    .prepare('SELECT * FROM posts WHERE user_id = ? ORDER BY created_at DESC')
+    .all(req.params.id)
+  ok(res, list.map(hydratePost))
+})
+
+router.get('/users/:id', (req, res) => {
+  const row = db
+    .prepare('SELECT * FROM users WHERE id = ? OR openid = ?')
+    .get(req.params.id, req.params.id)
+  if (!row) return fail(res, 404, '用户不存在')
+  // 公开档案：只暴露展示所需字段，不吐 openid / 钱包 / 店铺资料
+  ok(res, {
+    id: row.id,
+    role: row.role,
+    nickname: row.nickname,
+    avatar: row.avatar,
+    bio: row.bio,
+    level: row.level,
+    levelName: row.level_name,
+    gender: row.gender,
+    city: row.city,
+    stats: safeJSON(row.stats, {}),
+    spaceBg: row.space_bg,
+  })
 })
 
 /* ---------- 内部工具：写操作日志 ---------- */

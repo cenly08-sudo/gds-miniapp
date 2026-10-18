@@ -614,6 +614,28 @@ export const POST_RICH = {
 
 注意：玫瑰花偏行散，用多了反而容易气虚，气虚体质可以搭一点黄芪。孕期、经量多的人慎用。`,
   },
+  // ================= 测试期演示内容（2026-10-16 追加）=================
+  // 仅补「真实照片」，正文沿用 mock/posts.js 里已写好的内容。
+  // p2001–p2006 = 大卫哥哥的院子贴；p2007–p2012 = 大卫哥哥的其他帖；
+  // p2013–p2018 = 其他社员的帖子。
+  p2001: { images: [P('garden-beds'), P('garden-onion'), P('garden-water')] },
+  p2002: { images: [P('yard-lantern'), P('yard-pond'), P('yard-classic')] },
+  p2003: { images: [P('yard-classic'), P('yard-bamboo'), P('yard-lantern')] },
+  p2004: { images: [P('yard-village'), P('yard-pond')] },
+  p2005: { images: [P('herb-herbs'), P('herb-oriental'), P('herb-honey')] },
+  p2006: { images: [P('yard-bamboo'), P('yard-bamboo2')] },
+  p2007: { images: [P('field-farm'), P('grain-seeds'), P('grain-millet')] },
+  p2008: { images: [P('herb-herbs'), P('herb-goji')] },
+  p2009: { images: [P('field-rice')] },
+  p2010: { images: [P('garden-lettuce'), P('garden-beds')] },
+  p2011: { images: [P('field-terrace'), P('field-farm'), P('food-soup')] },
+  p2012: { images: [P('herb-goji'), P('herb-goji-tea')] },
+  p2013: { images: [P('yard-village'), P('yard-bamboo'), P('yard-pond')] },
+  p2014: { images: [P('grain-mix'), P('grain-millet2')] },
+  p2015: { images: [P('garden-beds'), P('garden-onion')] },
+  p2016: { images: [P('garden-lettuce'), P('field-farm'), P('grain-seeds')] },
+  p2017: { images: [P('herb-honey2'), P('herb-juhua')] },
+  p2018: { images: [P('yard-pond'), P('yard-village')] },
 }
 
 /**

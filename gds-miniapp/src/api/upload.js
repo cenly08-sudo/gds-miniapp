@@ -123,7 +123,8 @@ export async function pickAndUploadAudio() {
   }
 
   // 客户端先卡一道大小，别等传到一半才被服务端拒绝（浪费用户流量）
-  const MAX = 20 * 1024 * 1024
+  // ⚠️ 钉到 10MB：与微信 mediaCheckAsync 单文件上限对齐（backend cos-sign 同源）。
+  const MAX = 10 * 1024 * 1024
   if (file.size > MAX) {
     toastFail(`音频不能超过 ${MAX / 1048576}MB，当前 ${(file.size / 1048576).toFixed(1)}MB`)
     return null

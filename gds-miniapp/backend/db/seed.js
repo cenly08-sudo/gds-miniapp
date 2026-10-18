@@ -186,7 +186,7 @@ const foods = [
     desc: '湖北恩施散养土鸡蛋，富硒土壤，每盒 30 枚。',
     created_by: 'u1000', shop_status: 'open', on_shelf: 1, created_at: now,
   },
-  { id: 'f3004', name: '宁夏枸杞', category: 'yaoshan', price: 4200, origin_price: 5200, unit: '袋', stock: 800,
+  { id: 'f3004', name: '宁夏枸杞', category: 'yaoshi', price: 4200, origin_price: 5200, unit: '袋', stock: 800,
     origin: '宁夏·中宁', spec: '250g 袋装', cover: 'https://picsum.photos/seed/f3004/640/640',
     images: '["https://picsum.photos/seed/f3004a/640/640"]', tags: '["药食同源","枸杞"]',
     cert: '{"org":"勤邦检测","reportNo":"KB-2024-004","items":"二氧化硫/重金属/农残"}',
@@ -195,7 +195,7 @@ const foods = [
     share_rebate_rate: 0.12, desc: '中宁头茬枸杞，颗粒饱满，干嚼微甜。药食同源目录品种。',
     created_by: 'u1000', shop_status: 'open', on_shelf: 1, created_at: now,
   },
-  { id: 'f3005', name: '四季食养礼盒', category: 'yaoshan', price: 19800, origin_price: 23800, unit: '盒', stock: 100,
+  { id: 'f3005', name: '四季食养礼盒', category: 'yaoshi', price: 19800, origin_price: 23800, unit: '盒', stock: 100,
     origin: '亳州', spec: '8 味装', cover: 'https://picsum.photos/seed/f3005/640/640',
     images: '["https://picsum.photos/seed/f3005a/640/640"]', tags: '["药食同源","礼盒"]',
     cert: '{"org":"勤邦检测","reportNo":"KB-2024-005","items":"全项检测 56 项"}',
@@ -220,4 +220,5 @@ for (const f of foods) {
 }
 console.log(`[seed] foods 已就绪：${foods.length} 条`)
 
-process.exit(0)
+// 被 init.js require 时不要提前退出，否则后面的 seed-extended 跑不到
+if (require.main === module) process.exit(0)

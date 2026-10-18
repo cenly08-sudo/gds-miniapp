@@ -15,7 +15,7 @@
       <view class="info">
         <text class="title">{{ y.name }}</text>
         <text class="meta">{{ y.city }} · {{ y.type }}</text>
-        <text class="meta">月租 ¥{{ y.priceMonth }} · {{ y.onShelf !== false ? '已上架' : '已下架' }}</text>
+        <text class="meta">月租 ¥{{ $fmt.formatPrice(y.priceMonth) }} · {{ y.onShelf !== false ? '已上架' : '已下架' }}</text>
       </view>
       <view class="ops">
         <text class="op" @tap="toggle(y)">{{ y.onShelf !== false ? '下架' : '上架' }}</text>

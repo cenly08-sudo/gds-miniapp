@@ -83,14 +83,16 @@ function realCheckText(t) {
           }
         },
         fail: (err) => {
-          // 失败不阻断（避免误杀，后端还有人工审核兜底）
-          console.warn('[gds-security] checkTextSecurity 失败，降级放行：', err)
-          resolve({ pass: true })
+          // 安全优先：文本机审失败一律拦截，不允许「带病发布」。
+          // 这是同步拦截点，宁可让用户重试，也不能放过未审内容。
+          // 后端发帖链路还会再跑一次服务端 msgSecCheck 兜底（见 gap1）。
+          console.error('[gds-security] checkTextSecurity 失败，拦截发布：', err)
+          resolve({ pass: false, reason: '内容安全校验服务暂时不可用，请稍后重试' })
         },
       })
     } catch (e) {
-      console.warn('[gds-security] checkTextSecurity 异常，降级放行：', e)
-      resolve({ pass: true })
+      console.error('[gds-security] checkTextSecurity 异常，拦截发布：', e)
+      resolve({ pass: false, reason: '内容安全校验服务暂时不可用，请稍后重试' })
     }
   })
 }

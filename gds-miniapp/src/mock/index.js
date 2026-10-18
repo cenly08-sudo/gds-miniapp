@@ -320,7 +320,7 @@ const routes = [
         id,
         role: 'member',
         nickname: '耕读伙伴' + id.slice(-4),
-        avatar: img(id, 200, 200),
+        avatar: mockImg(id),
         bio: '这个人很低调，还没有填写简介～',
         level: '普通用户',
         levelName: '普通用户',
@@ -331,19 +331,22 @@ const routes = [
       })
     },
   },
-  /* 访客模式：查看任意用户的帖子（GET /users/:id/posts） */
+  /* 访客模式 + 我的帖子：GET /users/:id/posts（id 为 me 时即当前登录用户）
+     注意：本路由是通配的，注册顺序在 /users/me/posts 之前，因此必须自己处理 me，
+     否则请求会落到这里、把 me 当成普通 userId，导致「我的空间 · 我的帖子」永远为空。 */
   {
     method: 'GET',
     pattern: /^\/users\/([^/]+)\/posts$/,
     handler: ({ params }) => {
-      const id = params[0]
+      const raw = params[0]
+      const id = raw === 'me' ? mockUser.id : raw
       let list = posts.filter((p) => p.authorId === id).map(clone)
-      if (!list.length) {
+      if (!list.length && id !== mockUser.id) {
         // 访客用户暂无专属帖子：从其公开帖子里虚拟归属几篇，保证"TA的空间"非空
         list = posts
           .filter((p) => p.isInPlaza)
           .slice(0, 4)
-          .map((p) => ({ ...clone(p), authorId: id, authorName: 'TA', authorAvatar: img(id, 200, 200), liked: false }))
+          .map((p) => ({ ...clone(p), authorId: id, authorName: 'TA', authorAvatar: mockImg(id), liked: false }))
       }
       list.sort((a, b) => b.createdAt - a.createdAt)
       return list
@@ -411,11 +414,8 @@ const routes = [
       }
     },
   },
-  {
-    method: 'GET',
-    pattern: /^\/users\/me\/posts$/,
-    handler: () => posts.filter((p) => mockMyPosts.includes(p.id)).map(clone),
-  },
+  /* 说明：GET /users/me/posts 由上方通配路由 /users/:id/posts 统一处理（已内建 me 分支），
+     此处不再重复注册，避免被通配路由遮蔽形成死代码。 */
 
   /* ---------------- 帖子 ---------------- */
   {

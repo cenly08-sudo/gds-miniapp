@@ -36,7 +36,7 @@ const foods = [
     desc: '亳州头茬胎菊，花蕾紧实、色金黄。每罐独立密封，保留花中挥发油。',
     created_by: 'u1000', shop_status: 'open', on_shelf: 1, created_at: now - 25 * DAY,
   },
-  { id: 'f3003', name: '云南野生菌干（煲汤四件套）', category: 'shiyuan', price: 9800, origin_price: 11800, unit: '盒', stock: 300,
+  { id: 'f3003', name: '云南野生菌干（煲汤四件套）', category: 'fresh', price: 9800, origin_price: 11800, unit: '盒', stock: 300,
     origin: '云南·楚雄', spec: '4 包 / 盒', cover: pic('food-jy1'),
     images: '["https://picsum.photos/seed/food-jy1/640/640","https://picsum.photos/seed/food-jy2/640/640"]',
     tags: '["野生","煲汤","高海拔"]',
@@ -69,7 +69,7 @@ const foods = [
     desc: '含山药、芡实、枸杞、黄菊、红枣、黑芝麻、陈皮、茯苓。每盒附本批次检测报告二维码。',
     created_by: 'u1000', shop_status: 'open', on_shelf: 1, created_at: now - 15 * DAY,
   },
-  { id: 'f3006', name: '土鸡蛋（散养）', category: 'shiyuan', price: 6800, origin_price: 7800, unit: '盒', stock: 500,
+  { id: 'f3006', name: '土鸡蛋（散养）', category: 'fresh', price: 6800, origin_price: 7800, unit: '盒', stock: 500,
     origin: '湖北·恩施', spec: '30 枚 / 盒', cover: pic('food-jd1'),
     images: '["https://picsum.photos/seed/food-jd1/640/640"]',
     tags: '["土鸡蛋","散养","富硒"]',
@@ -91,7 +91,7 @@ const foods = [
     desc: '新会核心产区五年陈皮，油室饱满，香气醇厚。',
     created_by: 'u1000', shop_status: 'open', on_shelf: 1, created_at: now - 8 * DAY,
   },
-  { id: 'f3008', name: '生态稻花香米（当季新米）', category: 'shiyuan', price: 8800, origin_price: 9800, unit: '袋', stock: 300,
+  { id: 'f3008', name: '生态稻花香米（当季新米）', category: 'grain', price: 8800, origin_price: 9800, unit: '袋', stock: 300,
     origin: '黑龙江·五常', spec: '5kg 袋装', cover: pic('food-rice'),
     images: '["https://picsum.photos/seed/food-rice/640/640"]',
     tags: '["稻花香","新米","五常"]',
@@ -370,15 +370,18 @@ const extraUsers = [
   { id: 'u2011', openid: 'u2011', username: 'zhang', role: 'owner', nickname: '徽州老张', avatar: pic('zhang', 200, 200), level: '会员', level_name: '社长', created_at: now - 110 * DAY },
 ]
 for (const u of extraUsers) {
+  // ⚠️ users.invite_code 是 UNIQUE：这里必须每人一个不同的邀请码。
+  //    之前统一传 ''，导致 INSERT OR IGNORE 从第 2 个起全部被静默跳过 ——
+  //    结果只有 u2001 真的进了用户表，其它作者查不到、访客空间直接 404。
   db.prepare(`INSERT OR IGNORE INTO users (
     id, openid, username, nickname, avatar, role, level, level_name,
     invite_code, wallet_pending, wallet_total, wallet_withdrawn, banned, created_at, updated_at
   ) VALUES (
     @id, @openid, @username, @nickname, @avatar, @role, @level, @level_name,
-    '', 0, 0, 0, 0, @created_at, @created_at
-  )`).run(u)
+    @invite_code, 0, 0, 0, 0, @created_at, @created_at
+  )`).run({ ...u, invite_code: 'GD-' + u.id.slice(1).toUpperCase() })
 }
 console.log(`[seed-ext] extra users ${extraUsers.length} 条`)
 
 console.log('\n[seed-ext] ✅ 全部就绪')
-process.exit(0)
+if (require.main === module) process.exit(0)

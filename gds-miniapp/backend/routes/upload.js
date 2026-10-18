@@ -14,6 +14,7 @@
  *   COS_CDN_DOMAIN（可选，配了就用 CDN 域名拼 URL）
  */
 const express = require('express')
+const { auth } = require('../middleware/auth')
 const router = express.Router()
 
 const {
@@ -27,17 +28,13 @@ const {
 
 /**
  * 取当前用户 id
- * 骨架期：前端直接带 userId（与 routes/posts.js 的口径保持一致）
- * 生产期：改为从 Authorization: Bearer <jwt> 解出，禁止信任前端传值
- *        —— 否则用户可以伪造成别人的 id，把文件写到别人的目录下
+ * 只信任 auth 中间件从 Authorization: Bearer <jwt> 解出的 req.user，
+ * 绝不接受前端传入的 userId / query.userId / x-user-id —— 否则用户可以
+ * 伪造成别人的 id，把文件写进别人的目录。
+ * 与云函数 getUploadToken 的口径保持一致：userId 一律取服务端身份。
  */
 function currentUserId(req) {
-  return (
-    (req.body && req.body.userId) ||
-    req.query.userId ||
-    req.headers['x-user-id'] ||
-    'u1000'
-  )
+  return (req.user && req.user.id) || 'anon'
 }
 
 /* GET /upload/config —— 前端启动时探活，决定走真上传还是本地降级 */
@@ -56,8 +53,8 @@ router.get('/upload/config', (req, res) => {
   })
 })
 
-/* POST /upload/policy —— 签发直传凭证 */
-router.post('/upload/policy', (req, res) => {
+/* POST /upload/policy —— 签发直传凭证（auth：key 前缀取自服务端身份，不认前端传值） */
+router.post('/upload/policy', auth, (req, res) => {
   const { biz, ext, size } = req.body || {}
   const userId = currentUserId(req)
 

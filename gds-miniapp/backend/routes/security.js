@@ -6,7 +6,10 @@
  *  /security/callback/wechat   接收微信消息推送的审核结果（公网可达，配在小程序后台）
  *  /security/status/:traceId   查询单条任务状态（前端轮询用）
  *  /security/target/:type/:id  查询某个内容对象的聚合审核状态
- *  /security/review/:traceId   人工复核（后台用，覆盖机审结论）
+ *  /security/review/:traceId   人工复核（后台用，覆盖机审结论）—— 需 admin
+ *  /security/target/:type/:id/review  按内容批量复核 —— 需 admin
+ *
+ * 人工复核 = 决定内容放行/下架，属管理动作，必须服务端鉴权（auth + adminOnly）。
  *
  * ⚠️ 「先存后检」是本模块的骨架：
  *    发布接口不该等审核结果。提交审核是「尽力而为」——
@@ -20,6 +23,7 @@
 
 const express = require('express')
 const mc = require('../utils/media-check')
+const { auth, adminOnly } = require('../middleware/auth')
 
 const router = express.Router()
 
@@ -325,7 +329,7 @@ router.get('/security/target/:type/:id', (req, res) => {
  * 比逐条 traceId 复核好用：管理员看到的是「这条内容有问题」，而不是一堆 trace_id
  * body: { status: 'pass' | 'risky' }
  */
-router.post('/security/target/:type/:id/review', (req, res) => {
+router.post('/security/target/:type/:id/review', auth, adminOnly, (req, res) => {
   const { status } = req.body || {}
   if (!['pass', 'risky', 'review'].includes(status)) {
     return res.status(400).json({ code: 400, message: 'status 只能是 pass / risky / review' })
@@ -346,7 +350,7 @@ router.post('/security/target/:type/:id/review', (req, res) => {
  * 人工复核（后台用）：覆盖机审结论
  * body: { status: 'pass' | 'risky' }
  * ------------------------------------------------------------------ */
-router.post('/security/review/:traceId', (req, res) => {
+router.post('/security/review/:traceId', auth, adminOnly, (req, res) => {
   const { status } = req.body || {}
   if (!['pass', 'risky', 'review'].includes(status)) {
     return res.status(400).json({ code: 400, message: 'status 只能是 pass / risky / review' })

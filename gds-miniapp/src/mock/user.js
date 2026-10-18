@@ -19,7 +19,7 @@ export const mockUser = {
   levelName: '耕读会员',
   gender: 1,
   city: '广东·广州',
-  stats: { posts: 12, likes: 386, favorites: 27, bookings: 3 },
+  stats: { posts: 14, likes: 386, favorites: 27, bookings: 3 },
   memberExpireAt: Date.now() + 300 * 24 * 60 * 60 * 1000,
   createdAt: Date.now() - 400 * 24 * 60 * 60 * 1000,
   // 个人空间背景图（owner 自己上传；URL 形式 —— 后端图床就绪时改走 wx.uploadFile 真上传）

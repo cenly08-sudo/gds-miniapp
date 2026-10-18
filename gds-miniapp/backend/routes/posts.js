@@ -4,6 +4,7 @@
  */
 const express = require('express')
 const router = express.Router()
+const { hydratePost } = require('../utils/post')
 
 const PLAZA_THRESHOLD = 10
 const heatOf = (p) => (p.views || 0) + (p.likes || 0) * 2 + (p.shares || 0) * 3
@@ -22,7 +23,7 @@ router.get('/posts', (req, res) => {
   const { sort = 'new', topic, keyword, plaza, authorId, page, pageSize } = req.query
   const db = require('../db')
   let list = db.prepare('SELECT * FROM posts WHERE status = ?').all('approved')
-  list = list.map((p) => ({ ...p, images: JSON.parse(p.images || '[]') }))
+  list = list.map(hydratePost)
   if (plaza === '1' || plaza === 'true') list = list.filter(qualifyPlaza)
   if (topic && topic !== 'all') list = list.filter((p) => p.topic_key === topic)
   if (authorId) list = list.filter((p) => p.user_id === authorId)
@@ -45,8 +46,7 @@ router.get('/posts/:id', (req, res) => {
   db.prepare('UPDATE posts SET views = views + 1 WHERE id = ?').run(id)
   const updated = db.prepare('SELECT * FROM posts WHERE id = ?').get(id)
   res.json({
-    ...updated,
-    images: JSON.parse(updated.images || '[]'),
+    ...hydratePost(updated),
     isInPlaza: qualifyPlaza(updated),
   })
 })

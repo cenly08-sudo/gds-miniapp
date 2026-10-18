@@ -32,7 +32,10 @@ const BIZ_RULES = {
   },
   audio: {
     exts: ['mp3', 'm4a', 'aac', 'wav'],
-    maxSize: 20 * 1024 * 1024,
+    // ⚠️ 钉到 10MB：微信 mediaCheckAsync 单文件硬上限就是 10MB，
+    // 超过的音频微信机审会直接拒收，所以上传闸口也必须卡在 10MB，
+    // 否则用户传了 20MB 的 BGM 却过不了审核（先存后检会失败）。
+    maxSize: 10 * 1024 * 1024,
     dir: 'audio',
   },
 }

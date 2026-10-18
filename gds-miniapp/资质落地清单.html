@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>耕读社小程序 · 资质落地清单</title>
+<style>
+  :root{
+    --purple:#5B2E91;
+    --purple-deep:#3E1E66;
+    --purple-soft:#7E57C2;
+    --gold:#C9A227;
+    --gold-soft:#E3C75B;
+    --bg:#F4F1F8;
+    --card:#FFFFFF;
+    --ink:#2A2236;
+    --ink-soft:#6B6380;
+    --line:#E7E1F0;
+    --ok:#2E9E6B;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#F4F1F8 0%,#EDE6F5 100%);
+    color:var(--ink);
+    min-height:100vh;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:18px 16px 96px;}
+
+  /* 顶部 */
+  .hero{
+    background:linear-gradient(135deg,var(--purple) 0%,var(--purple-deep) 100%);
+    border-radius:20px;padding:22px 20px;color:#fff;
+    box-shadow:0 10px 30px rgba(91,46,145,.28);
+    position:relative;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+    background:radial-gradient(circle,rgba(201,162,39,.35),transparent 70%);
+  }
+  .hero h1{margin:0 0 6px;font-size:21px;letter-spacing:.5px;}
+  .hero .sub{font-size:13px;opacity:.85;line-height:1.6;}
+  .hero .badge{
+    display:inline-block;margin-top:12px;padding:4px 10px;border-radius:999px;
+    background:rgba(201,162,39,.22);border:1px solid rgba(227,199,91,.5);
+    font-size:12px;color:var(--gold-soft);
+  }
+
+  /* 进度 */
+  .prog{
+    margin-top:16px;background:rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;
+  }
+  .prog .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;}
+  .prog .pct{color:var(--gold-soft);font-weight:700;}
+  .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;}
+  .bar>i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold-soft),var(--gold));transition:width .4s ease;}
+
+  /* 区块 */
+  .section{margin-top:18px;background:var(--card);border-radius:16px;overflow:hidden;
+    box-shadow:0 6px 18px rgba(91,46,145,.08);border:1px solid var(--line);}
+  .sec-head{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;
+    border-left:5px solid var(--purple);background:linear-gradient(90deg,#F7F2FD,#fff);
+  }
+  .sec-head .tag{
+    font-size:12px;font-weight:700;color:#fff;background:var(--purple);
+    padding:3px 9px;border-radius:8px;white-space:nowrap;
+  }
+  .sec-head .ttl{font-size:15px;font-weight:700;flex:1;}
+  .sec-head .cnt{font-size:12px;color:var(--ink-soft);}
+
+  .item{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer;align-items:flex-start;}
+  .item:active{background:#FBF8FF;}
+  .item .box{
+    flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid var(--purple-soft);
+    margin-top:1px;position:relative;transition:.2s;
+  }
+  .item.done .box{background:var(--purple);border-color:var(--purple);}
+  .item.done .box::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;
+    border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(42deg);}
+  .item .txt{font-size:14px;line-height:1.55;flex:1;}
+  .item.done .txt{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:rgba(123,99,128,.5);}
+  .item .txt code{background:#F0EBF8;color:var(--purple-deep);padding:1px 6px;border-radius:6px;
+    font-size:12px;word-break:break-all;}
+  .item .txt .acc{color:var(--gold);font-weight:700;}
+
+  .sub{margin-left:34px;background:#FBF9FE;}
+  .sub .item{border-top:1px dashed var(--line);}
+
+  .verify{background:#EAF7F0;border-left:5px solid var(--ok);}
+  .verify .tag{background:var(--ok);}
+
+  .note{font-size:11.5px;color:var(--ink-soft);line-height:1.6;margin-top:14px;padding:0 4px;}
+
+  .reset{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:18px;
+    background:var(--purple);color:#fff;border:none;border-radius:999px;
+    padding:12px 26px;font-size:14px;font-weight:600;box-shadow:0 8px 22px rgba(91,46,145,.35);
+  }
+  .reset:active{opacity:.85;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>耕读社小程序 · 资质落地清单</h1>
+    <div class="sub">顺序：A 微信认证 → B 公司 AppID → C 微信支付商户号<br/>平台操作 AI 无法代点，按本清单逐步勾选办理。</div>
+    <div class="badge">人工办理 · 进度自动保存在本机浏览器</div>
+    <div class="prog">
+      <div class="row"><span>总体进度</span><span class="pct" id="pct">0%</span></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+
+  <div id="app"></div>
+
+  <div class="note">
+    说明：勾选状态仅保存在你当前浏览器（localStorage），换设备不自动同步；以云端资料库文档
+    <a href="https://www.workbuddy.cn/space/d/e3ZDF1NBjtY88E1ChinXw5">资质落地清单</a> 为权威版本。
+    敏感信息（商户号、APIv3Key、证书私钥）请勿在此页面填写，走 CloudBase 控制台或私发 AI。
+  </div>
+</div>
+<button class="reset" id="reset">重置进度</button>
+
+<script>
+const DATA = [
+  {tag:"准备", title:"前置材料（先备齐）", items:[
+    "营业执照彩色扫描件（jpg/png，有效期内，全称清晰）",
+    "营业执照统一社会信用代码 + 企业全称（一字不差）",
+    "法人姓名 + 法人身份证号",
+    "公司对公银行账户（打款验证 + 后续收款结算）",
+    "企业管理员微信（能扫脸/收验证码，用于登录 mp.weixin.qq.com）",
+  ]},
+  {tag:"A", title:"微信企业认证（mp.weixin.qq.com）", items:[
+    "用企业管理员账号登录 mp.weixin.qq.com",
+    "左侧「设置」→「微信认证」→ 点「申请认证 / 开通」",
+    "认证类型选「企业 → 微信认证」",
+    "填企业资料：信用代码、企业全称（=执照）、法人姓名/身份证",
+    "上传营业执照扫描件",
+    {q:"选验证方式（二选一）：", sub:[
+      "对公账户打款验证（微信打小额随机款，回填金额）✅ 推荐，免法人扫脸",
+      "法人微信扫脸验证",
+    ]},
+    "缴认证费 ¥300（每年年审续费）",
+    "提交，等审核（1–5 工作日，第三方可能电话核实）",
+    {v:"验收：账号出现「已认证」标识，主体 = 公司全称"},
+  ]},
+  {tag:"B", title:"公司 AppID 获取 / 确认", items:[
+    "mp.weixin.qq.com 进入「小程序」（无则「创建小程序」：名称=耕读社、类目=社区/电商/生活服务）",
+    "进入小程序 →「设置」→「开发设置」→ 复制 AppID（<code>wx</code> 开头 18 位）",
+    "确认「主体信息」= 公司全称 + 微信认证：已认证",
+    "同页「获取 AppSecret」（管理员扫码），记下备用",
+    "配置服务器域名（request / uploadFile / downloadFile 合法域名）→ 填 CloudBase 网关：<br/><code>https://gds-miniapp-d8g2147h6dc3668fe.api.tcloudbasegateway.com</code>",
+    {v:"验收：拿到 AppID + 主体已认证（迁移场景：个人号转公司主体需账号迁移，建议直接公司新注册）"},
+  ]},
+  {tag:"C", title:"微信支付商户号（pay.weixin.qq.com）", items:[
+    "前置：A、B 完成，公司 AppID 在手",
+    "mp 内该小程序 →「微信支付」→「成为商家 / 申请接入」（或直登 pay.weixin.qq.com 同企业账号）",
+    "填商户资料：商户名（=执照全称）、执照、法人身份证、对公结算户",
+    "提交，等审核（1–3 工作日，可能法人扫脸/对公打款核实）",
+    {q:"登商户平台 →「账户中心」→「API 安全」：", sub:[
+      "设 APIv3 密钥（32 位，自己保存，只设不回显）",
+      "申请 API 证书，下载证书 + 记下证书序列号 serialNo，妥善保管私钥 apiclient_key.pem",
+    ]},
+    "「产品中心」确认 JSAPI 支付已开通（小程序支付走 JSAPI）",
+    "「AppID 账号管理」→「关联 AppID」→ 填 B 的 AppID → 小程序端确认授权",
+    "支付通知地址（回调）先空着，等 CloudBase 部署 payNotify 后由 AI 给公网地址再回填",
+    {v:"验收：mchId + serialNo + APIv3Key + 证书私钥齐全，AppID 已关联"},
+  ]},
+  {tag:"回传", title:"回传 AI（代码侧接手）", items:[
+    "公司 AppID（wx 开头 18 位）",
+    "商户号 mchId + 证书序列号 + APIv3Key + 证书私钥（敏感项走 CloudBase 控制台填，或私发 AI 写进云函数环境变量，绝不入库）",
+  ]},
+];
+
+const KEY = "gds_zizhi_checklist_v1";
+let state = {};
+try{ state = JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){ state = {}; }
+
+let uid = 0;
+const idOf = (sec, i) => "s"+sec+"_"+i;
+
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  let total=0, done=0;
+  DATA.forEach((sec, si)=>{
+    const sec_el = document.createElement("div");
+    sec_el.className = "section";
+    const head = document.createElement("div");
+    head.className = "sec-head";
+    head.innerHTML = `<span class="tag">${sec.tag}</span><span class="ttl">${sec.title}</span><span class="cnt" id="cnt_${si}"></span>`;
+    sec_el.appendChild(head);
+
+    sec.items.forEach((it, ii)=>{
+      if(typeof it === "object" && it.q){
+        // 带子项的分组
+        const g = document.createElement("div");
+        g.className = "item";
+        g.innerHTML = `<div class="box"></div><div class="txt">${it.q}</div>`;
+        sec_el.appendChild(g);
+        it.sub.forEach((s, k)=>{
+          const sid = idOf(si, ii+"_"+k);
+          total++;
+          const row = document.createElement("div");
+          row.className = "item sub" + (state[sid]?" done":"");
+          row.innerHTML = `<div class="box"></div><div class="txt">${s}</div>`;
+          row.onclick = ()=>toggle(sid, row);
+          sec_el.appendChild(row);
+          if(state[sid]) done++;
+        });
+      } else if(typeof it === "object" && it.v){
+        const row = document.createElement("div");
+        row.className = "section verify";
+        const v = document.createElement("div");
+        v.className = "sec-head";
+        v.innerHTML = `<span class="tag">✔</span><span class="ttl" style="font-size:14px">${it.v}</span>`;
+        row.appendChild(v);
+        sec_el.appendChild(row);
+      } else {
+        const sid = idOf(si, ii);
+        total++;
+        const row = document.createElement("div");
+        row.className = "item" + (state[sid]?" done":"");
+        row.innerHTML = `<div class="box"></div><div class="txt">${it}</div>`;
+        row.onclick = ()=>toggle(sid, row);
+        sec_el.appendChild(row);
+        if(state[sid]) done++;
+      }
+    });
+    app.appendChild(sec_el);
+    const c = document.getElementById("cnt_"+si);
+    if(c) c.textContent = "";
+  });
+  const pct = total? Math.round(done/total*100):0;
+  document.getElementById("bar").style.width = pct+"%";
+  document.getElementById("pct").textContent = pct+"% · "+done+"/"+total;
+}
+
+function toggle(sid, row){
+  state[sid] = !state[sid];
+  if(state[sid]) row.classList.add("done"); else row.classList.remove("done");
+  localStorage.setItem(KEY, JSON.stringify(state));
+  render();
+}
+
+document.getElementById("reset").onclick = ()=>{
+  if(confirm("确定清空本机所有勾选进度？")){
+    state = {}; localStorage.removeItem(KEY); render();
+  }
+};
+
+render();
+</script>
+</body>
+</html>

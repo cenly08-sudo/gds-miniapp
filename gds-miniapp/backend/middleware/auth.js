@@ -2,29 +2,46 @@
  * 鉴权中间件
  * - 解析 Authorization: Bearer xxx
  * - 写入 req.user = { id, role, openid }
- * - 注意：骨架期前端永远会带「mock token」，我们用 DEFAULT_OPENID 兜底
- *   真实环境改成：必须带 token，token 无效时返回 401
+ *
+ * 口径（已切生产）：**必须带有效 token**，token 缺失 / 非法 / 过期 / 用户不存在 → 401。
+ * 前端进入 App 即 silentLogin（POST /users/login 拿 token），此后所有请求都带
+ * `Authorization: Bearer <token>`，因此该口径不需要前端做任何改动。
+ *
+ * ⚠️ 本地调试若确实需要「无 token 也能访问」，显式设 AUTH_DEV_FALLBACK=1 打开兜底
+ *    （会回落成 DEFAULT_OPENID 用户）。该开关默认关闭，生产环境严禁开启。
  */
 const { verify } = require('../utils/jwt')
 const db = require('../db')
+
+/** 本地调试兜底开关（默认关闭；生产严禁开启） */
+const DEV_FALLBACK = process.env.AUTH_DEV_FALLBACK === '1'
+const FALLBACK_OPENID = process.env.DEFAULT_OPENID || 'u1000'
+
+function unauthorized(res, message) {
+  return res.status(401).json({ code: 401, message })
+}
 
 function auth(req, res, next) {
   const authHeader = req.headers.authorization || ''
   const token = authHeader.replace(/^Bearer\s+/i, '').trim()
 
-  let payload = token ? verify(token) : null
+  const payload = token ? verify(token) : null
 
-  // 骨架期：token 无效或缺失时，用 DEFAULT_OPENID 兜底
-  if (!payload) {
-    const openid = process.env.DEFAULT_OPENID || 'u1000'
-    const user = db.prepare('SELECT * FROM users WHERE openid = ? OR id = ?').get(openid, openid)
-    if (!user) return res.status(401).json({ code: 401, message: '用户不存在' })
-    req.user = rowToUser(user)
-    return next()
+  // token 缺失 / 非法 / 过期
+  if (!payload || !payload.id) {
+    if (DEV_FALLBACK) {
+      const row = db.prepare('SELECT * FROM users WHERE openid = ? OR id = ?').get(FALLBACK_OPENID, FALLBACK_OPENID)
+      if (row) {
+        req.user = rowToUser(row)
+        return next()
+      }
+    }
+    return unauthorized(res, token ? '登录状态已失效，请重新进入' : '未登录')
   }
 
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id)
-  if (!user) return res.status(401).json({ code: 401, message: '用户不存在' })
+  if (!user) return unauthorized(res, '用户不存在或已注销')
+
   req.user = rowToUser(user)
   next()
 }
@@ -62,4 +79,21 @@ function safeJSON(s, fallback) {
   try { return JSON.parse(s) } catch (e) { return fallback }
 }
 
-module.exports = { auth, rowToUser }
+/**
+ * 角色守卫（工厂）
+ * 用法：router.get('/xxx', auth, requireRole('admin'), handler)
+ * 必须挂在 auth 之后 —— 依赖 auth 写入的 req.user
+ */
+function requireRole(...roles) {
+  return function (req, res, next) {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ code: 403, message: `需要 ${roles.join(' / ')} 权限` })
+    }
+    next()
+  }
+}
+
+/** admin 专用守卫（= requireRole('admin')），后台路由与人工复核接口共用 */
+const adminOnly = requireRole('admin')
+
+module.exports = { auth, rowToUser, requireRole, adminOnly }
