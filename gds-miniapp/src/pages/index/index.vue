@@ -65,8 +65,8 @@
       </view>
       <gds-empty v-else icon="🌾" text="广场还没内容，去发第一帖吧" btn-text="去发帖" @action="goPostEdit" />
 
-      <!-- 药食同源推荐 -->
-      <gds-section-title title="药食同源 · 精选" sub="亳州产地 / 勤邦检测" :more="true" @more="goFoods" />
+      <!-- 初级农产品推荐 -->
+      <gds-section-title title="道地食养 · 精选" sub="亳州产地 / 勤邦检测" :more="true" @more="goFoods" />
       <scroll-view scroll-x class="hscroll" :show-scrollbar="false">
         <view class="hscroll-inner">
           <view v-for="f in foods" :key="f.id" class="food-card" @tap="goFoodDetail(f)">
@@ -135,7 +135,7 @@ const yards = ref([])
 const modules = [
   { key: 'space', name: '我的空间', desc: '发帖 · 背景音乐', icon: '🌱', bg: '#e8f0ea', type: 'tab', url: '/pages/space/space' },
   { key: 'plaza', name: '耕读广场', desc: '优质内容聚合', icon: '🏞️', bg: '#f7f0e0', type: 'tab', url: '/pages/plaza/plaza' },
-  { key: 'food', name: '健康食材', desc: '供港 · 药食同源', icon: '🌾', bg: '#eef4ee', type: 'tab', url: '/pages/food/index/food-index' },
+  { key: 'food', name: '健康食材', desc: '供港 · 道地食材', icon: '🌾', bg: '#eef4ee', type: 'tab', url: '/pages/food/index/food-index' },
   { key: 'yard', name: '耕读小院', desc: '乡村院子预定', icon: '🏡', bg: '#f0eae2', type: 'tab', url: '/pages/yard/index/yard-index' },
 ]
 

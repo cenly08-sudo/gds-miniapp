@@ -7,7 +7,7 @@
         <input
           class="s-input"
           v-model="keyword"
-          placeholder="搜药食同源 / 供港食材"
+          placeholder="搜初级农产品 / 供港食材"
           confirm-type="search"
           @confirm="onSearch"
         />
@@ -187,7 +187,7 @@ onReachBottom(() => {
 })
 
 onShareAppMessage(() => ({
-  title: '耕读社 · 健康食材 · 供港标准 · 药食同源',
+  title: '耕读社 · 健康食材 · 供港标准 · 初级农产品',
   path: '/pages/food/index/food-index',
 }))
 </script>

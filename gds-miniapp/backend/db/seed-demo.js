@@ -7,8 +7,8 @@
  * 本文件补齐三样（与 src/mock 的测试期内容一一对应）：
  *   1) 帖子：18 条，其中 12 条作者是 u1000（大卫哥哥）—— 直接喂「我的空间 · 我的帖子」；
  *      6 条挂 linked_yard_id，即「院子贴」（p2001–p2004、p2006、p2005→y4010）。
- *   2) 小院：1 个「亳州药圃小院」（y4010），给药食同源那条院子贴一个真实落点。
- *   3) 食材：23 条 —— 药食同源 12 条 + 供港食品 4 条 + 时令生鲜 4 条 + 五谷杂粮 3 条。
+ *   2) 小院：1 个「亳州药圃小院」（y4010），给初级农产品那条院子贴一个真实落点。
+ *   3) 食材：23 条 —— 初级农产品 12 条 + 供港食品 4 条 + 时令生鲜 4 条 + 五谷杂粮 3 条。
  *   4) 图片一律用前端随包分发的本地图（/static/...），离线也不会白图。
  *
  * 独立运行：node db/seed-demo.js
@@ -69,7 +69,7 @@ const posts = [
   {
     id: 'p2005', user_id: 'u1000', author_name: '大卫哥哥', author_avatar: ph(7),
     title: '亳州药圃小院：第一次分清白芍和赤芍', topic_key: 'jiankang',
-    content: '在小院跟着老师傅认了两天药材，最直接的收获是把白芍和赤芍分开了——一个偏养血，一个偏清热，切片颜色也不一样。\n顺便见识了药材仓储：控温控湿、防虫熏蒸都有记录，不是网上说的"随便堆"。\n药食同源的门槛，一半在选，一半在存。',
+    content: '在小院跟着老师傅认了两天药材，最直接的收获是把白芍和赤芍分开了——一个偏养血，一个偏清热，切片颜色也不一样。\n顺便见识了药材仓储：控温控湿、防虫熏蒸都有记录，不是网上说的"随便堆"。\n初级农产品的门槛，一半在选，一半在存。',
     images: JSON.stringify([P('herb-herbs'), P('herb-oriental'), P('herb-honey')]),
     likes: 94, shares: 8, views: 780, comments: 19, linked_goods_id: 'f3003', linked_yard_id: 'y4010',
     created_at: now - 4 * DAY,
@@ -92,8 +92,8 @@ const posts = [
   },
   {
     id: 'p2008', user_id: 'u1000', author_name: '大卫哥哥', author_avatar: ph(7),
-    title: '药食同源不是药，第一件事是把量吃对', topic_key: 'jiankang',
-    content: '后台被问最多的问题："这个能治什么？"\n我的回答一直是：药食同源是食材，不是药，别指望它治病；能做的是把日常饮食调顺。\n第一件事是量。黄芪一天 5–10 克足够，起步 5 克；连着喝两周停三五天。\n第二件事是体质。怕冷和容易上火的人，同一样东西的吃法完全相反。\n有慢性病、在服药的，先问医生。',
+    title: '初级农产品不是药，第一件事是把量吃对', topic_key: 'jiankang',
+    content: '后台被问最多的问题："这个能治什么？"\n我的回答一直是：初级农产品是食材，不是药，别指望它治病；能做的是把日常饮食调顺。\n第一件事是量。黄芪一天 5–10 克足够，起步 5 克；连着喝两周停三五天。\n第二件事是体质。怕冷和容易上火的人，同一样东西的吃法完全相反。\n有慢性病、在服药的，先问医生。',
     images: JSON.stringify([P('herb-herbs'), P('herb-goji')]),
     likes: 143, shares: 22, views: 1660, comments: 27, linked_goods_id: 'f3005', linked_yard_id: '',
     created_at: now - 30 * HOUR,
@@ -202,7 +202,7 @@ const yards = [
     id: 'y4010', name: '亳州药圃小院', type: 'country', city: '安徽·亳州', area: '谯城区',
     cover: P('herb-herbs'),
     images: JSON.stringify([P('herb-herbs'), P('herb-oriental'), P('herb-honey'), P('herb-juhua'), P('herb-goji'), P('herb-yam-soup')]),
-    tags: JSON.stringify(['药食同源', '药圃', '认药材']),
+    tags: JSON.stringify(['初级农产品', '药圃', '认药材']),
     price_week: 480000, price_month: 1680000, price_year: 16800000,
     owner_type: '园主', owner_id: 'u1000',
     copy: '前院晒药、后院种圃。跟着老师傅认药材，春天来最好。',
@@ -229,10 +229,10 @@ const cert = (no, items, date) => ({
 })
 
 const foods = [
-  // ---------- 药食同源 12 条 ----------
+  // ---------- 初级农产品 12 条 ----------
   { id: 'f5001', name: '内蒙武川黄芪片', category: 'yaoshi', price: 4600, origin_price: 5900, unit: '袋', stock: 900,
     origin: '内蒙古·武川', spec: '250g / 袋', cover: P('herb-herbs'),
-    images: JSON.stringify([P('herb-herbs'), P('herb-oriental')]), tags: JSON.stringify(['药食同源', '斜切片', '无硫']),
+    images: JSON.stringify([P('herb-herbs'), P('herb-oriental')]), tags: JSON.stringify(['初级农产品', '斜切片', '无硫']),
     ...cert('KB-2026-5001', '二氧化硫/重金属', '2026-09-10'),
     skus: JSON.stringify([{ id: 'f5001-s1', name: '250g 袋装', price: 4600, stock: 900 }]),
     is_group: 1, group_price: 4200, group_min: 3, share_rebate_rate: 0.10,
@@ -240,7 +240,7 @@ const foods = [
     created_at: now - 12 * DAY },
   { id: 'f5002', name: '甘肃岷县当归片', category: 'yaoshi', price: 5800, origin_price: 7200, unit: '袋', stock: 760,
     origin: '甘肃·岷县', spec: '250g / 袋', cover: P('herb-oriental'),
-    images: JSON.stringify([P('herb-oriental'), P('herb-herbs')]), tags: JSON.stringify(['药食同源', '道地产区', '全归头']),
+    images: JSON.stringify([P('herb-oriental'), P('herb-herbs')]), tags: JSON.stringify(['初级农产品', '道地产区', '全归头']),
     ...cert('KB-2026-5002', '二氧化硫/重金属/农残', '2026-09-12'),
     skus: JSON.stringify([{ id: 'f5002-s1', name: '250g 袋装', price: 5800, stock: 760 }]),
     is_group: 0, group_price: 0, group_min: 0, share_rebate_rate: 0.08,
@@ -248,7 +248,7 @@ const foods = [
     created_at: now - 12 * DAY },
   { id: 'f5003', name: '亳州茯苓丁', category: 'yaoshi', price: 3200, origin_price: 4000, unit: '袋', stock: 1200,
     origin: '安徽·亳州', spec: '300g / 袋', cover: P('herb-herbs'),
-    images: JSON.stringify([P('herb-herbs'), P('herb-honey')]), tags: JSON.stringify(['药食同源', '手工切丁', '洁白无硫']),
+    images: JSON.stringify([P('herb-herbs'), P('herb-honey')]), tags: JSON.stringify(['初级农产品', '手工切丁', '洁白无硫']),
     ...cert('KB-2026-5003', '二氧化硫/重金属', '2026-09-14'),
     skus: JSON.stringify([{ id: 'f5003-s1', name: '300g 袋装', price: 3200, stock: 1200 }]),
     is_group: 1, group_price: 2900, group_min: 2, share_rebate_rate: 0.10,
@@ -256,7 +256,7 @@ const foods = [
     created_at: now - 11 * DAY },
   { id: 'f5004', name: '亳州芡实（鸡头米）', category: 'yaoshi', price: 6600, origin_price: 8200, unit: '罐', stock: 520,
     origin: '安徽·亳州', spec: '500g / 罐', cover: P('grain-seeds'),
-    images: JSON.stringify([P('grain-seeds'), P('grain-mix')]), tags: JSON.stringify(['药食同源', '整粒', '秋采']),
+    images: JSON.stringify([P('grain-seeds'), P('grain-mix')]), tags: JSON.stringify(['初级农产品', '整粒', '秋采']),
     ...cert('KB-2026-5004', '黄曲霉毒素/重金属', '2026-09-16'),
     skus: JSON.stringify([{ id: 'f5004-s1', name: '500g 罐装', price: 6600, stock: 520 }]),
     is_group: 0, group_price: 0, group_min: 0, share_rebate_rate: 0.12,
@@ -264,7 +264,7 @@ const foods = [
     created_at: now - 11 * DAY },
   { id: 'f5005', name: '宁夏中宁枸杞（头茬特级）', category: 'yaoshi', price: 5200, origin_price: 6800, unit: '袋', stock: 1500,
     origin: '宁夏·中宁', spec: '250g / 袋', cover: P('herb-goji'),
-    images: JSON.stringify([P('herb-goji'), P('herb-goji-tea')]), tags: JSON.stringify(['药食同源', '头茬果', '免洗即食']),
+    images: JSON.stringify([P('herb-goji'), P('herb-goji-tea')]), tags: JSON.stringify(['初级农产品', '头茬果', '免洗即食']),
     ...cert('KB-2026-5005', '二氧化硫/农残/重金属', '2026-09-18'),
     skus: JSON.stringify([{ id: 'f5005-s1', name: '250g 袋装', price: 5200, stock: 900 }, { id: 'f5005-s2', name: '500g 家庭装', price: 9600, stock: 600 }]),
     is_group: 1, group_price: 4800, group_min: 3, share_rebate_rate: 0.10,
@@ -272,7 +272,7 @@ const foods = [
     created_at: now - 10 * DAY },
   { id: 'f5006', name: '新疆若羌灰枣', category: 'yaoshi', price: 3800, origin_price: 4800, unit: '袋', stock: 1100,
     origin: '新疆·若羌', spec: '500g / 袋', cover: P('grain-mix'),
-    images: JSON.stringify([P('grain-mix'), P('grain-seeds')]), tags: JSON.stringify(['药食同源', '自然吊干', '皮薄核小']),
+    images: JSON.stringify([P('grain-mix'), P('grain-seeds')]), tags: JSON.stringify(['初级农产品', '自然吊干', '皮薄核小']),
     ...cert('KB-2026-5006', '农残/重金属', '2026-09-19'),
     skus: JSON.stringify([{ id: 'f5006-s1', name: '500g 袋装', price: 3800, stock: 1100 }]),
     is_group: 0, group_price: 0, group_min: 0, share_rebate_rate: 0.10,
@@ -280,7 +280,7 @@ const foods = [
     created_at: now - 10 * DAY },
   { id: 'f5007', name: '新会陈皮（三年陈）', category: 'yaoshi', price: 8800, origin_price: 10800, unit: '罐', stock: 420,
     origin: '广东·江门新会', spec: '200g / 罐', cover: P('herb-honey2'),
-    images: JSON.stringify([P('herb-honey2'), P('herb-juhua')]), tags: JSON.stringify(['药食同源', '三年陈', '干仓储存']),
+    images: JSON.stringify([P('herb-honey2'), P('herb-juhua')]), tags: JSON.stringify(['初级农产品', '三年陈', '干仓储存']),
     ...cert('KB-2026-5007', '黄曲霉毒素/二氧化硫', '2026-09-20'),
     skus: JSON.stringify([{ id: 'f5007-s1', name: '200g 罐装', price: 8800, stock: 420 }]),
     is_group: 0, group_price: 0, group_min: 0, share_rebate_rate: 0.12,
@@ -288,7 +288,7 @@ const foods = [
     created_at: now - 9 * DAY },
   { id: 'f5008', name: '亳州贡菊', category: 'yaoshi', price: 4200, origin_price: 5200, unit: '罐', stock: 800,
     origin: '安徽·亳州', spec: '50g / 罐', cover: P('herb-juhua'),
-    images: JSON.stringify([P('herb-juhua'), P('herb-juhua-tea')]), tags: JSON.stringify(['药食同源', '朵大瓣厚', '无硫']),
+    images: JSON.stringify([P('herb-juhua'), P('herb-juhua-tea')]), tags: JSON.stringify(['初级农产品', '朵大瓣厚', '无硫']),
     ...cert('KB-2026-5008', '二氧化硫/重金属', '2026-09-21'),
     skus: JSON.stringify([{ id: 'f5008-s1', name: '50g 罐装', price: 4200, stock: 800 }]),
     is_group: 1, group_price: 3900, group_min: 2, share_rebate_rate: 0.10,
@@ -296,7 +296,7 @@ const foods = [
     created_at: now - 9 * DAY },
   { id: 'f5009', name: '广西桂圆肉（无核）', category: 'yaoshi', price: 5600, origin_price: 7000, unit: '罐', stock: 660,
     origin: '广西·玉林', spec: '400g / 罐', cover: P('herb-honey'),
-    images: JSON.stringify([P('herb-honey'), P('herb-honey2')]), tags: JSON.stringify(['药食同源', '无核', '低温烘干']),
+    images: JSON.stringify([P('herb-honey'), P('herb-honey2')]), tags: JSON.stringify(['初级农产品', '无核', '低温烘干']),
     ...cert('KB-2026-5009', '二氧化硫/重金属', '2026-09-22'),
     skus: JSON.stringify([{ id: 'f5009-s1', name: '400g 罐装', price: 5600, stock: 660 }]),
     is_group: 0, group_price: 0, group_min: 0, share_rebate_rate: 0.10,
@@ -304,7 +304,7 @@ const foods = [
     created_at: now - 8 * DAY },
   { id: 'f5010', name: '云南文山三七粉（超细）', category: 'yaoshi', price: 12800, origin_price: 15800, unit: '罐', stock: 380,
     origin: '云南·文山', spec: '120g / 罐', cover: P('herb-oriental'),
-    images: JSON.stringify([P('herb-oriental'), P('herb-herbs')]), tags: JSON.stringify(['药食同源', '超微粉', '可溯源']),
+    images: JSON.stringify([P('herb-oriental'), P('herb-herbs')]), tags: JSON.stringify(['初级农产品', '超微粉', '可溯源']),
     ...cert('KB-2026-5010', '重金属/农残/二氧化硫', '2026-09-23'),
     skus: JSON.stringify([{ id: 'f5010-s1', name: '120g 罐装', price: 12800, stock: 380 }]),
     is_group: 1, group_price: 11800, group_min: 2, share_rebate_rate: 0.15,
@@ -312,7 +312,7 @@ const foods = [
     created_at: now - 8 * DAY },
   { id: 'f5011', name: '亳州黑芝麻（熟）', category: 'yaoshi', price: 2800, origin_price: 3600, unit: '袋', stock: 1400,
     origin: '安徽·亳州', spec: '500g / 袋', cover: P('grain-seeds'),
-    images: JSON.stringify([P('grain-seeds'), P('grain-millet')]), tags: JSON.stringify(['药食同源', '九蒸九晒', '即食']),
+    images: JSON.stringify([P('grain-seeds'), P('grain-millet')]), tags: JSON.stringify(['初级农产品', '九蒸九晒', '即食']),
     ...cert('KB-2026-5011', '黄曲霉毒素/重金属', '2026-09-24'),
     skus: JSON.stringify([{ id: 'f5011-s1', name: '500g 袋装', price: 2800, stock: 1400 }]),
     is_group: 1, group_price: 2600, group_min: 2, share_rebate_rate: 0.08,
@@ -320,7 +320,7 @@ const foods = [
     created_at: now - 7 * DAY },
   { id: 'f5012', name: '亳州桑葚干', category: 'yaoshi', price: 3400, origin_price: 4400, unit: '袋', stock: 880,
     origin: '安徽·亳州', spec: '250g / 袋', cover: P('herb-rose-dry'),
-    images: JSON.stringify([P('herb-rose-dry'), P('herb-rose-cup')]), tags: JSON.stringify(['药食同源', '无添加糖', '自然晾晒']),
+    images: JSON.stringify([P('herb-rose-dry'), P('herb-rose-cup')]), tags: JSON.stringify(['初级农产品', '无添加糖', '自然晾晒']),
     ...cert('KB-2026-5012', '二氧化硫/重金属', '2026-09-25'),
     skus: JSON.stringify([{ id: 'f5012-s1', name: '250g 袋装', price: 3400, stock: 880 }]),
     is_group: 0, group_price: 0, group_min: 0, share_rebate_rate: 0.10,

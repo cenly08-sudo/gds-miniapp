@@ -27,7 +27,7 @@ export const PLAZA_THRESHOLD = 10
 export const FOOD_CATEGORIES = [
   { key: 'all', name: '全部' },
   { key: 'gonggang', name: '供港食品' },
-  { key: 'yaoshi', name: '药食同源' },
+  { key: 'yaoshi', name: '初级农产品' },
   { key: 'fresh', name: '时令生鲜' },
   { key: 'grain', name: '五谷杂粮' },
 ]

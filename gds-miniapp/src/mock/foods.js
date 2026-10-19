@@ -9,7 +9,7 @@
  *  - shareRebateRate: 商家自定义让利比例（0-1，0.10 = 10%）。邀请者提成 = rate × 30%。
  *    不设置或为 0 → 分享奖励 = 0（依用户需求）。
  *
- * ⚠️ 真实环境：需灌入「107 种药食同源食材」全量数据（亳州产地 + 勤邦检测报告），此处仅为演示样例。
+ * ⚠️ 真实环境：需灌入「107 种初级农产品食材」全量数据（亳州产地 + 勤邦检测报告），此处仅为演示样例。
  */
 
 // 本地占位图池（随包拷贝，模拟器/真机稳定可见；正式接入后替换为自家 CDN）
@@ -58,7 +58,7 @@ export default [
     origin: '安徽·亳州',
     spec: '80g / 罐',
     images: [img('food-juhua1'), img('food-juhua2')],
-    tags: ['道地产区', '药食同源', '无硫熏'],
+    tags: ['道地产区', '初级农产品', '无硫熏'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-0722', items: '二氧化硫 / 重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-0722', date: '2026-07-22', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -68,7 +68,7 @@ export default [
       { id: 'f3002-s2', name: '160g 礼罐', price: 7200, stock: 300 },
     ],
     isGroup: false,
-    desc: '亳州道地胎菊，朵形完整、汤色清亮。药食同源目录品种，日常代茶饮。',
+    desc: '亳州道地胎菊，朵形完整、汤色清亮。传统食养品种，日常代茶饮。',
   },
   {
     id: 'f3003',
@@ -82,7 +82,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-baishao1'), img('food-baishao2')],
-    tags: ['道地产区', '药食同源'],
+    tags: ['道地产区', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-0715', items: '水分 / 浸出物 / 二氧化硫' },
     reports: [
       { title: '水分/浸出物/二氧化硫', org: '勤邦检测', reportNo: 'KB-2026-0715', date: '2026-07-15', result: '合格', items: '水分/水溶性浸出物/二氧化硫残留' },
@@ -92,7 +92,7 @@ export default [
       { id: 'f3003-s2', name: '500g 家庭装', price: 10800, stock: 180 },
     ],
     isGroup: false,
-    desc: '亳州白芍切片，粉性足。药食同源目录品种，煮水、炖汤皆可。',
+    desc: '亳州白芍切片，粉性足。传统食养品种，煮水、炖汤皆可。',
   },
   {
     id: 'f3004',
@@ -106,7 +106,7 @@ export default [
     origin: '宁夏·中宁',
     spec: '250g / 袋',
     images: [img('food-gouqi1'), img('food-gouqi2')],
-    tags: ['头茬果', '药食同源', '无添加'],
+    tags: ['头茬果', '初级农产品', '无添加'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-0688', items: '农残 / 二氧化硫' },
     reports: [
       { title: '农残与二氧化硫', org: '勤邦检测', reportNo: 'KB-2026-0688', date: '2026-06-28', result: '合格', items: '有机磷农残/二氧化硫残留' },
@@ -118,11 +118,11 @@ export default [
     groupPrice: 3900,
     groupMin: 5,
     shareRebateRate: 0.12, // 宁夏枸杞：商家让利 12%，邀请者提成 3.6%
-    desc: '中宁头茬枸杞，颗粒饱满，干嚼微甜。药食同源目录品种。',
+    desc: '中宁头茬枸杞，颗粒饱满，干嚼微甜。传统食养品种。',
   },
   {
     id: 'f3005',
-    name: '药食同源 · 四季食养礼盒',
+    name: '道地食养 · 四季食养礼盒',
     category: 'yaoshi',
     price: 19800,
     originPrice: 25800,
@@ -182,7 +182,7 @@ export default [
     origin: '山东·菏泽',
     spec: '5 斤 / 箱',
     images: [img('food-shanyao1'), img('food-shanyao2')],
-    tags: ['药食同源', '垆土种植'],
+    tags: ['初级农产品', '垆土种植'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-0790', items: '农残 / 重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-0790', date: '2026-07-30', result: '合格', items: '有机磷农残/铅/镉' },
@@ -191,7 +191,7 @@ export default [
       { id: 'f3007-s1', name: '5 斤箱装', price: 4800, stock: 260 },
     ],
     isGroup: false,
-    desc: '垆土铁棍山药，粉糯拉丝。药食同源目录品种，蒸煮炖汤皆宜。',
+    desc: '垆土铁棍山药，粉糯拉丝。传统食养品种，蒸煮炖汤皆宜。',
   },
   {
     id: 'f3008',
@@ -219,7 +219,7 @@ export default [
     shareRebateRate: 0.08, // 五谷杂粮组合：商家让利 8%，邀请者提成 2.4%
     desc: '红豆、薏米、黑米、燕麦、糙米，五种粗粮一次配齐。',
   },
-// ===== 107 种药食同源（gen-107-foods 生成，可重跑） =====
+// ===== 107 种初级农产品（gen-107-foods 生成，可重跑） =====
   {
     id: 'f4101',
     name: '丁香',
@@ -303,7 +303,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4104a'), img('food-yf4104b')],
-    tags: ['道地产区', '药食同源', '人工筛选'],
+    tags: ['道地产区', '初级农产品', '人工筛选'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4104', items: '农残 33 项/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4104', date: '2026-09-21', result: '合格', items: '农残 33 项/重金属' },
@@ -326,7 +326,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4105a'), img('food-yf4105b')],
-    tags: ['基地直供', '头茬新货', '药食同源'],
+    tags: ['基地直供', '头茬新货', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4105', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4105', date: '2026-09-09', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -464,7 +464,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4111a'), img('food-yf4111b')],
-    tags: ['人工筛选', '基地直供', '药食同源'],
+    tags: ['人工筛选', '基地直供', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4111', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4111', date: '2026-09-18', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -510,7 +510,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4113a'), img('food-yf4113b')],
-    tags: ['药食同源', '道地产区', '头茬新货'],
+    tags: ['初级农产品', '道地产区', '头茬新货'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4113', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4113', date: '2026-07-09', result: '合格', items: '农残 33 项/重金属' },
@@ -556,7 +556,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4115a'), img('food-yf4115b')],
-    tags: ['检测报告齐全', '药食同源', '人工筛选'],
+    tags: ['检测报告齐全', '初级农产品', '人工筛选'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4115', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4115', date: '2026-09-08', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -579,7 +579,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4116a'), img('food-yf4116b')],
-    tags: ['检测报告齐全', '药食同源', '人工筛选'],
+    tags: ['检测报告齐全', '初级农产品', '人工筛选'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4116', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4116', date: '2026-09-01', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -627,7 +627,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4118a'), img('food-yf4118b')],
-    tags: ['人工筛选', '药食同源', '检测报告齐全'],
+    tags: ['人工筛选', '初级农产品', '检测报告齐全'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4118', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4118', date: '2026-07-19', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -650,7 +650,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4119a'), img('food-yf4119b')],
-    tags: ['药食同源', '无硫熏', '检测报告齐全'],
+    tags: ['初级农产品', '无硫熏', '检测报告齐全'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4119', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4119', date: '2026-08-15', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -673,7 +673,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4120a'), img('food-yf4120b')],
-    tags: ['药食同源', '无硫熏', '道地产区'],
+    tags: ['初级农产品', '无硫熏', '道地产区'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4120', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4120', date: '2026-08-06', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -696,7 +696,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4121a'), img('food-yf4121b')],
-    tags: ['道地产区', '药食同源', '无硫熏'],
+    tags: ['道地产区', '初级农产品', '无硫熏'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4121', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4121', date: '2026-07-09', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -744,7 +744,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4123a'), img('food-yf4123b')],
-    tags: ['头茬新货', '药食同源', '基地直供'],
+    tags: ['头茬新货', '初级农产品', '基地直供'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4123', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4123', date: '2026-07-14', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -861,7 +861,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4128a'), img('food-yf4128b')],
-    tags: ['人工筛选', '基地直供', '药食同源'],
+    tags: ['人工筛选', '基地直供', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4128', items: '农残 33 项/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4128', date: '2026-06-22', result: '合格', items: '农残 33 项/重金属' },
@@ -907,7 +907,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4130a'), img('food-yf4130b')],
-    tags: ['无硫熏', '药食同源', '检测报告齐全'],
+    tags: ['无硫熏', '初级农产品', '检测报告齐全'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4130', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4130', date: '2026-08-15', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -953,7 +953,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4132a'), img('food-yf4132b')],
-    tags: ['头茬新货', '基地直供', '药食同源'],
+    tags: ['头茬新货', '基地直供', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4132', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4132', date: '2026-09-16', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -1024,7 +1024,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4135a'), img('food-yf4135b')],
-    tags: ['头茬新货', '无硫熏', '药食同源'],
+    tags: ['头茬新货', '无硫熏', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4135', items: '农残 33 项/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4135', date: '2026-08-18', result: '合格', items: '农残 33 项/重金属' },
@@ -1049,7 +1049,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4136a'), img('food-yf4136b')],
-    tags: ['检测报告齐全', '道地产区', '药食同源'],
+    tags: ['检测报告齐全', '道地产区', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4136', items: '农残 33 项/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4136', date: '2026-06-28', result: '合格', items: '农残 33 项/重金属' },
@@ -1095,7 +1095,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4138a'), img('food-yf4138b')],
-    tags: ['药食同源', '基地直供', '头茬新货'],
+    tags: ['初级农产品', '基地直供', '头茬新货'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4138', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4138', date: '2026-06-03', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -1143,7 +1143,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4140a'), img('food-yf4140b')],
-    tags: ['基地直供', '药食同源', '头茬新货'],
+    tags: ['基地直供', '初级农产品', '头茬新货'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4140', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4140', date: '2026-06-19', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -1166,7 +1166,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4141a'), img('food-yf4141b')],
-    tags: ['人工筛选', '药食同源', '无硫熏'],
+    tags: ['人工筛选', '初级农产品', '无硫熏'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4141', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4141', date: '2026-06-10', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -1212,7 +1212,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4143a'), img('food-yf4143b')],
-    tags: ['头茬新货', '检测报告齐全', '药食同源'],
+    tags: ['头茬新货', '检测报告齐全', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4143', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4143', date: '2026-08-20', result: '合格', items: '农残 33 项/重金属' },
@@ -1235,7 +1235,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4144a'), img('food-yf4144b')],
-    tags: ['无硫熏', '检测报告齐全', '药食同源'],
+    tags: ['无硫熏', '检测报告齐全', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4144', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4144', date: '2026-09-11', result: '合格', items: '农残 33 项/重金属' },
@@ -1283,7 +1283,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4146a'), img('food-yf4146b')],
-    tags: ['检测报告齐全', '头茬新货', '药食同源'],
+    tags: ['检测报告齐全', '头茬新货', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4146', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4146', date: '2026-08-16', result: '合格', items: '农残 33 项/重金属' },
@@ -1306,7 +1306,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4147a'), img('food-yf4147b')],
-    tags: ['头茬新货', '药食同源', '无硫熏'],
+    tags: ['头茬新货', '初级农产品', '无硫熏'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4147', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4147', date: '2026-07-07', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -1329,7 +1329,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4148a'), img('food-yf4148b')],
-    tags: ['药食同源', '无硫熏', '道地产区'],
+    tags: ['初级农产品', '无硫熏', '道地产区'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4148', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4148', date: '2026-07-09', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -1377,7 +1377,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4150a'), img('food-yf4150b')],
-    tags: ['无硫熏', '道地产区', '药食同源'],
+    tags: ['无硫熏', '道地产区', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4150', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4150', date: '2026-09-20', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -1446,7 +1446,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4153a'), img('food-yf4153b')],
-    tags: ['药食同源', '无硫熏', '人工筛选'],
+    tags: ['初级农产品', '无硫熏', '人工筛选'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4153', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4153', date: '2026-07-26', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -1588,7 +1588,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4159a'), img('food-yf4159b')],
-    tags: ['药食同源', '检测报告齐全', '无硫熏'],
+    tags: ['初级农产品', '检测报告齐全', '无硫熏'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4159', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4159', date: '2026-08-14', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -1611,7 +1611,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4160a'), img('food-yf4160b')],
-    tags: ['药食同源', '道地产区', '无硫熏'],
+    tags: ['初级农产品', '道地产区', '无硫熏'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4160', items: '农残 33 项/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4160', date: '2026-08-27', result: '合格', items: '农残 33 项/重金属' },
@@ -1659,7 +1659,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4162a'), img('food-yf4162b')],
-    tags: ['人工筛选', '头茬新货', '药食同源'],
+    tags: ['人工筛选', '头茬新货', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4162', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4162', date: '2026-07-17', result: '合格', items: '农残 33 项/重金属' },
@@ -1682,7 +1682,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4163a'), img('food-yf4163b')],
-    tags: ['药食同源', '道地产区', '检测报告齐全'],
+    tags: ['初级农产品', '道地产区', '检测报告齐全'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4163', items: '农残 33 项/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4163', date: '2026-09-21', result: '合格', items: '农残 33 项/重金属' },
@@ -1753,7 +1753,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4166a'), img('food-yf4166b')],
-    tags: ['药食同源', '人工筛选', '检测报告齐全'],
+    tags: ['初级农产品', '人工筛选', '检测报告齐全'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4166', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4166', date: '2026-09-09', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -1822,7 +1822,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4169a'), img('food-yf4169b')],
-    tags: ['人工筛选', '头茬新货', '药食同源'],
+    tags: ['人工筛选', '头茬新货', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4169', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4169', date: '2026-06-10', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -1845,7 +1845,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4170a'), img('food-yf4170b')],
-    tags: ['药食同源', '人工筛选', '基地直供'],
+    tags: ['初级农产品', '人工筛选', '基地直供'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4170', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4170', date: '2026-08-27', result: '合格', items: '农残 33 项/重金属' },
@@ -1891,7 +1891,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4172a'), img('food-yf4172b')],
-    tags: ['无硫熏', '道地产区', '药食同源'],
+    tags: ['无硫熏', '道地产区', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4172', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4172', date: '2026-08-20', result: '合格', items: '农残 33 项/重金属' },
@@ -1962,7 +1962,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4175a'), img('food-yf4175b')],
-    tags: ['药食同源', '道地产区', '检测报告齐全'],
+    tags: ['初级农产品', '道地产区', '检测报告齐全'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4175', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4175', date: '2026-07-21', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -1985,7 +1985,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4176a'), img('food-yf4176b')],
-    tags: ['基地直供', '药食同源', '人工筛选'],
+    tags: ['基地直供', '初级农产品', '人工筛选'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4176', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4176', date: '2026-08-25', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -2010,7 +2010,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4177a'), img('food-yf4177b')],
-    tags: ['人工筛选', '药食同源', '基地直供'],
+    tags: ['人工筛选', '初级农产品', '基地直供'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4177', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4177', date: '2026-07-09', result: '合格', items: '农残 33 项/重金属' },
@@ -2035,7 +2035,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4178a'), img('food-yf4178b')],
-    tags: ['药食同源', '基地直供', '道地产区'],
+    tags: ['初级农产品', '基地直供', '道地产区'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4178', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4178', date: '2026-08-15', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -2083,7 +2083,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4180a'), img('food-yf4180b')],
-    tags: ['人工筛选', '基地直供', '药食同源'],
+    tags: ['人工筛选', '基地直供', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4180', items: '农残 33 项/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4180', date: '2026-07-14', result: '合格', items: '农残 33 项/重金属' },
@@ -2106,7 +2106,7 @@ export default [
     origin: '安徽·亳州',
     spec: '100g / 罐',
     images: [img('food-yf4181a'), img('food-yf4181b')],
-    tags: ['药食同源', '头茬新货', '检测报告齐全'],
+    tags: ['初级农产品', '头茬新货', '检测报告齐全'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4181', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4181', date: '2026-06-03', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -2200,7 +2200,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-yf4185a'), img('food-yf4185b')],
-    tags: ['检测报告齐全', '无硫熏', '药食同源'],
+    tags: ['检测报告齐全', '无硫熏', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4185', items: '农残 33 项/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4185', date: '2026-08-25', result: '合格', items: '农残 33 项/重金属' },
@@ -2271,7 +2271,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-yf4188a'), img('food-yf4188b')],
-    tags: ['药食同源', '基地直供', '头茬新货'],
+    tags: ['初级农产品', '基地直供', '头茬新货'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4188', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4188', date: '2026-06-13', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -2341,7 +2341,7 @@ export default [
     origin: '安徽·亳州',
     spec: '150g / 盒',
     images: [img('food-yf4191a'), img('food-yf4191b')],
-    tags: ['无硫熏', '药食同源', '头茬新货'],
+    tags: ['无硫熏', '初级农产品', '头茬新货'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4191', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-4191', date: '2026-06-06', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -2412,7 +2412,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 罐',
     images: [img('food-yf4194a'), img('food-yf4194b')],
-    tags: ['道地产区', '药食同源', '检测报告齐全'],
+    tags: ['道地产区', '初级农产品', '检测报告齐全'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4194', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4194', date: '2026-07-12', result: '合格', items: '农残 33 项/重金属' },
@@ -2461,7 +2461,7 @@ export default [
     origin: '安徽·亳州',
     spec: '150g / 盒',
     images: [img('food-yf4196a'), img('food-yf4196b')],
-    tags: ['无硫熏', '药食同源', '基地直供'],
+    tags: ['无硫熏', '初级农产品', '基地直供'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4196', items: '二氧化硫/铅/镉/砷/汞' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4196', date: '2026-09-17', result: '合格', items: '二氧化硫/铅/镉/砷/汞' },
@@ -2509,7 +2509,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 罐',
     images: [img('food-yf4198a'), img('food-yf4198b')],
-    tags: ['头茬新货', '人工筛选', '药食同源'],
+    tags: ['头茬新货', '人工筛选', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4198', items: '农残 33 项/重金属' },
     reports: [
       { title: '二氧化硫与霉菌毒素', org: '勤邦检测', reportNo: 'KB-2026-4198', date: '2026-08-25', result: '合格', items: '农残 33 项/重金属' },
@@ -2676,7 +2676,7 @@ export default [
     origin: '安徽·亳州',
     spec: '30g / 瓶',
     images: [img('food-yf4205a'), img('food-yf4205b')],
-    tags: ['无硫熏', '头茬新货', '药食同源'],
+    tags: ['无硫熏', '头茬新货', '初级农产品'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-4205', items: '二氧化硫/农残/黄曲霉毒素' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-4205', date: '2026-09-21', result: '合格', items: '二氧化硫/农残/黄曲霉毒素' },
@@ -2737,13 +2737,13 @@ export default [
 
   /* ============================================================
    * 测试期演示内容（2026-10-16 追加）
-   * 原因：原数据 111 条压在「药食同源」，供港食品 1 条、时令生鲜 1 条、
+   * 原因：原数据 111 条压在「初级农产品」，供港食品 1 条、时令生鲜 1 条、
    *      五谷杂粮 2 条 —— 供港标准专区直接显示「1 款在售」，各分类严重失衡。
-   * 本批：药食同源 12 条 + 供港 4 条 + 时令生鲜 4 条 + 五谷杂粮 3 条。
-   * 说明：药食同源条目只写产地/工艺/储存/吃法，不做任何疗效承诺。
+   * 本批：初级农产品 12 条 + 供港 4 条 + 时令生鲜 4 条 + 五谷杂粮 3 条。
+   * 说明：初级农产品条目只写产地/工艺/储存/吃法，不做任何疗效承诺。
    * ============================================================ */
 
-  // ---------- 药食同源（12 条，f5001–f5012）----------
+  // ---------- 初级农产品（12 条，f5001–f5012）----------
   {
     id: 'f5001',
     name: '内蒙武川黄芪片',
@@ -2756,7 +2756,7 @@ export default [
     origin: '内蒙古·武川',
     spec: '250g / 袋',
     images: [img('food-hq5001a'), img('food-hq5001b')],
-    tags: ['药食同源', '斜切片', '无硫'],
+    tags: ['初级农产品', '斜切片', '无硫'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5001', items: '二氧化硫/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-5001', date: '2026-09-10', result: '合格', items: '二氧化硫、铅、镉、砷' },
@@ -2782,7 +2782,7 @@ export default [
     origin: '甘肃·岷县',
     spec: '250g / 袋',
     images: [img('food-hq5002a'), img('food-hq5002b')],
-    tags: ['药食同源', '道地产区', '全归头'],
+    tags: ['初级农产品', '道地产区', '全归头'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5002', items: '二氧化硫/重金属/农残' },
     reports: [
       { title: '二氧化硫、重金属与农残', org: '勤邦检测', reportNo: 'KB-2026-5002', date: '2026-09-12', result: '合格', items: '二氧化硫、铅、镉、农残 12 项' },
@@ -2806,7 +2806,7 @@ export default [
     origin: '安徽·亳州',
     spec: '300g / 袋',
     images: [img('food-hq5003a'), img('food-hq5003b')],
-    tags: ['药食同源', '手工切丁', '洁白无硫'],
+    tags: ['初级农产品', '手工切丁', '洁白无硫'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5003', items: '二氧化硫/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-5003', date: '2026-09-14', result: '合格', items: '二氧化硫、铅、镉' },
@@ -2832,7 +2832,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 罐',
     images: [img('food-hq5004a'), img('food-hq5004b')],
-    tags: ['药食同源', '整粒', '秋采'],
+    tags: ['初级农产品', '整粒', '秋采'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5004', items: '黄曲霉毒素/重金属' },
     reports: [
       { title: '黄曲霉毒素与重金属', org: '勤邦检测', reportNo: 'KB-2026-5004', date: '2026-09-16', result: '合格', items: '黄曲霉毒素 B1、铅、镉' },
@@ -2856,7 +2856,7 @@ export default [
     origin: '宁夏·中宁',
     spec: '250g / 袋',
     images: [img('food-hq5005a'), img('food-hq5005b')],
-    tags: ['药食同源', '头茬果', '免洗即食'],
+    tags: ['初级农产品', '头茬果', '免洗即食'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5005', items: '二氧化硫/农残/重金属' },
     reports: [
       { title: '二氧化硫、农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-5005', date: '2026-09-18', result: '合格', items: '二氧化硫、农残 20 项、铅、镉' },
@@ -2883,7 +2883,7 @@ export default [
     origin: '新疆·若羌',
     spec: '500g / 袋',
     images: [img('food-hq5006a'), img('food-hq5006b')],
-    tags: ['药食同源', '自然吊干', '皮薄核小'],
+    tags: ['初级农产品', '自然吊干', '皮薄核小'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5006', items: '农残/重金属' },
     reports: [
       { title: '农残与重金属', org: '勤邦检测', reportNo: 'KB-2026-5006', date: '2026-09-19', result: '合格', items: '农残 12 项、铅、镉' },
@@ -2907,7 +2907,7 @@ export default [
     origin: '广东·江门新会',
     spec: '200g / 罐',
     images: [img('food-hq5007a'), img('food-hq5007b')],
-    tags: ['药食同源', '三年陈', '干仓储存'],
+    tags: ['初级农产品', '三年陈', '干仓储存'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5007', items: '黄曲霉毒素/二氧化硫' },
     reports: [
       { title: '黄曲霉毒素与二氧化硫', org: '勤邦检测', reportNo: 'KB-2026-5007', date: '2026-09-20', result: '合格', items: '黄曲霉毒素 B1、二氧化硫' },
@@ -2931,7 +2931,7 @@ export default [
     origin: '安徽·亳州',
     spec: '50g / 罐',
     images: [img('food-hq5008a'), img('food-hq5008b')],
-    tags: ['药食同源', '朵大瓣厚', '无硫'],
+    tags: ['初级农产品', '朵大瓣厚', '无硫'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5008', items: '二氧化硫/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-5008', date: '2026-09-21', result: '合格', items: '二氧化硫、铅、镉' },
@@ -2957,7 +2957,7 @@ export default [
     origin: '广西·玉林',
     spec: '400g / 罐',
     images: [img('food-hq5009a'), img('food-hq5009b')],
-    tags: ['药食同源', '无核', '低温烘干'],
+    tags: ['初级农产品', '无核', '低温烘干'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5009', items: '二氧化硫/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-5009', date: '2026-09-22', result: '合格', items: '二氧化硫、铅、镉' },
@@ -2981,7 +2981,7 @@ export default [
     origin: '云南·文山',
     spec: '120g / 罐',
     images: [img('food-hq5010a'), img('food-hq5010b')],
-    tags: ['药食同源', '超微粉', '可溯源'],
+    tags: ['初级农产品', '超微粉', '可溯源'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5010', items: '重金属/农残/二氧化硫' },
     reports: [
       { title: '重金属、农残与二氧化硫', org: '勤邦检测', reportNo: 'KB-2026-5010', date: '2026-09-23', result: '合格', items: '铅、镉、砷、农残 20 项、二氧化硫' },
@@ -3007,7 +3007,7 @@ export default [
     origin: '安徽·亳州',
     spec: '500g / 袋',
     images: [img('food-hq5011a'), img('food-hq5011b')],
-    tags: ['药食同源', '九蒸九晒', '即食'],
+    tags: ['初级农产品', '九蒸九晒', '即食'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5011', items: '黄曲霉毒素/重金属' },
     reports: [
       { title: '黄曲霉毒素与重金属', org: '勤邦检测', reportNo: 'KB-2026-5011', date: '2026-09-24', result: '合格', items: '黄曲霉毒素 B1、铅、镉' },
@@ -3033,7 +3033,7 @@ export default [
     origin: '安徽·亳州',
     spec: '250g / 袋',
     images: [img('food-hq5012a'), img('food-hq5012b')],
-    tags: ['药食同源', '无添加糖', '自然晾晒'],
+    tags: ['初级农产品', '无添加糖', '自然晾晒'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-5012', items: '二氧化硫/重金属' },
     reports: [
       { title: '二氧化硫与重金属', org: '勤邦检测', reportNo: 'KB-2026-5012', date: '2026-09-25', result: '合格', items: '二氧化硫、铅、镉' },

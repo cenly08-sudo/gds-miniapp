@@ -73,7 +73,7 @@ const rawPosts = [
     authorAvatar: ava('qinyuan'),
     authorLevel: '会员',
     topicKey: 'jiankang',
-    title: '107 种药食同源，普通人该怎么选？',
+    title: '107 种道地食材，普通人该怎么选？',
     content:
       '别一上来就买一堆。先看体质：怕冷的少碰凉性，容易上火的少碰温热。\n我自己常备的是山药、芡实、枸杞、陈皮这四样，煮粥炖汤都百搭。',
     images: [img('gds-c1'), img('gds-c2'), img('gds-c3'), img('gds-c4')],
@@ -83,7 +83,7 @@ const rawPosts = [
     shares: 12,
     views: 880,
     isInPlaza: true,
-    linkedGoods: { id: 'f3005', name: '药食同源·四季食养礼盒', price: 19800 },
+    linkedGoods: { id: 'f3005', name: '初级农产品·四季食养礼盒', price: 19800 },
     linkedYard: null,
     createdAt: now - 1 * DAY,
     liked: false,
@@ -367,7 +367,7 @@ const rawPosts = [
     topicKey: 'jiankang',
     title: '本草药园院子，跟着老师认药的一天',
     content:
-      '薄荷和留兰香怎么分？车前草长在哪？\n老师带着在园子里转了一天，认了三十多种药食同源的本草。\n原来我们喝的花草茶，活体的样子这么精神。',
+      '薄荷和留兰香怎么分？车前草长在哪？\n老师带着在园子里转了一天，认了三十多种道地本草。\n原来我们喝的花草茶，活体的样子这么精神。',
     images: [img('p1108-1')],
     audio: null,
     likes: 56,
@@ -972,7 +972,7 @@ const rawPosts = [
     topicKey: 'jiankang',
     title: '亳州药圃小院：第一次分清白芍和赤芍',
     content:
-      '在小院跟着老师傅认了两天药材，最直接的收获是把白芍和赤芍分开了——一个偏养血，一个偏清热，切片颜色也不一样。\n顺便见识了药材仓储：控温控湿、防虫熏蒸都有记录，不是网上说的"随便堆"。\n药食同源的门槛，一半在选，一半在存。',
+      '在小院跟着老师傅认了两天药材，最直接的收获是把白芍和赤芍分开了——一个偏养血，一个偏清热，切片颜色也不一样。\n顺便见识了药材仓储：控温控湿、防虫熏蒸都有记录，不是网上说的"随便堆"。\n初级农产品的门槛，一半在选，一半在存。',
     images: [img('p2005-1'), img('p2005-2'), img('p2005-3')],
     audio: null,
     likes: 94,
@@ -1008,7 +1008,7 @@ const rawPosts = [
     liked: false,
   },
 
-  // ---- 我的帖子：非院子贴 6 条（食安 / 药食同源 / 耕读）----
+  // ---- 我的帖子：非院子贴 6 条（食安 / 初级农产品 / 耕读）----
   {
     id: 'p2007',
     authorId: 'u1000',
@@ -1038,9 +1038,9 @@ const rawPosts = [
     authorAvatar: ava('me'),
     authorLevel: '会员',
     topicKey: 'jiankang',
-    title: '药食同源不是药，第一件事是把量吃对',
+    title: '道地食材不是药，第一件事是把量吃对',
     content:
-      '后台被问最多的问题："这个能治什么？"\n我的回答一直是：药食同源是食材，不是药，别指望它治病；能做的是把日常饮食调顺。\n第一件事是量。黄芪一天 5–10 克足够，起步 5 克；连着喝两周停三五天。\n第二件事是体质。怕冷和容易上火的人，同一样东西的吃法完全相反。\n有慢性病、在服药的，先问医生。',
+      '后台被问最多的问题："这个能治什么？"\n我的回答一直是：初级农产品是食材，不是药，别指望它治病；能做的是把日常饮食调顺。\n第一件事是量。黄芪一天 5–10 克足够，起步 5 克；连着喝两周停三五天。\n第二件事是体质。怕冷和容易上火的人，同一样东西的吃法完全相反。\n有慢性病、在服药的，先问医生。',
     images: [img('p2008-1'), img('p2008-2')],
     audio: null,
     likes: 143,
@@ -1048,7 +1048,7 @@ const rawPosts = [
     shares: 22,
     views: 1660,
     isInPlaza: true,
-    linkedGoods: { id: 'f3005', name: '药食同源 · 四季食养礼盒', price: 19800 },
+    linkedGoods: { id: 'f3005', name: '初级农产品 · 四季食养礼盒', price: 19800 },
     linkedYard: null,
     createdAt: now - 30 * 60 * 60 * 1000,
     liked: false,

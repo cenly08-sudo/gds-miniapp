@@ -53,7 +53,7 @@
             <image class="thumb sq" :src="f.cover" mode="aspectFill" />
             <view class="info">
               <text class="title">{{ f.name }}</text>
-              <text class="sub">{{ f.origin || '亳州' }} · {{ f.category || '药食同源' }}</text>
+              <text class="sub">{{ f.origin || '亳州' }} · {{ f.category || '初级农产品' }}</text>
               <text class="price">¥{{ $fmt.formatPrice(f.price) }}</text>
             </view>
             <view class="unfav" @tap.stop="unfav('food', f)">取消</view>

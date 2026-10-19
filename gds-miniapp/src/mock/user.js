@@ -30,7 +30,7 @@ export const mockUser = {
     name: '大卫哥食材铺',
     category: '健康食材',
     contact: '13800138000',
-    intro: '供港食品 / 药食同源 / 勤邦检测认证',
+    intro: '供港食品 / 道地食材 / 勤邦检测认证',
     licenseUrl: '',                                 // 营业资质图片 URL
     approvedAt: Date.now() - 30 * 24 * 60 * 60 * 1000,
   },
