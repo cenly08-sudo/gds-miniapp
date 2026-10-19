@@ -1,94 +1,29 @@
 {
-  "desc": "关于本文件的更多信息，请参考文档 https://developers.weixin.qq.com/miniprogram/dev/framework/sitemap.html",
+  "desc": "耕读社小程序 sitemap：管理后台/AI对话/订单私密页不收录，其余公开页允许收录。注意：page 必须是 pages.json 里真实存在的页面路径（不能用前缀如 pages/mgmt），params 不支持 $id 占位 —— 2026-10-19 上传报 -80055 Invalid SiteMap 后按此简化。",
   "rules": [
-    {
-      "action": "allow",
-      "page": "pages/index/index"
-    },
-    {
-      "action": "allow",
-      "page": "pages/plaza/plaza"
-    },
-    {
-      "action": "allow",
-      "page": "pages/food/index/food-index"
-    },
-    {
-      "action": "allow",
-      "page": "pages/yard/index/yard-index"
-    },
-    {
-      "action": "allow",
-      "page": "pages/space/space"
-    },
-    {
-      "action": "allow",
-      "page": "pages/rank/rank"
-    },
-    {
-      "action": "allow",
-      "page": "pages/search/search"
-    },
-    {
-      "action": "allow",
-      "page": "pages/post-detail/post-detail",
-      "params": [
-        { "key": "id", "value": "$id" }
-      ]
-    },
-    {
-      "action": "allow",
-      "page": "pages/food/detail/food-detail",
-      "params": [
-        { "key": "id", "value": "$id" }
-      ]
-    },
-    {
-      "action": "allow",
-      "page": "pages/yard/immersive/yard-immersive",
-      "params": [
-        { "key": "id", "value": "$id" }
-      ]
-    },
-    {
-      "action": "allow",
-      "page": "pages/favorite/favorite"
-    },
-    {
-      "action": "allow",
-      "page": "pages/yard/book-list/yard-book-list"
-    },
-    {
-      "action": "allow",
-      "page": "pages/order/list/order-list"
-    },
-    {
-      "action": "allow",
-      "page": "pages/message/message"
-    },
-    {
-      "action": "disallow",
-      "page": "pages/mgmt"
-    },
-    {
-      "action": "disallow",
-      "page": "pages/ai/chat/ai-chat"
-    },
-    {
-      "action": "disallow",
-      "page": "pages/cs/chat/cs-chat"
-    },
-    {
-      "action": "disallow",
-      "page": "pages/order/confirm/order-confirm"
-    },
-    {
-      "action": "disallow",
-      "page": "pages/order/detail/order-detail"
-    },
-    {
-      "action": "allow",
-      "page": "*"
-    }
+    { "action": "disallow", "page": "pages/ai/chat/ai-chat" },
+    { "action": "disallow", "page": "pages/cs/chat/cs-chat" },
+    { "action": "disallow", "page": "pages/order/confirm/order-confirm" },
+    { "action": "disallow", "page": "pages/order/detail/order-detail" },
+    { "action": "disallow", "page": "pages/order/list/order-list" },
+    { "action": "disallow", "page": "pages/mgmt/index/mgmt-index" },
+    { "action": "disallow", "page": "pages/mgmt/posts/mgmt-posts" },
+    { "action": "disallow", "page": "pages/mgmt/yards/mgmt-yards" },
+    { "action": "disallow", "page": "pages/mgmt/orders/mgmt-orders" },
+    { "action": "disallow", "page": "pages/mgmt/goods-edit/mgmt-goods-edit" },
+    { "action": "disallow", "page": "pages/mgmt/goods/mgmt-goods" },
+    { "action": "disallow", "page": "pages/mgmt/members/mgmt-members" },
+    { "action": "disallow", "page": "pages/mgmt/dashboard/mgmt-dashboard" },
+    { "action": "disallow", "page": "pages/mgmt/users/mgmt-users" },
+    { "action": "disallow", "page": "pages/mgmt/settings/mgmt-settings" },
+    { "action": "disallow", "page": "pages/mgmt/profile/mgmt-profile" },
+    { "action": "disallow", "page": "pages/mgmt/wallet-detail/mgmt-wallet-detail" },
+    { "action": "disallow", "page": "pages/mgmt/shop-apply/mgmt-shop-apply" },
+    { "action": "disallow", "page": "pages/mgmt/shops/mgmt-shops" },
+    { "action": "disallow", "page": "pages/mgmt/yard-edit/mgmt-yard-edit" },
+    { "action": "disallow", "page": "pages/mgmt/logs/mgmt-logs" },
+    { "action": "disallow", "page": "pages/mgmt/reports/mgmt-reports" },
+    { "action": "disallow", "page": "pages/mgmt/analytics/mgmt-analytics" },
+    { "action": "allow", "page": "*" }
   ]
 }
