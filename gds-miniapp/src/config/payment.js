@@ -15,7 +15,7 @@
 export const WX_PAY_ENABLED = false
 
 /** 小程序 AppID（与 env.js CLOUD_ENV 同主体） */
-export const WX_PAY_APP_ID = 'wx7a6801fcd5db5e95'
+export const WX_PAY_APP_ID = 'wx0c4b2344c6dd562a'
 
 /**
  * 商户号 / 证书 / 密钥 —— 不在此硬编码（避免入库泄露）。
