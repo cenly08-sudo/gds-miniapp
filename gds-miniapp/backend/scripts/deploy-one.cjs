@@ -7,7 +7,7 @@ const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
 
-const ENV_ID = 'gds-miniapp-d8g2147h6dc3668fe'
+const ENV_ID = process.env.TCB_ENV_ID || 'gds-miniapp-d8g2147h6dc3668fe'
 const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || 'AKIDoW4fBYjkaDdq0yjGahaFwVuLrEPNBpSz'
 const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || 'Ojuscv5FIH5h9UfeP1Sk5JOIzcBamlot'
 const REGION = 'ap-shanghai'

@@ -6,16 +6,13 @@ const app = tcb.init({ env: tcb.SYMBOL_CURRENT_ENV })
 
 exports.main = async (event = {}) => {
   try {
-    const model = app.ai().createModel(process.env.AI_PROVIDER || 'cloudbase')
+    const model = app.ai().createModel(event.aiProvider || 'cloudbase')
     const res = await model.streamText({
-      data: {
-        model: 'hy3-preview',
-        messages: [
-          { role: 'system', content: '你是耕读社的AI助手' },
-          { role: 'user', content: '用一句话介绍耕读小院' },
-        ],
-        stream: true,
-      },
+      model: 'hy3-preview',
+      messages: [
+        { role: 'system', content: '你是耕读社的AI助手' },
+        { role: 'user', content: '用一句话介绍耕读小院' },
+      ],
     })
     let full = ''
     for await (const text of res.textStream) full += text
