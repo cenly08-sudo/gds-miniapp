@@ -1,18 +1,29 @@
 <template>
   <view class="gds-page order-list">
-    <!-- 状态 tab -->
-    <view class="tabs">
-      <view
-        v-for="t in tabs"
-        :key="t.key"
-        class="tab"
-        :class="{ active: active === t.key }"
-        @tap="switchTab(t.key)"
-      >{{ t.name }}</view>
+    <!-- 订单类型切换：商品订单 / 院子预定 -->
+    <view class="mode-tabs">
+      <view class="m-tab" :class="{ active: mode === 'goods' }" @tap="switchMode('goods')">
+        <text class="m-ico">🛒</text>商品订单
+      </view>
+      <view class="m-tab" :class="{ active: mode === 'yard' }" @tap="switchMode('yard')">
+        <text class="m-ico">🏡</text>院子预定
+      </view>
     </view>
 
-    <!-- 列表 -->
-    <view v-if="list.length" class="list">
+    <template v-if="mode === 'goods'">
+      <!-- 状态 tab -->
+      <view class="tabs">
+        <view
+          v-for="t in tabs"
+          :key="t.key"
+          class="tab"
+          :class="{ active: active === t.key }"
+          @tap="switchTab(t.key)"
+        >{{ t.name }}</view>
+      </view>
+
+      <!-- 列表 -->
+      <view v-if="list.length" class="list">
       <view
         v-for="o in list"
         :key="o.id"
@@ -52,6 +63,33 @@
     </view>
 
     <gds-empty v-else-if="!loading" icon="📦" text="该分类暂无订单" />
+    </template>
+
+    <!-- 院子预定模式 -->
+    <template v-else>
+      <view v-if="yardList.length" class="list">
+        <view v-for="b in yardList" :key="b.id" class="o-item yard-card" @tap="goYard(b)">
+          <view class="o-top">
+            <text class="o-no">预定 {{ b.yardName }}</text>
+            <text class="o-status" :style="{ color: bkStatusMap[b.status] ? bkStatusMap[b.status].color : '' }">
+              {{ bkStatusMap[b.status] ? bkStatusMap[b.status].name : b.status }}
+            </text>
+          </view>
+          <view class="o-goods">
+            <image class="o-img" :src="b.cover" mode="aspectFill" />
+            <view class="o-body">
+              <text class="o-name">{{ periodName(b.period) }} · {{ bkDuration(b) }}</text>
+              <text class="o-more">入住 {{ b.startDate || '日期待定' }}</text>
+              <text class="o-more">{{ b.guestName || '—' }} · {{ b.guestPhone || '—' }}</text>
+            </view>
+            <view class="o-amount">
+              <text class="o-num">¥{{ $fmt.formatPrice(bkAmount(b)) }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <gds-empty v-else-if="!loading" icon="🏡" text="还没有院子预定记录" />
+    </template>
     <view v-if="loading" class="loading">加载中…</view>
 
     <!-- 回首页 -->
@@ -62,12 +100,19 @@
 <script setup>
 import { ref } from 'vue'
 import { onLoad, onShow, onPullDownRefresh } from '@dcloudio/uni-app'
-import { ORDER_STATUS } from '@/constants'
+import { ORDER_STATUS, BOOKING_STATUS, YARD_PERIODS } from '@/constants'
 import { getOrders, cancelOrder, confirmReceive as apiConfirmReceive, shipOrder } from '@/api/order'
+import { getMyBookings } from '@/api/yard'
 import { requestPayment } from '@/utils/pay'
 import { USE_MOCK } from '@/env'
 
 const statusMap = ORDER_STATUS
+const bkStatusMap = BOOKING_STATUS
+const periodMap = YARD_PERIODS.reduce((m, p) => ((m[p.key] = p), m), {})
+
+/** 订单类型：goods=商品订单 | yard=院子预定 */
+const mode = ref('goods')
+const yardList = ref([])
 const tabs = [
   { key: '', name: '全部' },
   { key: 'unpaid', name: '待支付' },
@@ -95,6 +140,43 @@ function switchTab(key) {
   if (active.value === key) return
   active.value = key
   load()
+}
+
+function switchMode(m) {
+  if (mode.value === m) return
+  mode.value = m
+  if (m === 'yard') loadBookings()
+  else load()
+}
+
+/** 院子预定列表（与「我的预定」页同源） */
+async function loadBookings() {
+  loading.value = true
+  try {
+    const res = await getMyBookings()
+    yardList.value = Array.isArray(res) ? res : res.list || []
+  } catch (e) {
+    uni.showToast({ title: '加载失败', icon: 'none' })
+  } finally {
+    loading.value = false
+  }
+}
+
+function periodName(key) {
+  return (periodMap[key] || {}).name || ''
+}
+
+function bkAmount(b) {
+  return b.period === 'week' ? (b.amount || 0) : (b.amount || 0) * (b.months || 1)
+}
+
+function bkDuration(b) {
+  if (b.period === 'week') return '1周'
+  return `${b.months || 1}${b.period === 'year' ? '年' : '个月'}`
+}
+
+function goYard(b) {
+  uni.navigateTo({ url: `/pages/yard/immersive/yard-immersive?id=${b.yardId}` })
 }
 
 function totalQty(o) {
@@ -138,8 +220,11 @@ async function mockShip(o) {
 }
 
 onLoad(() => load())
-onShow(() => load())
-onPullDownRefresh(() => load())
+onShow(() => {
+  load()
+  if (mode.value === 'yard') loadBookings()
+})
+onPullDownRefresh(() => (mode.value === 'yard' ? loadBookings() : load()))
 
 const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 </script>
@@ -149,6 +234,38 @@ const goHome = () => uni.switchTab({ url: '/pages/index/index' })
   min-height: 100vh;
   background-color: $gds-bg;
   padding-bottom: 30rpx;
+}
+
+.mode-tabs {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 28rpx 8rpx;
+
+  .m-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8rpx;
+    padding: 18rpx 0;
+    font-size: 28rpx;
+    color: $gds-text-light;
+    background-color: $gds-card;
+    border-radius: 999rpx;
+    border: 1rpx solid #f0eee8;
+
+    .m-ico {
+      font-size: 30rpx;
+    }
+
+    &.active {
+      color: #fff;
+      font-weight: 700;
+      background: linear-gradient(90deg, $gds-primary, $gds-primary-deep);
+      border-color: transparent;
+      box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.12);
+    }
+  }
 }
 
 .tabs {
@@ -188,6 +305,19 @@ const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 
 .list {
   padding: 20rpx 28rpx;
+}
+
+/* 院子预定卡片复用 o-item 骨架，仅补内部间距 */
+.yard-card {
+  .o-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6rpx;
+
+    .o-name {
+      font-weight: 600;
+    }
+  }
 }
 
 .o-item {

@@ -131,8 +131,28 @@ const appendLedger = ({ type, amount, memo }) => {
   }
   if (MOCK_WALLET_LEDGER.length > 200) MOCK_WALLET_LEDGER.length = 200
 }
-let bookings = []
-let bookingSeq = 5000
+/* 预定单持久化到本地存储：mock 阶段重启小程序不丢单（真实云环境落库后不依赖此机制） */
+const BOOKING_STORE_KEY = 'gds_mock_bookings'
+let bookings = (() => {
+  try {
+    const saved = typeof uni !== 'undefined' ? uni.getStorageSync(BOOKING_STORE_KEY) : ''
+    return Array.isArray(saved) ? saved : []
+  } catch (e) {
+    return []
+  }
+})()
+const persistBookings = () => {
+  try {
+    if (typeof uni !== 'undefined') uni.setStorageSync(BOOKING_STORE_KEY, bookings)
+  } catch (e) { /* 存储满/隐私模式忽略 */ }
+}
+let bookingSeq = (() => {
+  const maxId = bookings.reduce((n, b) => {
+    const m = /^b(\d+)$/.exec(String(b.id || ''))
+    return m ? Math.max(n, Number(m[1])) : n
+  }, 5000)
+  return maxId + 1
+})()
 
 /* ---------------- 内容审核（机审模拟） ----------------
  * 真实环境：微信 mediaCheckAsync 提交后 30 分钟内回调，后端 /security/* 接收并落库。
@@ -865,6 +885,7 @@ const routes = [
         createdAt: Date.now(),
       }
       bookings.unshift(booking)
+      persistBookings()
       return clone(booking)
     },
   },
