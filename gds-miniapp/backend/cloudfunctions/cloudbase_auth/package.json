@@ -1,0 +1,7 @@
+{
+  "name": "cloudbase_auth",
+  "version": "1.0.0",
+  "description": "环境共享鉴权（资源方必需，官方标准示例）",
+  "main": "index.js",
+  "dependencies": { "wx-server-sdk": "~2.6.3" }
+}

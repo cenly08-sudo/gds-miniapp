@@ -1,0 +1,7 @@
+{
+  "name": "aiTest",
+  "version": "1.0.1",
+  "description": "临时验证：云函数通道混元调用（node-sdk AI+）",
+  "main": "index.js",
+  "dependencies": { "@cloudbase/node-sdk": "^3.18.3" }
+}

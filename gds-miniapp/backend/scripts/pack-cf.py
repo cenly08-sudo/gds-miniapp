@@ -21,6 +21,9 @@ specs = {
     'getUploadToken': {'files': ['index.js', 'package.json'], 'shared': True},
     # 内容审核提交：config.json 声明 openapi 权限（security.mediaCheckAsync），必须一并打包
     'mediaCheck': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
+    # 临时验证函数：云函数通道混元调用（验证后可删）
+    'cloudbase_auth': {'files': ['index.js', 'package.json'], 'shared': False},
+    'aiTest': {'files': ['index.js', 'package.json'], 'shared': False},
 }
 
 shared_dir = os.path.join(base, '_shared')
