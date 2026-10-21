@@ -6,6 +6,16 @@ const app = tcb.init({ env: tcb.SYMBOL_CURRENT_ENV })
 
 exports.main = async (event = {}) => {
   try {
+    // 生图探针：event.mode === 'image'
+    if (event.mode === 'image') {
+      const imgModel = app.ai().createModel('hunyuan-image')
+      const img = await imgModel.generateImage({
+        model: 'hunyuan-image',
+        prompt: event.prompt || '一幅水墨画风格的农耕小院，院前稻田金黄，一名农人荷锄而立，远山如黛',
+      })
+      return { ok: true, channel: 'hunyuan-image', data: img }
+    }
+    // 生文探针（默认）
     const model = app.ai().createModel(event.aiProvider || 'cloudbase')
     const res = await model.streamText({
       model: 'hy3-preview',
