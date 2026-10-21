@@ -16,9 +16,10 @@ import { ROLE_PERMISSIONS, ROLE_LABELS } from '@/constants'
  */
 export async function silentLogin() {
   // 已有本地登录态，先用着
+  // ⚠️ 修复：缓存的「游客」态不再直接复用 —— 否则点「登录」永远走不到真登录（表现为没反应）
   const cachedToken = getToken()
   const cachedUser = getUserInfo()
-  if (cachedToken && cachedUser) return cachedUser
+  if (cachedToken && cachedUser && cachedUser.role && cachedUser.role !== 'guest') return cachedUser
 
   try {
     // mock 阶段：不真正调用 uni.login，loginApi 直接返回假用户
@@ -32,7 +33,11 @@ export async function silentLogin() {
     const user = await loginApi({ code })
     if (user && user.token) setToken(user.token)
     const profile = user && user.userInfo ? user.userInfo : user
-    if (profile) setUserInfo(profile)
+    if (profile) {
+      setUserInfo(profile)
+      // 通知全局（App.vue 监听后同步 pinia store，避免页面停留游客态）
+      if (typeof uni !== 'undefined') uni.$emit('gds:user-logged-in', profile)
+    }
     return profile
   } catch (e) {
     console.warn('[gds] 静默登录失败', e)
@@ -52,6 +57,18 @@ export const currentRole = () => {
   return (u && u.role) || 'guest'
 }
 
+/** 登录成功后给用户即时反馈（修复「点了登录没反应」的体验黑洞） */
+function afterGuardLogin() {
+  return silentLogin().then((u) => {
+    if (u && u.role && u.role !== 'guest') {
+      uni.showToast({ title: '登录成功，请再试一次', icon: 'none', duration: 2000 })
+      return true
+    }
+    uni.showToast({ title: '登录失败，请稍后重试', icon: 'none' })
+    return false
+  })
+}
+
 /**
  * 角色权限守卫：检查当前角色是否拥有某权限点。
  * 无权限时弹提示（游客引导登录，其他角色提示无权限），返回 false。
@@ -67,7 +84,7 @@ export function requireRole(perm, opts = {}) {
     title: opts.title || (isGuest ? '需要登录' : '暂无权限'),
     content: opts.content || (isGuest ? '该功能需要先登录，是否立即登录？' : '当前角色（' + (ROLE_LABELS[role] || '游客') + '）暂无该操作权限'),
     success: ({ confirm }) => {
-      if (confirm && isGuest) silentLogin()
+      if (confirm && isGuest) afterGuardLogin()
     },
   })
   return false
@@ -89,7 +106,7 @@ export function requireLogin() {
     title: '需要登录',
     content: '该功能需要先登录，是否立即登录？',
     success: ({ confirm }) => {
-      if (confirm) silentLogin()
+      if (confirm) afterGuardLogin()
     },
   })
   return false

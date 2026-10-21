@@ -67,6 +67,10 @@ onLaunch(async () => {
   // 静默登录（mock 阶段直接给一个本地用户；真实阶段走 uni.login + 后端 code2session）
   const userStore = useUserStore()
   await userStore.silentLogin()
+  // 页面内守卫触发登录成功后，同步 pinia store（避免各页停留游客态）
+  uni.$on('gds:user-logged-in', (u) => {
+    if (u) userStore.setUser(u)
+  })
   handleInviter()
 
   // 全局路由同步（供悬浮客服入口判断是否在客服页内）
