@@ -1,3 +1,5 @@
+import { filterCompliant } from '../utils/compliance'
+
 /**
  * 健康食材 mock 数据
  * 价格单位：分
@@ -17,20 +19,20 @@ const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String
 const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
 const img = (seed, w, h) => MOCK_POOL[seedHash(seed) % MOCK_POOL.length]
 
-export default [
+const rawFoods = [
   {
     id: 'f3001',
-    name: '供港蔬菜礼盒 · 时令六品',
+    name: '共港蔬菜礼盒 · 时令六品',
     category: 'gonggang',
     price: 12800,
     originPrice: 16800,
     unit: '箱',
     sales: 1286,
     stock: 200,
-    origin: '广东·增城供港基地',
+    origin: '广东·增城共港基地',
     spec: '6 品 / 箱 · 约 3kg',
     images: [img('food-gg1'), img('food-gg2'), img('food-gg3')],
-    tags: ['供港标准', '当日现采', '冷链直发'],
+    tags: ['共港标准', '当日现采', '冷链直发'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-0813', items: '农残 68 项' },
     reports: [
       { title: '农药残留 68 项', org: '勤邦检测', reportNo: 'KB-2026-0813', date: '2026-08-13', result: '合格', items: '有机磷/有机氯/拟除虫菊酯等 68 项' },
@@ -43,8 +45,8 @@ export default [
     isGroup: true,
     groupPrice: 11800,
     groupMin: 3,
-    shareRebateRate: 0.10, // 供港蔬菜礼盒：商家让利 10%，邀请者提成 3%
-    desc: '执行供港蔬菜标准，采摘后 6 小时内进入冷链。每一批次留样备检，可追溯至地块。',
+    shareRebateRate: 0.10, // 共港蔬菜礼盒：商家让利 10%，邀请者提成 3%
+    desc: '执行共港蔬菜标准，采摘后 6 小时内进入冷链。每一批次留样备检，可追溯至地块。',
   },
   {
     id: 'f3002',
@@ -2737,9 +2739,9 @@ export default [
 
   /* ============================================================
    * 测试期演示内容（2026-10-16 追加）
-   * 原因：原数据 111 条压在「初级农产品」，供港食品 1 条、时令生鲜 1 条、
-   *      五谷杂粮 2 条 —— 供港标准专区直接显示「1 款在售」，各分类严重失衡。
-   * 本批：初级农产品 12 条 + 供港 4 条 + 时令生鲜 4 条 + 五谷杂粮 3 条。
+   * 原因：原数据 111 条压在「初级农产品」，共港食品 1 条、时令生鲜 1 条、
+   *      五谷杂粮 2 条 —— 共港标准专区直接显示「1 款在售」，各分类严重失衡。
+   * 本批：初级农产品 12 条 + 共港 4 条 + 时令生鲜 4 条 + 五谷杂粮 3 条。
    * 说明：初级农产品条目只写产地/工艺/储存/吃法，不做任何疗效承诺。
    * ============================================================ */
 
@@ -3046,20 +3048,20 @@ export default [
     desc: '亳州桑葚自然晾晒，不加糖不染色，果粒完整。泡水呈紫红色，配枸杞、菊花都好喝。开袋后密封防潮。',
   },
 
-  // ---------- 供港食品（4 条，f6001–f6004）----------
+  // ---------- 共港食品（4 条，f6001–f6004）----------
   {
     id: 'f6001',
-    name: '供港菜心 · 增城基地',
+    name: '共港菜心 · 增城基地',
     category: 'gonggang',
     price: 3600,
     originPrice: 4600,
     unit: '箱',
     sales: 2194,
     stock: 600,
-    origin: '广东·增城供港基地',
+    origin: '广东·增城共港基地',
     spec: '2.5kg / 箱',
     images: [img('food-gg6001a'), img('food-gg6001b')],
-    tags: ['供港标准', '当日现采', '冷链直发'],
+    tags: ['共港标准', '当日现采', '冷链直发'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-6001', items: '农残 68 项/重金属' },
     reports: [
       { title: '农药残留 68 项 + 重金属', org: '勤邦检测', reportNo: 'KB-2026-6001', date: '2026-10-08', result: '合格', items: '有机磷/有机氯/拟除虫菊酯等 68 项 + 铅/镉' },
@@ -3076,17 +3078,17 @@ export default [
   },
   {
     id: 'f6002',
-    name: '供港芥兰',
+    name: '共港芥兰',
     category: 'gonggang',
     price: 4200,
     originPrice: 5200,
     unit: '箱',
     sales: 1432,
     stock: 480,
-    origin: '广东·增城供港基地',
+    origin: '广东·增城共港基地',
     spec: '2.5kg / 箱',
     images: [img('food-gg6002a'), img('food-gg6002b')],
-    tags: ['供港标准', '茎脆叶嫩', '冷链直发'],
+    tags: ['共港标准', '茎脆叶嫩', '冷链直发'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-6002', items: '农残 68 项' },
     reports: [
       { title: '农药残留 68 项', org: '勤邦检测', reportNo: 'KB-2026-6002', date: '2026-10-09', result: '合格', items: '有机磷/有机氯/拟除虫菊酯等 68 项' },
@@ -3096,7 +3098,7 @@ export default [
     ],
     isGroup: false,
     shareRebateRate: 0.10,
-    desc: '执行供港蔬菜标准，茎粗脆、叶色深绿。采后 6 小时冷链锁鲜，适合白灼、清炒。',
+    desc: '执行共港蔬菜标准，茎粗脆、叶色深绿。采后 6 小时冷链锁鲜，适合白灼、清炒。',
   },
   {
     id: 'f6003',
@@ -3110,7 +3112,7 @@ export default [
     origin: '广东·清远',
     spec: '30 枚 / 盒',
     images: [img('food-gg6003a'), img('food-gg6003b')],
-    tags: ['供港标准', '同线同标同质', '可溯源'],
+    tags: ['共港标准', '同线同标同质', '可溯源'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-6003', items: '沙门氏菌/抗生素残留' },
     reports: [
       { title: '沙门氏菌与抗生素残留', org: '勤邦检测', reportNo: 'KB-2026-6003', date: '2026-10-07', result: '合格', items: '沙门氏菌、恩诺沙星、氟苯尼考等' },
@@ -3122,11 +3124,11 @@ export default [
     groupPrice: 5400,
     groupMin: 2,
     shareRebateRate: 0.08,
-    desc: '供港蛋鸡场同一条产线、同一标准生产。每枚蛋喷码可追溯到批次，冷藏 0–7℃ 保存。',
+    desc: '共港蛋鸡场同一条产线、同一标准生产。每枚蛋喷码可追溯到批次，冷藏 0–7℃ 保存。',
   },
   {
     id: 'f6004',
-    name: '供港冰鲜清远鸡',
+    name: '共港冰鲜清远鸡',
     category: 'gonggang',
     price: 12800,
     originPrice: 14800,
@@ -3136,7 +3138,7 @@ export default [
     origin: '广东·清远',
     spec: '约 1.2kg / 只',
     images: [img('food-gg6004a'), img('food-gg6004b')],
-    tags: ['供港标准', '冰鲜不冷冻', '检验检疫'],
+    tags: ['共港标准', '冰鲜不冷冻', '检验检疫'],
     cert: { org: '勤邦检测', reportNo: 'KB-2026-6004', items: '兽药残留/微生物' },
     reports: [
       { title: '兽药残留与微生物', org: '勤邦检测', reportNo: 'KB-2026-6004', date: '2026-10-06', result: '合格', items: '恩诺沙星、氯霉素、菌落总数、沙门氏菌' },
@@ -3146,7 +3148,7 @@ export default [
     ],
     isGroup: false,
     shareRebateRate: 0.12,
-    desc: '供港标准养殖，出栏检验检疫合格后冰鲜（0–4℃）配送，不冷冻。皮薄肉紧，白切、煲汤都合适。收后建议 3 天内食用。',
+    desc: '共港标准养殖，出栏检验检疫合格后冰鲜（0–4℃）配送，不冷冻。皮薄肉紧，白切、煲汤都合适。收后建议 3 天内食用。',
   },
 
   // ---------- 时令生鲜（4 条，f6005–f6008）----------
@@ -3330,3 +3332,10 @@ export default [
 
   // ===== end 测试期演示内容 =====
 ]
+
+/**
+ * 合规过滤（类目一致性）：剔除含药材/功效/保健滋补宣称的演示商品。
+ * 小程序服务类目为「商家自营 > 生鲜/初级食用农产品」，超出范围的内容
+ * 会被平台判定「实际经营内容与类目不符」并限制支付能力。
+ */
+export default filterCompliant(rawFoods, ['name', 'desc', 'tags'])

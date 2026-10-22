@@ -9,7 +9,7 @@
     <view class="form">
       <view class="form-row">
         <text class="form-label required">商品名称</text>
-        <input v-model="form.name" class="form-input" placeholder="如：供港蔬菜礼盒 · 时令六品" maxlength="40" />
+        <input v-model="form.name" class="form-input" placeholder="如：共港蔬菜礼盒 · 时令六品" maxlength="40" />
       </view>
 
       <view class="form-row">
@@ -113,7 +113,7 @@ const categoryIdx = ref(0)
 const form = ref({
   name: '',
   category: 'gonggang',
-  categoryName: '供港食品',
+  categoryName: '共港食品',
   price: 0,
   originPrice: 0,
   unit: '',

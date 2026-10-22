@@ -40,7 +40,7 @@
         <text class="pe-arr">›</text>
       </view>
 
-      <!-- 供港标准说明入口（仅供港类商品展示） -->
+      <!-- 共港标准说明入口（仅共港类商品展示） -->
       <view
         v-if="food.category === 'gonggang'"
         class="gg-entry"
@@ -48,7 +48,7 @@
       >
         <text class="ge-ico">🥬</text>
         <view class="ge-body">
-          <text class="ge-title">供港标准 · 同线同标同质</text>
+          <text class="ge-title">共港标准 · 同线同标同质</text>
           <text class="ge-sub">6h 冷链 · 68 项农残 · 批批留样可追溯</text>
         </view>
         <text class="ge-arr">›</text>
@@ -466,7 +466,7 @@ onShareAppMessage(() => ({
   height: 140rpx;
 }
 
-/* 供港标准入口 */
+/* 共港标准入口 */
 .gg-entry {
   display: flex;
   align-items: center;

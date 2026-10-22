@@ -1,3 +1,5 @@
+import { filterCompliant } from '../utils/compliance'
+
 /**
  * 耕读小院 mock 数据
  * 价格单位：分
@@ -30,7 +32,7 @@ const c = (userName, avatar, content, agoMin) => ({
   createdAt: Date.now() - agoMin * 60 * 1000,
 })
 
-export default [
+const rawYards = [
   {
     id: 'y4001',
     name: '婺源山居小院',
@@ -292,3 +294,6 @@ export default [
     owner: '房东入驻',
   },
 ]
+
+/** 合规过滤：剔除含药材/药圃/养生表述的演示院子 */
+export default filterCompliant(rawYards, ['name', 'desc', 'copy', 'tags'])

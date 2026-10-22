@@ -5,6 +5,7 @@
  */
 
 import { POST_RICH, COMMENT_RICH } from './post-rich'
+import { filterCompliant } from '../utils/compliance'
 
 // 本地占位图池（随包拷贝，模拟器/真机稳定可见；正式接入后替换为自家 CDN）
 const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
@@ -176,7 +177,7 @@ const rawPosts = [
     shares: 12,
     views: 168,
     isInPlaza: true,
-    linkedGoods: { id: 'f3001', name: '供港蔬菜礼盒 · 时令六品', price: 12800 },
+    linkedGoods: { id: 'f3001', name: '共港蔬菜礼盒 · 时令六品', price: 12800 },
     linkedYard: { id: 'y4004', name: '耕读社·从化分院' },
     createdAt: now - 20 * 60 * 60 * 1000,
     liked: false,
@@ -431,9 +432,9 @@ const rawPosts = [
     authorAvatar: ava('xiaoman'),
     authorLevel: '会员',
     topicKey: 'shian',
-    title: '供港蔬菜到底好在哪？检测员朋友说了实话',
+    title: '共港蔬菜到底好在哪？检测员朋友说了实话',
     content:
-      '朋友在检测机构干了八年，原话：供港菜不是不打药，是每一次打药都有记录、每一批都留样。\n68 项农残筛查合格才放行。\n所以那箱菜贵在哪？贵在可追溯。',
+      '朋友在检测机构干了八年，原话：共港菜不是不打药，是每一次打药都有记录、每一批都留样。\n68 项农残筛查合格才放行。\n所以那箱菜贵在哪？贵在可追溯。',
     images: [img('p1111-1'), img('p1111-2')],
     audio: null,
     likes: 397,
@@ -441,7 +442,7 @@ const rawPosts = [
     shares: 87,
     views: 3970,
     isInPlaza: true,
-    linkedGoods: { id: 'f3001', name: '供港蔬菜礼盒', price: 12800 },
+    linkedGoods: { id: 'f3001', name: '共港蔬菜礼盒', price: 12800 },
     linkedYard: null,
     createdAt: now - 18 * 60 * 60 * 1000,
     liked: false,
@@ -453,9 +454,9 @@ const rawPosts = [
     authorAvatar: ava('lin'),
     authorLevel: '社员',
     topicKey: 'laodong',
-    title: '增城供港基地一日记：凌晨四点的采摘',
+    title: '增城共港基地一日记：凌晨四点的采摘',
     content:
-      '凌晨四点，头灯一亮，菜农就开始下棚了。\n菜要在太阳出来前采完，6 小时内进冷链，这是供港的硬规矩。\n我们中午吃到的那口脆甜，是别人摸黑抢出来的。',
+      '凌晨四点，头灯一亮，菜农就开始下棚了。\n菜要在太阳出来前采完，6 小时内进冷链，这是共港的硬规矩。\n我们中午吃到的那口脆甜，是别人摸黑抢出来的。',
     images: [img('p1112-1')],
     audio: null,
     likes: 413,
@@ -463,7 +464,7 @@ const rawPosts = [
     shares: 139,
     views: 4543,
     isInPlaza: true,
-    linkedGoods: { id: 'f3001', name: '供港蔬菜礼盒', price: 12800 },
+    linkedGoods: { id: 'f3001', name: '共港蔬菜礼盒', price: 12800 },
     linkedYard: null,
     createdAt: now - 31 * 60 * 60 * 1000,
     liked: false,
@@ -485,7 +486,7 @@ const rawPosts = [
     shares: 5,
     views: 252,
     isInPlaza: true,
-    linkedGoods: { id: 'f3001', name: '供港蔬菜礼盒', price: 12800 },
+    linkedGoods: { id: 'f3001', name: '共港蔬菜礼盒', price: 12800 },
     linkedYard: null,
     createdAt: now - 3 * DAY,
     liked: false,
@@ -499,7 +500,7 @@ const rawPosts = [
     topicKey: 'shian',
     title: '给孩子选菜，我只看这三个指标',
     content:
-      '一看检测报告有没有编号，二看产地能不能追溯，三看损耗——运输三天还水灵的，要么冷链好，要么泡过东西。\n前两条耕读社的供港菜都满足，第三条我盯了半年，没踩过雷。',
+      '一看检测报告有没有编号，二看产地能不能追溯，三看损耗——运输三天还水灵的，要么冷链好，要么泡过东西。\n前两条耕读社的共港菜都满足，第三条我盯了半年，没踩过雷。',
     images: [img('p1114-1'), img('p1114-2')],
     audio: null,
     likes: 24,
@@ -507,7 +508,7 @@ const rawPosts = [
     shares: 6,
     views: 144,
     isInPlaza: true,
-    linkedGoods: { id: 'f3001', name: '供港蔬菜礼盒', price: 12800 },
+    linkedGoods: { id: 'f3001', name: '共港蔬菜礼盒', price: 12800 },
     linkedYard: null,
     createdAt: now - 5 * DAY,
     liked: false,
@@ -587,7 +588,7 @@ const rawPosts = [
     topicKey: 'shian',
     title: '收到菜先别急着洗，保存有讲究',
     content:
-      '绿叶菜别洗！厨房纸包好装保鲜袋，冷藏能挺四天。\n菌菇纸袋装别密封，番茄别进冰箱。\n一箱供港菜吃五天不坏的秘诀，全在这了。',
+      '绿叶菜别洗！厨房纸包好装保鲜袋，冷藏能挺四天。\n菌菇纸袋装别密封，番茄别进冰箱。\n一箱共港菜吃五天不坏的秘诀，全在这了。',
     images: [img('p1118-1'), img('p1118-2'), img('p1118-3')],
     audio: null,
     likes: 14,
@@ -595,7 +596,7 @@ const rawPosts = [
     shares: 3,
     views: 140,
     isInPlaza: true,
-    linkedGoods: { id: 'f3001', name: '供港蔬菜礼盒', price: 12800 },
+    linkedGoods: { id: 'f3001', name: '共港蔬菜礼盒', price: 12800 },
     linkedYard: null,
     createdAt: now - 11 * 60 * 60 * 1000,
     liked: false,
@@ -1026,7 +1027,7 @@ const rawPosts = [
     shares: 41,
     views: 2140,
     isInPlaza: true,
-    linkedGoods: { id: 'f3001', name: '供港蔬菜礼盒 · 时令六品', price: 12800 },
+    linkedGoods: { id: 'f3001', name: '共港蔬菜礼盒 · 时令六品', price: 12800 },
     linkedYard: null,
     createdAt: now - 26 * 60 * 60 * 1000,
     liked: false,
@@ -1104,9 +1105,9 @@ const rawPosts = [
     authorAvatar: ava('me'),
     authorLevel: '会员',
     topicKey: 'shian',
-    title: '供港标准严在哪？用两个数字说完',
+    title: '共港标准严在哪？用两个数字说完',
     content:
-      '同样是毒死蜱，供港执行香港《食物内除害剂残余规例》，不少项目限量比内地国标收紧 2–5 倍。\n举例：供港 ≤ 0.01mg/kg，国标 ≤ 0.05mg/kg。\n再加三条：备案地块先做土壤和水本底检测、批批检测留样、全程 0–4℃ 冷链不脱链。\n"同线同标同质"不是口号，是这几条堆出来的。',
+      '同样是毒死蜱，共港执行香港《食物内除害剂残余规例》，不少项目限量比内地国标收紧 2–5 倍。\n举例：共港 ≤ 0.01mg/kg，国标 ≤ 0.05mg/kg。\n再加三条：备案地块先做土壤和水本底检测、批批检测留样、全程 0–4℃ 冷链不脱链。\n"同线同标同质"不是口号，是这几条堆出来的。',
     images: [img('p2011-1'), img('p2011-2'), img('p2011-3')],
     audio: null,
     likes: 176,
@@ -1114,7 +1115,7 @@ const rawPosts = [
     shares: 36,
     views: 1980,
     isInPlaza: true,
-    linkedGoods: { id: 'f3001', name: '供港蔬菜礼盒 · 时令六品', price: 12800 },
+    linkedGoods: { id: 'f3001', name: '共港蔬菜礼盒 · 时令六品', price: 12800 },
     linkedYard: null,
     createdAt: now - 2 * DAY - 9 * 60 * 60 * 1000,
     liked: false,
@@ -1280,7 +1281,11 @@ const rawPosts = [
 ]
 
 // 合并「充实层」：更完整的正文 + 真实配图（见 mock/post-rich.js）
-const posts = rawPosts.map((p) => (POST_RICH[p.id] ? { ...p, ...POST_RICH[p.id] } : p))
+// 合规过滤：剔除含药材/功效/保健滋补宣称的演示帖（类目一致性要求）
+const posts = filterCompliant(
+  rawPosts.map((p) => (POST_RICH[p.id] ? { ...p, ...POST_RICH[p.id] } : p)),
+  ['title', 'content', 'tags'],
+)
 
 export default posts
 

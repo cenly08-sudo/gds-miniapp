@@ -47,6 +47,9 @@ exports.main = async (event) => {
     return { ok: false, code: 400, message: '不允许的集合: ' + collection }
   }
   let cond = where && Object.keys(where).length ? { ...where } : {}
+  // 商品软下架闸门：onSale === false 一律不返回（字段缺失视为在售，兼容历史数据）
+  // 用途：类目/资质不符的商品先下架隐藏，数据保留可随时恢复
+  if (collection === 'foods') cond = { ...cond, onSale: _.neq(false) }
   if (keyword) {
     const re = new db.RegExp({ regexp: escapeReg(keyword), options: 'i' })
     cond = { ...cond, name: re }

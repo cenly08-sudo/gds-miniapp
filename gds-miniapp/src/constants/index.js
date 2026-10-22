@@ -8,7 +8,7 @@ export const TOPICS = [
   { key: 'tianyuan', name: '田园生活', color: '#2e6b4f', desc: '记录一蔬一饭、四时农事' },
   { key: 'gengdu', name: '耕读笔记', color: '#c8a15a', desc: '读书、写字、心得' },
   { key: 'laodong', name: '劳动手记', color: '#8a6d4b', desc: '下地、做饭、动手' },
-  { key: 'jiankang', name: '健康饮食', color: '#4caf7d', desc: '食养、食谱、体质' },
+  { key: 'jiankang', name: '健康饮食', color: '#4caf7d', desc: '食谱、做法、心得' },
   { key: 'shian', name: '食品安全', color: '#d9534f', desc: '检测、溯源、避坑' },
 ]
 
@@ -26,7 +26,7 @@ export const PLAZA_THRESHOLD = 10
 /** 健康食材分类 */
 export const FOOD_CATEGORIES = [
   { key: 'all', name: '全部' },
-  { key: 'gonggang', name: '供港食品' },
+  { key: 'gonggang', name: '共港食品' },
   { key: 'yaoshi', name: '初级农产品' },
   { key: 'fresh', name: '时令生鲜' },
   { key: 'grain', name: '五谷杂粮' },

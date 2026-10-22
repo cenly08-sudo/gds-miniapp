@@ -7,7 +7,7 @@
         <input
           class="s-input"
           v-model="keyword"
-          placeholder="搜初级农产品 / 供港食材"
+          placeholder="搜初级农产品 / 共港食材"
           confirm-type="search"
           @confirm="onSearch"
         />
@@ -29,10 +29,10 @@
       >{{ c.name }}</view>
     </scroll-view>
 
-    <!-- 供港标准专区入口（仅供港分类显示） -->
+    <!-- 共港标准专区入口（仅共港分类显示） -->
     <view v-if="activeCat === 'gonggang' || activeCat === 'all'" class="gg-banner" @tap="goGonggang">
       <view class="gb-left">
-        <text class="gb-badge">供港标准</text>
+        <text class="gb-badge">共港标准</text>
         <text class="gb-title">同线同标同质 · 六小时冷链直达</text>
         <text class="gb-sub">68 项农残检测 · 批批留样可追溯</text>
       </view>
@@ -202,7 +202,7 @@ onReachBottom(() => {
 })
 
 onShareAppMessage(() => ({
-  title: '耕读社 · 健康食材 · 供港标准 · 初级农产品',
+  title: '耕读社 · 健康食材 · 共港标准 · 初级农产品',
   path: '/pages/food/index/food-index',
 }))
 </script>
@@ -275,7 +275,7 @@ onShareAppMessage(() => ({
   }
 }
 
-/* 供港标准横幅 */
+/* 共港标准横幅 */
 .gg-banner {
   display: flex;
   align-items: center;

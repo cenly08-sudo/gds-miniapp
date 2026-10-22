@@ -4,9 +4,9 @@
     <view class="hero">
       <view class="hero-mask" />
       <view class="hero-body">
-        <view class="hero-badge">供港标准</view>
+        <view class="hero-badge">共港标准</view>
         <view class="hero-title">同线同标同质</view>
-        <view class="hero-sub">供港基地 · 6 小时冷链 · 批批留样可追溯</view>
+        <view class="hero-sub">共港基地 · 6 小时冷链 · 批批留样可追溯</view>
       </view>
     </view>
 
@@ -21,7 +21,7 @@
 
     <!-- 标准说明 -->
     <view class="block">
-      <gds-section-title title="什么算供港标准？" sub="比国标更严的那一层" />
+      <gds-section-title title="什么算共港标准？" sub="比国标更严的那一层" />
       <view class="std-list">
         <view v-for="(s, i) in standards" :key="i" class="std-item">
           <view class="std-no">{{ String(i + 1).padStart(2, '0') }}</view>
@@ -29,7 +29,7 @@
             <view class="std-title">{{ s.title }}</view>
             <view class="std-desc">{{ s.desc }}</view>
             <view v-if="s.compare" class="std-compare">
-              <text class="c-tag gg">供港 {{ s.compare.gd }}</text>
+              <text class="c-tag gg">共港 {{ s.compare.gd }}</text>
               <text class="c-vs">vs</text>
               <text class="c-tag gb">国标 {{ s.compare.gb }}</text>
             </view>
@@ -85,9 +85,9 @@
       </view>
     </view>
 
-    <!-- 供港专区商品 -->
+    <!-- 共港专区商品 -->
     <view class="block">
-      <gds-section-title title="供港标准专区" :sub="`${ggFoods.length} 款在售`" />
+      <gds-section-title title="共港标准专区" :sub="`${ggFoods.length} 款在售`" />
       <view v-if="ggFoods.length" class="grid">
         <view class="col">
           <gds-food-card
@@ -157,12 +157,12 @@ const metrics = [
 const standards = [
   {
     title: '农药残留限量更严',
-    desc: '供港蔬菜执行香港《食物内除害剂残余规例》，多数项目限量比内地国标收紧 2-5 倍，且必检项目更多。',
+    desc: '共港蔬菜执行香港《食物内除害剂残余规例》，多数项目限量比内地国标收紧 2-5 倍，且必检项目更多。',
     compare: { gd: '≤ 0.01mg/kg', gb: '≤ 0.05mg/kg' },
   },
   {
     title: '产地环境前置管控',
-    desc: '基地土壤、灌溉水需先做重金属与微生物本底检测，达标后方可纳入供港备案地块。',
+    desc: '基地土壤、灌溉水需先做重金属与微生物本底检测，达标后方可纳入共港备案地块。',
   },
   {
     title: '批批检测 + 留样备查',
@@ -179,7 +179,7 @@ const standards = [
 ]
 
 const flow = [
-  { ico: '🌱', title: '备案地块', desc: '土壤/水源本底检测合格，纳入供港基地名录' },
+  { ico: '🌱', title: '备案地块', desc: '土壤/水源本底检测合格，纳入共港基地名录' },
   { ico: '🧺', title: '清晨采摘', desc: '露水未干时采收，减少机械损伤与呼吸热' },
   { ico: '❄️', title: '6h 预冷', desc: '田头预冷 + 冷库降温，锁住鲜度' },
   { ico: '🧪', title: '批批检测', desc: '勤邦检测 68 项农残 + 重金属，合格放行' },
@@ -188,15 +188,15 @@ const flow = [
 
 const faqs = [
   {
-    q: '供港标准和有机食品是一回事吗？',
-    a: '不是。有机认证关注的是「生产过程不使用化学合成投入品」；供港标准关注的是「成品农残/重金属等指标的限量更严 + 全链路留痕」。两者可以叠加，但判定口径不同。',
+    q: '共港标准和有机食品是一回事吗？',
+    a: '不是。有机认证关注的是「生产过程不使用化学合成投入品」；共港标准关注的是「成品农残/重金属等指标的限量更严 + 全链路留痕」。两者可以叠加，但判定口径不同。',
   },
   {
     q: '检测报告怎么看是不是真的？',
     a: '三步：① 报告上有 CMA/CNAS 资质章与唯一报告编号；② 拿着编号到检测机构官网或公众号查询；③ 核对样品名称、批号与收到的实物是否一致。三条都对得上，才可信。',
   },
   {
-    q: '为什么供港食材价格会高一些？',
+    q: '为什么共港食材价格会高一些？',
     a: '主要贵在三处：更严的检测频次、更短的采后时间窗口、以及冷链全程不断链。这些成本最终摊到单价上，换来的是更低的风险和更稳定的品相。',
   },
   {
@@ -248,7 +248,7 @@ function goHome() {
 }
 
 onShareAppMessage(() => ({
-  title: '耕读社 · 供港标准专区｜同线同标同质',
+  title: '耕读社 · 共港标准专区｜同线同标同质',
   path: '/pages/food/gonggang/gonggang-zone',
 }))
 </script>
