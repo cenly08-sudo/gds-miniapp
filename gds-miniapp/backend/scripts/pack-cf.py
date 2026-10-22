@@ -25,6 +25,7 @@ specs = {
     'cloudbase_auth': {'files': ['index.js', 'package.json'], 'shared': False},
     'aiTest': {'files': ['index.js', 'package.json'], 'shared': False},
     'seedTestProduct': {'files': ['index.js', 'package.json'], 'shared': False},
+    'ensureCollections': {'files': ['index.js', 'package.json'], 'shared': False},
 }
 
 shared_dir = os.path.join(base, '_shared')

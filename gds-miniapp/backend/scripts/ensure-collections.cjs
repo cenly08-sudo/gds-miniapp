@@ -1,0 +1,48 @@
+/**
+ * 本地运维：用 @cloudbase/node-sdk 直连云环境，确保业务集合存在（幂等）
+ * 用法: node scripts/ensure-collections.cjs
+ */
+const fs = require('fs')
+const path = require('path')
+
+const envFile = fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf-8')
+const env = {}
+for (const line of envFile.split('\n')) {
+  const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/)
+  if (m) env[m[1]] = m[2].trim()
+}
+
+const tcb = require('@cloudbase/node-sdk')
+const app = tcb.init({
+  env: env.WECHAT_CLOUD_ENV_ID,
+  secretId: env.TENCENTCLOUD_SECRETID,
+  secretKey: env.TENCENTCLOUD_SECRETKEY,
+  region: 'ap-shanghai',
+})
+const db = app.database()
+
+const COLLECTIONS = [
+  'users', 'foods', 'orders', 'order_items', 'bookings', 'yards', 'yard_calendar',
+  'posts', 'favorites', 'food_reviews', 'notifications', 'shop_applications',
+  'wallet_ledger', 'admin_logs', 'diag',
+]
+
+;(async () => {
+  const created = []
+  const existed = []
+  const failed = []
+  for (const name of COLLECTIONS) {
+    try {
+      await db.createCollection(name)
+      created.push(name)
+    } catch (e) {
+      const msg = String((e && e.message) || e)
+      if (/already exist|exist|已存在/i.test(msg)) existed.push(name)
+      else failed.push(`${name}: ${msg.slice(0, 100)}`)
+    }
+  }
+  console.log('新建:', created.join(', ') || '-')
+  console.log('已存在:', existed.length, '个')
+  if (failed.length) console.log('失败:', failed.join(' | '))
+  else console.log('✅ 全部集合就位，共', COLLECTIONS.length, '个')
+})().catch(e => { console.error('ERR', e.message); process.exit(1) })

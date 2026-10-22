@@ -20,9 +20,18 @@ function genOrderNo() {
   return `GD${ymd}${rnd}`
 }
 
-exports.main = async (event) => {
+async function handle(event) {
   const { OPENID } = cloud.getWXContext()
-  const { items = [], address = {}, remark = '' } = event || {}
+  // 兼容云接入（HTTP）调用：真实参数在 event.body；小程序 callFunction 则是裸对象
+  let payload = event || {}
+  if (payload.body && typeof payload.body === 'string') {
+    try {
+      payload = JSON.parse(payload.body)
+    } catch (e) {
+      payload = {}
+    }
+  }
+  const { items = [], address = {}, remark = '' } = payload
 
   if (!Array.isArray(items) || items.length === 0) {
     return { ok: false, code: 400, message: '购物车为空' }
@@ -31,15 +40,18 @@ exports.main = async (event) => {
     return { ok: false, code: 400, message: '收货信息不完整' }
   }
 
-  const foodIds = items.map((it) => it.foodId)
-  // 批量查 foods（云库 in 查询）
-  const foodsRes = await db
-    .collection('foods')
-    .where({ _id: _.in(foodIds) })
-    .limit(100)
-    .get()
+  const foodIds = items.map((it) => it.foodId).filter(Boolean)
+  // 批量查 foods：前端传的是业务字段 id（如 f9001），云库文档 _id 是另一串，
+  // 两条都要匹配，否则真实商品会被判「不存在」。
+  const [byBizId, byDocId] = await Promise.all([
+    db.collection('foods').where({ id: _.in(foodIds) }).limit(100).get().catch(() => ({ data: [] })),
+    db.collection('foods').where({ _id: _.in(foodIds) }).limit(100).get().catch(() => ({ data: [] })),
+  ])
   const foodMap = {}
-  ;(foodsRes.data || []).forEach((f) => (foodMap[f._id] = f))
+  ;[...(byBizId.data || []), ...(byDocId.data || [])].forEach((f) => {
+    if (f.id) foodMap[f.id] = f
+    if (f._id) foodMap[f._id] = f
+  })
 
   const orderItems = []
   const ownerIds = new Set()
@@ -88,4 +100,13 @@ exports.main = async (event) => {
 
   const addRes = await db.collection('orders').add({ data: doc })
   return { ok: true, orderId: addRes._id || doc._id, orderNo, totalAmount: total }
+}
+
+exports.main = async (event) => {
+  try {
+    return await handle(event)
+  } catch (e) {
+    console.error('[orderCreate] 异常', e)
+    return { ok: false, code: 500, message: String((e && e.message) || e), stack: String((e && e.stack) || '').slice(0, 500) }
+  }
 }
