@@ -16,7 +16,16 @@ import { track } from '@/utils/track'
 /** 微信端：在 app 启动时初始化云开发（真·混元走 wx.cloud.extend.AI，须先 init） */
 function initCloud() {
   if (typeof wx !== 'undefined' && wx.cloud && !wx.cloud.inited) {
-    wx.cloud.init({ env: CLOUD_ENV, traceUser: false })
+    try {
+      wx.cloud.init({ env: CLOUD_ENV, traceUser: false })
+    } catch (e) {
+      // 初始化失败不能拖垮整个 App（否则各页白屏）；记录原因供页面展示
+      try {
+        uni.setStorageSync('gds_cloud_init_error', (e && (e.errMsg || e.message)) || String(e))
+      } catch (e2) {
+        /* ignore */
+      }
+    }
   }
 }
 

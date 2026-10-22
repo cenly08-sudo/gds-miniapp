@@ -49,9 +49,14 @@
         价格
         <text class="arrow">{{ sort === 'priceAsc' ? '↑' : sort === 'priceDesc' ? '↓' : '' }}</text>
       </view>
-      <!-- 数据源标识（仅 USE_CLOUD_SHOP 联调期显示，用于真机自证：走云库而非本地演示数据） -->
-      <text v-if="USE_CLOUD_SHOP" class="ds-tag">☁️ 云端 {{ list.length }} 件</text>
+      <!-- 数据源标识（联调期显示：云端=真云库 / 本地演示=云端失败已降级） -->
+      <text v-if="USE_CLOUD_SHOP" class="ds-tag" :class="{ local: dsSource === 'local' }">
+        {{ dsSource === 'cloud' ? '☁️ 云端' : '📦 本地演示' }} {{ list.length }} 件
+      </text>
     </view>
+
+    <!-- 云端失败提示（不白屏，直接告知原因） -->
+    <view v-if="dsErr" class="ds-warn">⚠️ 云端读取失败，已用本地演示数据：{{ dsErr }}</view>
 
     <!-- 列表 -->
     <view v-if="list.length" class="grid">
@@ -90,7 +95,7 @@ import { ref } from 'vue'
 import { onLoad, onShow, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dcloudio/uni-app'
 import { FOOD_CATEGORIES } from '@/constants'
 import { USE_CLOUD_SHOP } from '@/env'
-import { getFoods } from '@/api/food'
+import { getFoods, getFoodQueryDiag } from '@/api/food'
 import { useCartStore } from '@/store/cart'
 import { track } from '@/utils/track'
 
@@ -103,6 +108,9 @@ const list = ref([])
 const page = ref(1)
 const hasMore = ref(true)
 const loading = ref(false)
+/** 数据源与云端错误（联调期可见，便于真机自证） */
+const dsSource = ref('cloud')
+const dsErr = ref('')
 
 async function load(reset) {
   if (reset) {
@@ -127,6 +135,10 @@ async function load(reset) {
   } catch (e) {
     uni.showToast({ title: '加载失败', icon: 'none' })
   } finally {
+    // 同步数据源状态（云端 / 已降级本地），供顶部标识与告警展示
+    const diag = getFoodQueryDiag()
+    dsSource.value = diag.source
+    dsErr.value = diag.error
     loading.value = false
     uni.stopPullDownRefresh()
   }
@@ -366,7 +378,20 @@ onShareAppMessage(() => ({
     background-color: #eef6ef;
     color: #2f7a45;
     font-size: 20rpx;
+
+    &.local {
+      background-color: #fdf1e7;
+      color: #b26a1f;
+    }
   }
+}
+
+.ds-warn {
+  padding: 12rpx 28rpx;
+  background-color: #fdecec;
+  color: #b23b3b;
+  font-size: 22rpx;
+  line-height: 1.5;
 }
 
 .grid {
