@@ -49,6 +49,8 @@
         价格
         <text class="arrow">{{ sort === 'priceAsc' ? '↑' : sort === 'priceDesc' ? '↓' : '' }}</text>
       </view>
+      <!-- 数据源标识（仅 USE_CLOUD_SHOP 联调期显示，用于真机自证：走云库而非本地演示数据） -->
+      <text v-if="USE_CLOUD_SHOP" class="ds-tag">☁️ 云端 {{ list.length }} 件</text>
     </view>
 
     <!-- 列表 -->
@@ -87,6 +89,7 @@
 import { ref } from 'vue'
 import { onLoad, onShow, onPullDownRefresh, onReachBottom, onShareAppMessage } from '@dcloudio/uni-app'
 import { FOOD_CATEGORIES } from '@/constants'
+import { USE_CLOUD_SHOP } from '@/env'
 import { getFoods } from '@/api/food'
 import { useCartStore } from '@/store/cart'
 import { track } from '@/utils/track'
@@ -354,6 +357,15 @@ onShareAppMessage(() => ({
     .arrow {
       font-size: 22rpx;
     }
+  }
+
+  .ds-tag {
+    margin-left: auto;
+    padding: 2rpx 12rpx;
+    border-radius: 999rpx;
+    background-color: #eef6ef;
+    color: #2f7a45;
+    font-size: 20rpx;
   }
 }
 

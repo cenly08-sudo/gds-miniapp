@@ -3,15 +3,39 @@
  * 入参：{ collection, where?, orderBy?:{field,dir}, keyword?, limit? }
  *  - keyword：对 name 字段做不区分大小写的模糊匹配（配合搜索）
  * 允许的集合白名单：foods / yards / posts / bookings / orders /
- *                  favorites / food_reviews / notifications / yard_calendar
+ *                  favorites / food_reviews / notifications / yard_calendar / diag
+ *
+ * 联调诊断：每次调用会往 diag/dqHits 累加计数并记录 SOURCE/OPENID 前缀，
+ * 用于证明「真机前端确实调用了云函数」而非本地 mock。上线前可移除。
  */
 const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
+const _ = db.command
 
-const ALLOWED = ['foods', 'yards', 'posts', 'bookings', 'orders', 'favorites', 'food_reviews', 'notifications', 'yard_calendar']
+const ALLOWED = ['foods', 'yards', 'posts', 'bookings', 'orders', 'favorites', 'food_reviews', 'notifications', 'yard_calendar', 'diag']
 
 const escapeReg = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** 调用计数（失败不影响主流程） */
+async function logHit(collection, ctx, cond) {
+  const payload = {
+    count: _.inc(1),
+    lastAt: Date.now(),
+    lastSource: ctx.SOURCE || 'unknown', // wx_client / wx_devtools / unknown
+    lastOpenid: (ctx.OPENID || '').slice(0, 6),
+    lastCollection: collection,
+    lastWhere: JSON.stringify(cond || {}).slice(0, 200),
+  }
+  try {
+    await db.collection('diag').doc('dqHits').update({ data: payload })
+  } catch (e) {
+    try { await db.createCollection('diag') } catch (e2) { /* 已存在 */ }
+    try {
+      await db.collection('diag').add({ data: { _id: 'dqHits', ...payload, count: 1 } })
+    } catch (e3) { /* 忽略诊断失败 */ }
+  }
+}
 
 exports.main = async (event) => {
   // 兼容云接入 HTTP 调用：业务参数在 event.body（JSON 字符串）
@@ -32,6 +56,11 @@ exports.main = async (event) => {
   if (orderBy && orderBy.field) q = q.orderBy(orderBy.field, orderBy.dir === 'asc' ? 'asc' : 'desc')
   try {
     const res = await q.limit(Math.min(limit, 100)).get()
+    // 诊断计数：异步等待但不阻断返回（collection 为 diag 自身时不计数，避免自增死循环）
+    if (collection !== 'diag') {
+      const ctx = typeof cloud.getWXContext === 'function' ? cloud.getWXContext() : {}
+      await logHit(collection, ctx, cond)
+    }
     return { ok: true, list: res.data, total: res.data.length }
   } catch (e) {
     return { ok: false, code: 500, message: e.message, list: [] }
