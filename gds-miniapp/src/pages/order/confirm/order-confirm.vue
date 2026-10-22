@@ -139,7 +139,19 @@ async function submit() {
     } else if (payRes.reason === 'cancelled') {
       uni.showToast({ title: '已取消支付', icon: 'none' })
     } else {
-      uni.showToast({ title: '支付失败，请重试', icon: 'none' })
+      // 订单已创建成功，支付未完成 → 引导去订单详情继续支付，同时暴露微信原生报错
+      const detail = String(payRes.errMsg || '').replace('requestPayment:fail', '').trim()
+      uni.showModal({
+        title: '支付未完成',
+        content:
+          `订单已创建（${order.orderNo || ''}），可稍后在「我的订单」继续支付。` +
+          (detail ? `\n\n微信返回：${detail}` : ''),
+        showCancel: false,
+        confirmText: '去订单',
+        success: () => {
+          uni.redirectTo({ url: `/pages/order/detail/order-detail?id=${order.id}` })
+        },
+      })
     }
   } catch (e) {
     uni.showToast({ title: (e && e.message) || '下单失败', icon: 'none' })

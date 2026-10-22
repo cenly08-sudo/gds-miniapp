@@ -46,8 +46,15 @@ export async function requestPayment(order) {
         paySign: r.prepay.paySign,
         success: () => resolve({ success: true }),
         fail: (err) => {
-          const cancelled = String((err && err.errMsg) || '').includes('cancel')
-          resolve({ success: false, reason: cancelled ? 'cancelled' : 'failed' })
+          const errMsg = String((err && err.errMsg) || '')
+          const cancelled = errMsg.includes('cancel')
+          // 保留微信原生错误信息（errno/errMsg），便于定位「违规/未接入发货管理」等平台侧问题
+          resolve({
+            success: false,
+            reason: cancelled ? 'cancelled' : 'failed',
+            errMsg,
+            errno: err && err.errno,
+          })
         },
       })
     })
