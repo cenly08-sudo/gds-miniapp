@@ -24,6 +24,7 @@ specs = {
     # 临时验证函数：云函数通道混元调用（验证后可删）
     'cloudbase_auth': {'files': ['index.js', 'package.json'], 'shared': False},
     'aiTest': {'files': ['index.js', 'package.json'], 'shared': False},
+    'seedTestProduct': {'files': ['index.js', 'package.json'], 'shared': False},
 }
 
 shared_dir = os.path.join(base, '_shared')

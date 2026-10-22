@@ -33,10 +33,14 @@ function pickBody(event) {
 }
 
 exports.main = async (event) => {
+  // 云接入（事件函数）返回 { statusCode, body } 会被包装为 HTTP 响应
+  const ok200 = (obj) => ({ statusCode: 200, body: JSON.stringify(obj) })
+  const fail500 = (obj) => ({ statusCode: 500, body: JSON.stringify(obj) })
+
   const cfg = wxpay.getConfig()
   if (!cfg) {
     // 未配置商户号：理论上不会收到真实回调；返回成功避免微信重试风暴
-    return { code: 'SUCCESS', message: '未配置支付，忽略' }
+    return ok200({ code: 'SUCCESS', message: '未配置支付，忽略' })
   }
 
   const headers = pickHeaders(event)
@@ -44,24 +48,30 @@ exports.main = async (event) => {
   const v = await wxpay.verifyAndDecryptNotify(headers, rawBody, cfg)
   if (!v.ok) {
     console.error('[payNotify] 验签失败', v.reason)
-    return { code: 'FAIL', message: v.reason || 'verify failed' }
+    // 非 2xx 让微信支付按策略重试
+    return fail500({ code: 'FAIL', message: v.reason || 'verify failed' })
   }
   if (v.tradeState !== 'SUCCESS') {
-    return { code: 'SUCCESS', message: '非支付成功状态' }
+    return ok200({ code: 'SUCCESS', message: '非支付成功状态' })
   }
 
   // 找到订单并标记已支付（幂等：仅 unpaid → paid）
-  const orderRes = await db.collection('orders').where({ orderNo: v.outTradeNo }).limit(1).get()
-  const order = orderRes.data && orderRes.data[0]
-  if (!order) {
-    console.error('[payNotify] 订单未找到', v.outTradeNo)
-    return { code: 'FAIL', message: 'order not found' }
+  try {
+    const orderRes = await db.collection('orders').where({ orderNo: v.outTradeNo }).limit(1).get()
+    const order = orderRes.data && orderRes.data[0]
+    if (!order) {
+      console.error('[payNotify] 订单未找到', v.outTradeNo)
+      return fail500({ code: 'FAIL', message: 'order not found' })
+    }
+    if (order.status === 'unpaid') {
+      await db
+        .collection('orders')
+        .doc(order._id)
+        .update({ data: { status: 'paid', paidAt: Date.now(), transactionId: v.transactionId || '' } })
+    }
+    return ok200({ code: 'SUCCESS', message: '成功' })
+  } catch (e) {
+    console.error('[payNotify] 数据库异常', e.message)
+    return fail500({ code: 'FAIL', message: 'db error' })
   }
-  if (order.status === 'unpaid') {
-    await db
-      .collection('orders')
-      .doc(order._id)
-      .update({ data: { status: 'paid', paidAt: Date.now(), transactionId: v.transactionId || '' } })
-  }
-  return { code: 'SUCCESS', message: '成功' }
 }
