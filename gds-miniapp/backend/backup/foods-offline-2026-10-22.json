@@ -1,0 +1,228 @@
+[
+  {
+    "_id": "d8e7e2bb6ad8a8980000582174b1d2b9",
+    "id": "f3002",
+    "name": "亳州黄菊（胎菊）",
+    "category": "yaoshi",
+    "price": 3800,
+    "originPrice": 4900,
+    "unit": "罐",
+    "sales": 892,
+    "stock": 500,
+    "origin": "安徽·亳州",
+    "spec": "80g / 罐",
+    "images": [
+      "https://picsum.photos/seed/food-juhua1/640/640",
+      "https://picsum.photos/seed/food-juhua2/640/640"
+    ],
+    "tags": [
+      "道地产区",
+      "初级农产品",
+      "无硫熏"
+    ],
+    "cert": {
+      "org": "勤邦检测",
+      "reportNo": "KB-2026-0722",
+      "items": "二氧化硫 / 重金属"
+    },
+    "reports": [
+      {
+        "title": "二氧化硫与重金属",
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0722",
+        "date": "2026-07-22",
+        "result": "合格",
+        "items": "二氧化硫/铅/镉/砷/汞"
+      }
+    ],
+    "skus": [
+      {
+        "id": "f3002-s1",
+        "name": "80g 罐装",
+        "price": 3800,
+        "stock": 500
+      },
+      {
+        "id": "f3002-s2",
+        "name": "160g 礼罐",
+        "price": 7200,
+        "stock": 300
+      }
+    ],
+    "isGroup": false,
+    "desc": "亳州道地胎菊，朵形完整、汤色清亮。传统食养品种，日常代茶饮。",
+    "data": {
+      "offlineAt": 1792692526037,
+      "offlineReason": "类目不符：小程序服务类目仅「商家自营>生鲜/初级食用农产品」，不覆盖中药饮片/代用茶/预包装食品",
+      "onSale": false
+    }
+  },
+  {
+    "_id": "db9477096ad8a89800003d8b384f00d5",
+    "id": "f3003",
+    "name": "亳州白芍片",
+    "category": "yaoshi",
+    "price": 5600,
+    "originPrice": 6800,
+    "unit": "袋",
+    "sales": 431,
+    "stock": 300,
+    "origin": "安徽·亳州",
+    "spec": "250g / 袋",
+    "images": [
+      "https://picsum.photos/seed/food-baishao1/640/640",
+      "https://picsum.photos/seed/food-baishao2/640/640"
+    ],
+    "tags": [
+      "道地产区",
+      "初级农产品"
+    ],
+    "cert": {
+      "org": "勤邦检测",
+      "reportNo": "KB-2026-0715",
+      "items": "水分 / 浸出物 / 二氧化硫"
+    },
+    "reports": [
+      {
+        "title": "水分/浸出物/二氧化硫",
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0715",
+        "date": "2026-07-15",
+        "result": "合格",
+        "items": "水分/水溶性浸出物/二氧化硫残留"
+      }
+    ],
+    "skus": [
+      {
+        "id": "f3003-s1",
+        "name": "250g 袋装",
+        "price": 5600,
+        "stock": 300
+      },
+      {
+        "id": "f3003-s2",
+        "name": "500g 家庭装",
+        "price": 10800,
+        "stock": 180
+      }
+    ],
+    "isGroup": false,
+    "desc": "亳州白芍切片，粉性足。传统食养品种，煮水、炖汤皆可。",
+    "data": {
+      "offlineAt": 1792692545989,
+      "offlineReason": "test",
+      "onSale": false
+    }
+  },
+  {
+    "_id": "db9477096ad8a89800003d8c752d2b4f",
+    "id": "f3004",
+    "name": "宁夏中宁枸杞",
+    "category": "yaoshi",
+    "price": 4200,
+    "originPrice": 5200,
+    "unit": "袋",
+    "sales": 2103,
+    "stock": 800,
+    "origin": "宁夏·中宁",
+    "spec": "250g / 袋",
+    "images": [
+      "https://picsum.photos/seed/food-gouqi1/640/640",
+      "https://picsum.photos/seed/food-gouqi2/640/640"
+    ],
+    "tags": [
+      "头茬果",
+      "初级农产品",
+      "无添加"
+    ],
+    "cert": {
+      "org": "勤邦检测",
+      "reportNo": "KB-2026-0688",
+      "items": "农残 / 二氧化硫"
+    },
+    "reports": [
+      {
+        "title": "农残与二氧化硫",
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0688",
+        "date": "2026-06-28",
+        "result": "合格",
+        "items": "有机磷农残/二氧化硫残留"
+      }
+    ],
+    "skus": [
+      {
+        "id": "f3004-s1",
+        "name": "250g 袋装",
+        "price": 4200,
+        "stock": 800
+      }
+    ],
+    "isGroup": true,
+    "groupPrice": 3900,
+    "groupMin": 5,
+    "shareRebateRate": 0.12,
+    "desc": "中宁头茬枸杞，颗粒饱满，干嚼微甜。传统食养品种。",
+    "data": {
+      "offlineAt": 1792692526037,
+      "offlineReason": "类目不符：小程序服务类目仅「商家自营>生鲜/初级食用农产品」，不覆盖中药饮片/代用茶/预包装食品",
+      "onSale": false
+    }
+  },
+  {
+    "_id": "baa766cd6ad8a898000073d6151551f7",
+    "id": "f3005",
+    "name": "道地食养 · 四季食养礼盒",
+    "category": "yaoshi",
+    "price": 19800,
+    "originPrice": 25800,
+    "unit": "盒",
+    "sales": 356,
+    "stock": 120,
+    "origin": "安徽·亳州 / 宁夏·中宁",
+    "spec": "8 品 / 盒",
+    "images": [
+      "https://picsum.photos/seed/food-box1/640/640",
+      "https://picsum.photos/seed/food-box2/640/640",
+      "https://picsum.photos/seed/food-box3/640/640"
+    ],
+    "tags": [
+      "送礼精选",
+      "全批次检测",
+      "附检测报告"
+    ],
+    "cert": {
+      "org": "勤邦检测",
+      "reportNo": "KB-2026-0801",
+      "items": "全项抽检"
+    },
+    "reports": [
+      {
+        "title": "全项抽检（8 品合并）",
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-0801",
+        "date": "2026-08-01",
+        "result": "合格",
+        "items": "农残/重金属/二氧化硫/黄曲霉毒素"
+      }
+    ],
+    "skus": [
+      {
+        "id": "f3005-s1",
+        "name": "8 品礼盒",
+        "price": 19800,
+        "stock": 120
+      }
+    ],
+    "isGroup": true,
+    "groupPrice": 17800,
+    "groupMin": 2,
+    "shareRebateRate": 0.15,
+    "desc": "含山药、芡实、枸杞、黄菊、红枣、黑芝麻、陈皮、茯苓。每盒附本批次检测报告二维码。",
+    "data": {
+      "offlineAt": 1792692526037,
+      "offlineReason": "类目不符：小程序服务类目仅「商家自营>生鲜/初级食用农产品」，不覆盖中药饮片/代用茶/预包装食品",
+      "onSale": false
+    }
+  }
+]
