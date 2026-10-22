@@ -12,7 +12,7 @@
  * 未配置（WX_PAY_ENABLED=false 或云函数无商户环境变量）时，整套下单/支付流程
  * 仍可在演示模式跑通（云端标记「已支付」，不真扣款），便于上线前全链路自测。
  */
-export const WX_PAY_ENABLED = false
+export const WX_PAY_ENABLED = true
 
 /** 小程序 AppID（与 env.js CLOUD_ENV 同主体） */
 export const WX_PAY_APP_ID = 'wx0c4b2344c6dd562a'

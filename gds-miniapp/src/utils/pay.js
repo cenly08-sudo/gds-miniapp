@@ -8,9 +8,12 @@
  *
  * ⚠️ 上线前置（支付号到手后）：见 src/config/payment.js 顶部说明。
  */
-import { USE_MOCK } from '@/env'
+import { USE_MOCK, USE_CLOUD_SHOP } from '@/env'
 import { cloudCall } from '@/utils/cloud'
 import { post } from '@/utils/request'
+
+/** 商城域上云：支付走云函数 orderPay（真支付/演示由云函数侧商户配置决定） */
+const SHOP_CLOUD = !USE_MOCK || USE_CLOUD_SHOP
 
 /**
  * 请求支付
@@ -18,7 +21,7 @@ import { post } from '@/utils/request'
  * @returns {Promise<{success:boolean, reason?:string, demo?:boolean}>}
  */
 export async function requestPayment(order) {
-  if (USE_MOCK) {
+  if (!SHOP_CLOUD) {
     // === 骨架期：模拟支付成功 ===
     await post(`/orders/${order.id}/pay`)
     return { success: true }
