@@ -141,6 +141,42 @@ async function jsapiUnifiedOrder({ description, outTradeNo, amount, openid, cfg 
   return res.prepay_id
 }
 
+/**
+ * 主动查单（商户端调用，不需要回调验签）
+ * GET /v3/pay/transactions/out-trade-no/{out_trade_no}
+ * 返回官方订单真实状态，可作为「回调验签失败」时的可信兜底数据源。
+ * @returns {Promise<{trade_state:string, transaction_id?:string, amount?:{total:number}}>}
+ */
+async function queryOrder({ outTradeNo, cfg }) {
+  if (!outTradeNo) throw new Error('queryOrder: outTradeNo 为空')
+  const urlPath = `/v3/pay/transactions/out-trade-no/${encodeURIComponent(outTradeNo)}?mchid=${encodeURIComponent(cfg.mchId)}`
+  return await httpsRequest('GET', urlPath, null, cfg)
+}
+
+/**
+ * 只解密回调 resource，不做验签。
+ * 安全性说明：resource 由 APIv3 密钥做 AES-256-GCM 加密，伪造方没有 APIv3 密钥，
+ * GCM 的 authTag 校验必然失败。因此「能解密成功」本身即可证明该报文由微信侧生成。
+ * @returns {{ok:boolean, outTradeNo?:string, transactionId?:string, tradeState?:string, reason?:string}}
+ */
+function decryptNotifyResource(rawBody, cfg) {
+  try {
+    const payload = JSON.parse(rawBody)
+    const resource = payload.resource || {}
+    if (!resource.ciphertext) return { ok: false, reason: '无 resource.ciphertext（可能不是标准回调）' }
+    const plain = decryptAesGcm(cfg.apiV3Key, resource.nonce, resource.ciphertext, resource.associated_data || '')
+    const d = JSON.parse(plain)
+    return {
+      ok: true,
+      outTradeNo: d.out_trade_no,
+      transactionId: d.transaction_id,
+      tradeState: d.trade_state,
+    }
+  } catch (e) {
+    return { ok: false, reason: 'resource 解密失败：' + e.message }
+  }
+}
+
 /** 为 wx.requestPayment 生成前端支付参数 */
 function signJsapiPay(prepayId, cfg) {
   const appId = cfg.appId
@@ -246,8 +282,10 @@ module.exports = {
   buildAuthorization,
   jsapiUnifiedOrder,
   signJsapiPay,
+  queryOrder,
   getPlatformCerts,
   decryptAesGcm,
   verifyAndDecryptNotify,
+  decryptNotifyResource,
   API_BASE,
 }
