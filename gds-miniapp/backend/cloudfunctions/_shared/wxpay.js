@@ -122,15 +122,19 @@ function httpsRequest(method, urlPath, body, cfg, extraHeaders = {}) {
   })
 }
 
-/** JSAPI 下单，返回 prepay_id */
+/** JSAPI 下单，返回 prepay_id
+ *  注意：amount 传的是「分」（orders.totalAmount 已是分），微信 v3 要求 total 也是分，不要再乘 100
+ */
 async function jsapiUnifiedOrder({ description, outTradeNo, amount, openid, cfg }) {
+  const total = Math.round(Number(amount) || 0)
+  if (!(total >= 1)) throw new Error(`支付金额非法：${amount}（单位：分）`)
   const body = {
     appid: cfg.appId,
     mchid: cfg.mchId,
     description,
     out_trade_no: outTradeNo,
     notify_url: cfg.notifyUrl,
-    amount: { total: Math.round(amount * 100), currency: 'CNY' },
+    amount: { total, currency: 'CNY' },
     payer: { openid },
   }
   const res = await httpsRequest('POST', '/v3/pay/transactions/jsapi', body, cfg)
