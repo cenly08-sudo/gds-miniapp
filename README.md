@@ -1,119 +1,145 @@
-# 耕读社小程序 · 开发代码库
+# 耕读社 (GengDuShe) Mini Program — Content Community + Health-Food E-commerce + Farmstay Booking
 
-> **内容社区 + 健康食材电商 + 耕读小院预定**，微信/支付宝小程序 + APP 三端。  
-> 本仓库包含两套**互不混编**的工程，加上完整后端 P0 骨架。
+[![License](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
+[![uni-app](https://img.shields.io/badge/uni--app-3.0%20(Vue%203)-2ecc71.svg)](https://uniapp.dcloud.net.cn/)
+[![Node](https://img.shields.io/badge/Node-18%2B-339933.svg)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Backend-Express%204-000000.svg)](https://expressjs.com/)
+[![AI](https://img.shields.io/badge/AI-WeChat%20Skill%20%2B%20LLM-blueviolet.svg)](https://developers.weixin.qq.com/)
 
-## 仓库结构
+A complete **mini-program product** for a rural-lifestyle community: user-generated content (UGC), a curated health-food store built around "medicine and food homology" (药食同源) ingredients, and farmstay (耕读小院) reservations — shipping on **WeChat, Alipay, and App** from a single codebase, with an **AI-native WeChat skill** layer and a Node.js backend skeleton.
 
-```
-.
-├── gds-miniapp/                       # ① uni-app 三端主工程（微信/支付宝/APP）
-│   ├── src/                           # 源码
-│   │   ├── pages/                     # 30+ 个页面（含 mgmt/ 后台 15 页 + cs/ 待建）
-│   │   ├── components/                # 9 个复用组件（gds-* 前缀）
-│   │   ├── api/                       # 7 个接口集中层（user/order/food/yard/post/mgmt/...）
-│   │   ├── store/                     # pinia（user/cart/app）
-│   │   ├── utils/                     # request/auth/storage/format/security/privacy
-│   │   ├── mock/                      # 本地假数据 + 路由分发（一期离线演示）
-│   │   ├── constants/                 # 状态机/角色/MGMT_MODULES 等
-│   │   ├── App.vue                    # 接收 inviter 绑定推荐关系
-│   │   ├── env.js                     # 三模式开关（USE_MOCK / BASE_URL / CLOUD_ENV）
-│   │   └── pages.json                 # 路由与分包
-│   ├── backend/                       # ② P0 后端骨架（Node + Express + SQLite + JWT）
-│   │   ├── routes/                    # users / orders / admin（23 个 API）
-│   │   ├── db/                        # schema.sql + 4 张核心表 + 关联表
-│   │   ├── cloudfunctions/            # 4 个云函数骨架（待云开发部署）
-│   │   └── scripts/                   # 部署脚本（setup-env / deploy-cloud / migrate / deploy-all）
-│   └── dist/build/                    # 微信/H5 构建产物（在 .gitignore）
-│
-├── gds-bookyard-skill/                # ③ 微信原生 SKILL 分包（订院子垂直切片）
-│   ├── skills/book-yard/              # SKILL 四件套
-│   └── cloudfunctions/createBooking/  # 写操作云函数
-│
-├── 耕读社小程序-功能清单工作台.html    # 产品需求文档
-├── 耕读社-订院子SKILL-对话演示.html    # SKILL 对话演示
-├── 耕读社-角色权限体检与改造报告.md    # 角色权限层落地记录
-└── 耕读社-分角色管理后台功能矩阵.md    # 后台功能矩阵
-```
+---
 
-## 快速开始
+## Why this project
 
-### ① uni-app 三端主工程（gds-miniapp）
+A full-stack, multi-platform mini-program product built to production shape:
+
+- **One codebase, three platforms** — uni-app (Vue 3 + Vite) compiles to WeChat Mini Program, Alipay Mini Program, and App.
+- **Rich feature surface** — UGC feed with gamified moderation, e-commerce with group-buy and sharing rewards, and a booking flow — all in one app.
+- **AI integration** — a WeChat **AI Skill** (native mini-program capability) for conversational booking and an LLM agent layer, plus a cloud-function backend.
+- **Clean architecture** — separated front-end, backend (Node + Express + SQLite + JWT), cloud functions, and mock-data offline mode for development.
+
+---
+
+## Feature modules
+
+| Module | Status | Description |
+|---|---|---|
+| M1 My Space | ✅ | Image/text posts, topic guidance, BGM, likes/comments/shares |
+| M2 GengDu Plaza | ✅ | Auto-curated feed (threshold-based), categories, sorting, rankings |
+| M3 Health Food | ✅ | 107 "medicine-food homology" ingredients, cart/order/group-buy, lab reports |
+| M4 Farmstay (耕读小院) | ✅ | Waterfall browsing, immersive viewer, weekly/monthly/yearly booking |
+| M5 Shared Base | ✅ | Accounts, roles, membership, messages, search, analytics events |
+| M6 Admin Console | ✅ | 15 admin pages, role-based module filtering, admin-only controls |
+| M7 AI Integration | 🚧 | WeChat AI auto-mode on, Skill sub-package built, backend AI calls pending assets |
+| Sharing Rewards | ✅ | 30% margin auto-settlement, wallet, ledger, withdrawal threshold |
+| Content Safety | ✅ | Mock blacklist → real env switches to wx.checkTextSecurity |
+| Privacy Consent | ✅ | Reusable component, ready for AI support page |
+
+---
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | uni-app 3.0 (Vue 3 + Vite) → WeChat / Alipay / App |
+| State | Pinia |
+| Styling | SCSS + global variables + easycom conventions |
+| Data | Mock (phase 1) / local Node + SQLite (phase 2) / WeChat Cloud (phase 3) |
+| AI | WeChat AI auto-mode (phase 1) + dev-mode Skill (phase 2) |
+| Backend | Node 18+ / Express 4 / better-sqlite3 / JWT |
+| Deployment | 5 npm commands: fill env ID + deploy cloud functions + migrate DB |
+
+---
+
+## Quick start
+
+### ① uni-app main project (`gds-miniapp`)
 
 ```bash
 cd gds-miniapp
 npm install
-npm run build:mp-weixin      # 微信小程序 → dist/build/mp-weixin
-# 或开发模式
-npm run dev:mp-weixin        # 监听变更
+npm run build:mp-weixin       # build → dist/build/mp-weixin
+# or watch mode
+npm run dev:mp-weixin
 ```
 
-构建后用**微信开发者工具**导入 `gds-miniapp/dist/build/mp-weixin` 运行。
-- AppID：`wx7a6801fcd5db5e95`（已配置在 manifest.json）
+Import `gds-miniapp/dist/build/mp-weixin` in **WeChat DevTools** to run.
+AppID: `wx7a6801fcd5db5e95` (already set in `manifest.json`).
 
-### ② P0 后端骨架（gds-miniapp/backend）
+### ② Backend skeleton (`gds-miniapp/backend`)
 
 ```bash
 cd gds-miniapp/backend
-cp .env.example .env         # 默认配置即可
-npm run db:reset             # 重建 SQLite + 演示种子
-npm run dev                   # 启动后端 → http://localhost:3000
+cp .env.example .env          # defaults are fine
+npm run db:reset              # rebuild SQLite + demo seed
+npm run dev                    # backend → http://localhost:3000
 ```
 
-前端切换到真后端：编辑 `src/env.js` 把 `USE_MOCK = false`，重跑构建。
+To point the frontend at the real backend, set `USE_MOCK = false` in `src/env.js` and rebuild.
 
-### ③ 拿到 CLOUD_ENV ID 后的一键部署
+### ③ One-command cloud deploy (once you have a CLOUD_ENV ID)
 
 ```bash
 cd gds-miniapp/backend
 npm install
-npm run deploy:all gds-miniapp-env-12345   # 填ID + 部署4云函数 + 迁移数据库
+npm run deploy:all gds-miniapp-env-12345   # fill ID + deploy 4 cloud functions + migrate DB
 ```
 
-详见 `backend/README.md`。
+### ④ WeChat AI Skill (`gds-bookyard-skill`)
 
-### ④ 微信 AI SKILL（gds-bookyard-skill）
+A native WeChat sub-package maintained separately. See `gds-bookyard-skill/README.md`.
 
-微信原生分包，独立维护。详见 `gds-bookyard-skill/README.md`。
+---
 
-## 模块清单
+## Repository layout
 
-| 模块 | 状态 | 说明 |
-|---|---|---|
-| M1 我的空间 | ✅ | 图文发帖 + 主题引导 + 背景音乐 + 点赞/评论/转发 |
-| M2 耕读广场 | ✅ | 达标帖子自动入池（浏览/点赞/分享 任一≥10），分类+排序+榜单 |
-| M3 健康食材 | ✅ | 107 种药食同源食材（待真灌）+ 加购/下单/团购/检测报告 |
-| M4 耕读小院 | ✅ | 瀑布流浏览 + 沉浸式看图（小红书/soul 风） + 在线预定（周/月/年） |
-| M5 通用底座 | ✅ | 账号/角色/会员/消息/搜索/埋点 |
-| M6 后台管理 | ✅ | 15 个后台页 + 分角色模块过滤 + admin 独享 |
-| M7 AI 接入 | 🚧 | 微信 AI 自动模式已开 + SKILL 分包已建 + 后端 AI 调用待物料 |
-| 分享奖励 | ✅ | 让利×30% 自动结算 + 钱包 + 流水 + 提现门槛 50 |
-| 内容安全 | ✅ | mock 黑名单 → 真实环境切 wx.checkTextSecurity |
-| 隐私弹窗 | ✅ | 通用组件就绪，AI 客服页可直接用 |
+```text
+.
+├── gds-miniapp/                    # ① uni-app main project (WeChat / Alipay / App)
+│   ├── src/
+│   │   ├── pages/                  # 30+ pages (incl. mgmt/ admin, cs/ future)
+│   │   ├── components/             # 9 reusable gds-* components
+│   │   ├── api/                    # 7 API layers (user/order/food/yard/post/mgmt/...)
+│   │   ├── store/                  # Pinia (user / cart / app)
+│   │   ├── utils/                  # request / auth / storage / format / security / privacy
+│   │   ├── mock/                   # local fake data + routing (offline demo)
+│   │   ├── constants/              # state machines, roles, MGMT_MODULES
+│   │   ├── App.vue                 # inviter binding on launch
+│   │   ├── env.js                  # USE_MOCK / BASE_URL / CLOUD_ENV switches
+│   │   └── pages.json              # routing & subpackages
+│   ├── backend/                    # ② Node + Express + SQLite + JWT (23 APIs)
+│   │   ├── routes/                 # users / orders / admin
+│   │   ├── db/                     # schema.sql + core tables + relations
+│   │   ├── cloudfunctions/         # 4 cloud-function skeletons
+│   │   └── scripts/                # setup-env / deploy-cloud / migrate / deploy-all
+│   └── dist/build/                 # build artifacts (gitignored)
+│
+├── gds-bookyard-skill/             # ③ WeChat native Skill sub-package (farmstay slice)
+│   ├── skills/book-yard/           # Skill 4-piece set
+│   └── cloudfunctions/createBooking/
+│
+├── 耕读社小程序-功能清单工作台.html  # product requirements workbook
+├── 耕读社-订院子SKILL-对话演示.html   # Skill conversation demo
+├── 耕读社-角色权限体检与改造报告.md   # role-permission implementation notes
+└── 耕读社-分角色管理后台功能矩阵.md   # admin console feature matrix
+```
 
-## 约定（项目工程纪律）
+---
 
-- **两套工程互不混编**：`gds-miniapp/`（uni-app 三端）↔ `gds-bookyard-skill/`（微信原生 SKILL 分包）
-- **改完 src/ 必须重跑构建**：`npm run build:mp-weixin` / `build:h5`。静态语法检查查不出跨文件导入错误
-- **构建产物在 .gitignore**：dist/、node_modules/、backend/.env、backend/data/*.db 均不入库
-- **真后端切换**：`src/env.js` 的 `USE_MOCK` 开关 + `CLOUD_ENV` ID
+## Project discipline
 
-## 技术栈
+- **Two projects stay separate:** `gds-miniapp/` (uni-app) ↔ `gds-bookyard-skill/` (native WeChat Skill).
+- **Always rebuild after editing `src/`:** `npm run build:mp-weixin` / `build:h5`. Static linting cannot catch cross-file import errors.
+- **Build artifacts are gitignored:** `dist/`, `node_modules/`, `backend/.env`, `backend/data/*.db`.
+- **Real-backend switch:** `USE_MOCK` in `src/env.js` + `CLOUD_ENV` ID.
 
-| 层 | 选型 |
-|---|---|
-| 前端 | uni-app 3.0.0-5020620260917001（Vue 3 + Vite），一套代码出微信/支付宝小程序 + APP |
-| 状态 | pinia |
-| 样式 | SCSS + 全局变量 + easycom 组件约定 |
-| 数据 | mock 假数据（一期）/ 本地 Node + SQLite 后端（二期）/ 微信云开发（三期） |
-| AI | 微信 AI 自动模式（一期）+ 开发模式 SKILL（二期） |
-| 后端 | Node 18+ / Express 4 / better-sqlite3 / JWT |
-| 部署 | 5 个 npm 命令一键填 ID + 部署云函数 + 迁移数据库 |
+---
 
-## 文档
+## Docs
 
-- [产品需求工作台（可勾选）](耕读社小程序-功能清单工作台.html)
-- [角色权限体检与改造报告](耕读社-角色权限体检与改造报告.md)
-- [分角色管理后台功能矩阵](耕读社-分角色管理后台功能矩阵.md)
-- [SKILL 对话演示](耕读社-订院子SKILL-对话演示.html)
-- [后端 README](gds-miniapp/backend/README.md)
+- [Product requirements workbook (checkable)](耕读社小程序-功能清单工作台.html)
+- [Role-permission audit & refactor report](耕读社-角色权限体检与改造报告.md)
+- [Role-based admin console feature matrix](耕读社-分角色管理后台功能矩阵.md)
+- [Skill conversation demo](耕读社-订院子SKILL-对话演示.html)
+- [Backend README](gds-miniapp/backend/README.md)
