@@ -138,6 +138,19 @@ async function submit() {
       uni.redirectTo({ url: `/pages/order/detail/order-detail?id=${order.id}` })
     } else if (payRes.reason === 'cancelled') {
       uni.showToast({ title: '已取消支付', icon: 'none' })
+    } else if (payRes.reason === 'gate') {
+      // 支付总闸拦截（备案未完成 / 不在体验名单）：订单已建，但没有调用微信支付
+      uni.showModal({
+        title: '支付暂未开放',
+        content:
+          `${payRes.message || '支付功能升级中，暂不支持付款'}。` +
+          `\n\n订单已保存，开放后可在「我的订单」继续付款。`,
+        showCancel: false,
+        confirmText: '知道了',
+        success: () => {
+          uni.redirectTo({ url: `/pages/order/detail/order-detail?id=${order.id}` })
+        },
+      })
     } else {
       // 订单已创建成功，支付未完成 → 引导去订单详情继续支付，同时暴露微信原生报错
       const detail = String(payRes.errMsg || '').replace('requestPayment:fail', '').trim()

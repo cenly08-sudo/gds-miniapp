@@ -16,6 +16,59 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 const wxpay = require('./_shared/wxpay')
 
+/**
+ * 支付总闸 —— 备案未完成时防止体验成员误触支付、触发平台风控
+ *
+ * 通过「云函数环境变量」控制，**改档不需要重新打包或重新提审**，立即生效：
+ *   PAY_GATE_MODE = off        → 全部拒绝（备案期间用这档）
+ *   PAY_GATE_MODE = whitelist  → 仅 PAY_GATE_ALLOW_OPENIDS 名单内可付（自测用）
+ *   PAY_GATE_MODE = on         → 全放开（备案通过并发布正式版后切换）
+ *
+ *   PAY_GATE_ALLOW_OPENIDS     → 白名单 openid，英文逗号分隔
+ *
+ * 未设 PAY_GATE_MODE 时默认 on（保持向后兼容）。
+ */
+function payGate(openid) {
+  const mode = String(process.env.PAY_GATE_MODE || 'on').trim().toLowerCase()
+
+  if (mode === 'off') {
+    return { pass: false, code: 503, message: '支付功能正在升级维护，暂不支持付款' }
+  }
+
+  if (mode === 'whitelist') {
+    const allow = String(process.env.PAY_GATE_ALLOW_OPENIDS || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    if (!allow.length) {
+      return { pass: false, code: 503, message: '支付体验名额未开放' }
+    }
+    if (!allow.includes(openid)) {
+      return { pass: false, code: 403, message: '当前账号未获得支付体验名额' }
+    }
+  }
+
+  return { pass: true, mode }
+}
+
+/** 记录被拦截的支付尝试（便于事后知道谁在试，以及确认闸门确实在工作） */
+async function logBlocked(openid, mode, orderNo, code) {
+  try {
+    await db.collection('diag').add({
+      data: {
+        kind: 'pay_gate_block',
+        openid: String(openid || '').slice(0, 12),
+        mode,
+        orderNo: orderNo || '',
+        code,
+        at: Date.now(),
+      },
+    })
+  } catch (e) {
+    /* 诊断日志失败不影响主流程 */
+  }
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
   const { orderId } = event || {}
@@ -29,6 +82,14 @@ exports.main = async (event) => {
     return { ok: false, code: 403, message: '无权支付他人订单' }
   }
   if (order.status !== 'unpaid') return { ok: false, code: 409, message: '订单状态不可支付：' + order.status }
+
+  // ===== 支付总闸：拦在任何微信接口调用之前，连下单都不会发出 =====
+  const mode = String(process.env.PAY_GATE_MODE || 'on').trim().toLowerCase()
+  const gate = payGate(OPENID)
+  if (!gate.pass) {
+    await logBlocked(OPENID, mode, order.orderNo, gate.code)
+    return { ok: false, code: gate.code, message: gate.message, gate: mode }
+  }
 
   const cfg = wxpay.getConfig()
   if (!cfg) {

@@ -190,7 +190,10 @@ function goDetail(o) {
 async function goPay(o) {
   const res = await requestPayment(o)
   if (res.success) load()
-  else if (res.reason !== 'cancelled') uni.showToast({ title: '支付失败', icon: 'none' })
+  else if (res.reason === 'cancelled') return
+  else if (res.reason === 'gate')
+    uni.showToast({ title: res.message || '支付暂未开放', icon: 'none', duration: 2500 })
+  else uni.showToast({ title: '支付失败', icon: 'none' })
 }
 
 function cancel(o) {

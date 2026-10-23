@@ -147,6 +147,8 @@ async function goPay() {
       reload()
     } else if (res.reason === 'cancelled') {
       uni.showToast({ title: '已取消支付', icon: 'none' })
+    } else if (res.reason === 'gate') {
+      uni.showToast({ title: res.message || '支付暂未开放', icon: 'none', duration: 2500 })
     } else {
       uni.showToast({ title: '支付失败，请重试', icon: 'none' })
     }

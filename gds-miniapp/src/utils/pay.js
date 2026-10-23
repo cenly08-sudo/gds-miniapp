@@ -35,6 +35,19 @@ export async function requestPayment(order) {
     return { success: false, reason: 'cloud_error', message: (e && e.message) || '' }
   }
 
+  // 云函数返回业务错误（无 prepay 时绝不是成功）
+  // ⚠️ 这里必须显式判 ok：早期实现把「无 prepay」一律当成演示成功，
+  //    会导致 403/404/409/503 全部被误报成"支付成功"。
+  if (!r || r.ok === false) {
+    const code = r && r.code
+    return {
+      success: false,
+      reason: code === 503 || code === 403 ? 'gate' : 'failed',
+      code,
+      message: (r && r.message) || '支付请求失败',
+    }
+  }
+
   if (r.prepay) {
     // 真支付：拉起微信支付
     return await new Promise((resolve) => {
