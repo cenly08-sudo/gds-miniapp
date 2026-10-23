@@ -17,10 +17,15 @@ exports.main = async (event, context) => {
   if (yardRes.data.available === false) return { ok: false, code: 409, message: '该院子已订满' }
   if (yardRes.data.on_shelf === false) return { ok: false, code: 409, message: '该院子已下架' }
 
-  // 计算金额
-  const amount = period === 'week' ? yardRes.data.price_week
-               : period === 'year' ? yardRes.data.price_year
-               : yardRes.data.price_month
+  // 计算金额（服务端算，不采信前端传的金额）
+  // ⚠️ 这里只校准院子房费本身，平台不代收代付、不抽佣、不收押金，落账字段里没有任何"平台方金额"。
+  const unitPrice = period === 'week' ? yardRes.data.price_week
+    : period === 'year' ? yardRes.data.price_year
+      : yardRes.data.price_month
+  // 期数上限双端一致：周租固定 1 期，年租最多 5 年，月租最多 24 个月
+  const maxPeriods = period === 'year' ? 5 : 24
+  const periods = period === 'week' ? 1 : Math.max(1, Math.min(maxPeriods, Math.round(Number(months) || 1)))
+  const amount = Math.round((Number(unitPrice) || 0) * periods)
 
   // 写 booking
   const now = Date.now()
@@ -33,9 +38,11 @@ exports.main = async (event, context) => {
       yard_name: yardRes.data.name,
       cover: yardRes.data.cover,
       owner_id: yardRes.data.owner_id,
-      period: period || 'month',
+      period: period === 'week' ? 'week' : period === 'year' ? 'year' : 'month',
+      periods,
+      unit_price: Number(unitPrice) || 0,
       start_date: startDate || '',
-      months: months || 1,
+      months: periods,
       guest_name: guestName || '',
       guest_phone: guestPhone || '',
       remark: remark || '',
@@ -45,5 +52,5 @@ exports.main = async (event, context) => {
     },
   })
 
-  return { ok: true, id }
+  return { ok: true, id, amount, periods, unitPrice: Number(unitPrice) || 0 }
 }

@@ -874,13 +874,27 @@ const routes = [
         cover: y.cover,
         ownerId: y.ownerId,                          // 院主 userId（决定哪个 owner 在后台看这单）
         period: data.period || 'month',
+        // ⚠️ 院子房费只算给房东，平台不代收代付、不抽佣、不押押金：
+        //    金额 = 单价 × 期数，落库存 unitPrice / periods 便于房东对账。
+        unitPrice:
+          data.period === 'week' ? y.priceWeek : data.period === 'year' ? y.priceYear : y.priceMonth,
+        periods:
+          data.period === 'week'
+            ? 1
+            : Math.max(1, Math.min(data.period === 'year' ? 5 : 24, Math.round(Number(data.months) || 1))),
         startDate: data.startDate || '',
-        months: data.months || 1,
+        months:
+          data.period === 'week'
+            ? 1
+            : Math.max(1, Math.min(data.period === 'year' ? 5 : 24, Math.round(Number(data.months) || 1))),
         guestName: data.guestName || '',
         guestPhone: data.guestPhone || '',
         remark: data.remark || '',
         amount:
-          data.period === 'week' ? y.priceWeek : data.period === 'year' ? y.priceYear : y.priceMonth,
+          (data.period === 'week' ? y.priceWeek : data.period === 'year' ? y.priceYear : y.priceMonth) *
+          (data.period === 'week'
+            ? 1
+            : Math.max(1, Math.min(data.period === 'year' ? 5 : 24, Math.round(Number(data.months) || 1)))),
         status: 'pending', // 一期线下收款，后台人工确认
         createdAt: Date.now(),
       }
