@@ -106,7 +106,8 @@ function post(url, bodyStr, headers) {
   })
 
   const fakeHeaders = {
-    'Wechatpay-Serial': 'FAKE_SERIAL_NOT_EXIST', // 不存在的序列号 → 验签必失败
+    // 用真实公钥 ID（攻击者已知 ID 的最危险场景），但签名是伪造的
+    'Wechatpay-Serial': process.env.WXPAY_PUB_KEY_ID || 'FAKE_SERIAL_NOT_EXIST',
     'Wechatpay-Signature': crypto.randomBytes(64).toString('base64'), // 假签名
     'Wechatpay-Timestamp': String(Math.floor(Date.now() / 1000)),
     'Wechatpay-Nonce': crypto.randomBytes(16).toString('hex'),
