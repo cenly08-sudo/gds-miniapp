@@ -1,0 +1,9 @@
+{
+  "name": "userProfile",
+  "version": "1.0.0",
+  "description": "个人资料云端持久化（以 openid 为唯一键）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

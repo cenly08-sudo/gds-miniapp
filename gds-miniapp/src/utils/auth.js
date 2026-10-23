@@ -6,9 +6,9 @@
  */
 
 import { USE_MOCK } from '@/env'
-import { setToken, setUserInfo, getToken, getUserInfo, clearToken, clearUserInfo } from '@/utils/storage'
-import { loginApi } from '@/api/user'
-import { ROLE_PERMISSIONS, ROLE_LABELS } from '@/constants'
+import { setToken, setUserInfo, getToken, getUserInfo, clearToken, clearUserInfo, getStorage } from '@/utils/storage'
+import { loginApi, fetchCloudProfile } from '@/api/user'
+import { ROLE_PERMISSIONS, ROLE_LABELS, VIEW_AS_STORAGE_KEY, effectiveRole } from '@/constants'
 
 /**
  * 静默登录（进入 App 即调用，不弹授权）
@@ -34,9 +34,25 @@ export async function silentLogin() {
     if (user && user.token) setToken(user.token)
     const profile = user && user.userInfo ? user.userInfo : user
     if (profile) {
-      setUserInfo(profile)
+      // 云端档案优先：把持久化的昵称/头像/简介/背景覆盖回本地
+      // 只用「资料类字段」做覆盖 —— role / token / wallet / shopStatus 仍以登录接口为准，
+      // 避免云数据库里的默认值把管理员降级，也避免客户端伪造身份。
+      const cloud = await fetchCloudProfile()
+      const merged = cloud
+        ? {
+            ...profile,
+            nickname: cloud.nickname || profile.nickname,
+            avatar: cloud.avatar || profile.avatar,
+            bio: cloud.bio || profile.bio,
+            gender: cloud.gender ?? profile.gender,
+            city: cloud.city || profile.city,
+            spaceBg: cloud.spaceBg || profile.spaceBg,
+          }
+        : profile
+      setUserInfo(merged)
       // 通知全局（App.vue 监听后同步 pinia store，避免页面停留游客态）
-      if (typeof uni !== 'undefined') uni.$emit('gds:user-logged-in', profile)
+      if (typeof uni !== 'undefined') uni.$emit('gds:user-logged-in', merged)
+      return merged
     }
     return profile
   } catch (e) {
@@ -52,9 +68,16 @@ export const isLogin = () => {
 }
 
 /** 当前角色 */
+/**
+ * 当前生效角色（含后台「身份视角」）
+ *
+ * ⚠️ 必须与 store 的 role getter 同口径 —— 切到社员视角后 requireRole() 也要按社员放行，
+ *    否则界面已经是社员视图，操作门禁却还按社长放行，会让人误判权限。
+ */
 export const currentRole = () => {
   const u = getUserInfo()
-  return (u && u.role) || 'guest'
+  const real = (u && u.role) || 'guest'
+  return effectiveRole(real, getStorage(VIEW_AS_STORAGE_KEY, null) || null)
 }
 
 /** 登录成功后给用户即时反馈（修复「点了登录没反应」的体验黑洞） */

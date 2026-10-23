@@ -140,7 +140,7 @@ async function save() {
   if (!dirty.value || saving.value) return
   saving.value = true
   try {
-    await updateUserProfile({
+    const saved = await updateUserProfile({
       nickname: form.value.nickname,
       avatar: form.value.avatar,
       bio: form.value.bio,
@@ -149,6 +149,16 @@ async function save() {
       spaceBg: form.value.spaceBg,
     })
     original.value = { ...form.value }
+    // 同步 pinia，保证返回「我的 / 空间」立即看到新资料
+    // 只回填资料字段：role / wallet / shopStatus 由登录态决定，不接受客户端回写
+    userStore.patchUser({
+      nickname: (saved && saved.nickname) || form.value.nickname,
+      avatar: (saved && saved.avatar) || form.value.avatar,
+      bio: (saved && saved.bio) || form.value.bio,
+      gender: saved && saved.gender !== undefined ? saved.gender : form.value.gender,
+      city: (saved && saved.city) || form.value.city,
+      spaceBg: (saved && saved.spaceBg) || form.value.spaceBg,
+    })
     uni.showToast({ title: '已保存', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 600)
   } catch (e) {

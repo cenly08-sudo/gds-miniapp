@@ -17,6 +17,9 @@ specs = {
     'orderPay': {'files': ['index.js', 'package.json'], 'shared': True},
     'payNotify': {'files': ['index.js', 'package.json'], 'shared': True},
     'orderAdmin': {'files': ['index.js', 'package.json'], 'shared': False},
+    # 个人资料云端持久化（修「保存成功但重进变回原样」）
+    'userProfile': {'files': ['index.js', 'package.json'], 'shared': False},
+    'groupBuy': {'files': ['index.js', 'package.json'], 'shared': False},
     # COS 直传凭证：需要 _shared/cos-sign.js（签名逻辑单一真源）
     'getUploadToken': {'files': ['index.js', 'package.json'], 'shared': True},
     # 内容审核提交：config.json 声明 openapi 权限（security.mediaCheckAsync），必须一并打包

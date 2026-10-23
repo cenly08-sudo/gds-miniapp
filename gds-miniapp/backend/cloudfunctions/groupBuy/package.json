@@ -1,0 +1,9 @@
+{
+  "name": "groupBuy",
+  "version": "1.0.0",
+  "description": "社区团购（团长制）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -54,6 +54,13 @@
             <text class="lab">预定</text>
           </view>
         </view>
+
+        <!-- 生成分享海报：把自己的空间做成卡片分享出去 -->
+        <view class="space-poster" @tap="showPoster = true">
+          <text class="sp-ico">🎨</text>
+          <text class="sp-txt">{{ isOwner ? '生成我的空间海报' : '生成 TA 的空间海报' }}</text>
+          <text class="sp-arr">›</text>
+        </view>
       </view>
     </view>
 
@@ -152,6 +159,9 @@
       :target-user-id="ownerId"
       @submit="onReportSubmit"
     />
+
+    <!-- 分享海报 -->
+    <gds-share-poster v-model:show="showPoster" :data="posterData" />
   </view>
 </template>
 
@@ -196,6 +206,21 @@ const user = computed(() =>
 const ownerId = computed(() =>
   isOwner.value ? (userStore.userInfo && userStore.userInfo.id) : targetUserId.value,
 )
+
+/* 分享海报 */
+const showPoster = ref(false)
+const posterData = computed(() => {
+  const u = user.value || {}
+  const s = u.stats || {}
+  return {
+    type: 'post',
+    title: `${u.nickname || '耕读社'} 的耕读空间`,
+    sub: u.bio || `在耕读社发了 ${s.posts || 0} 篇笔记，收获 ${s.likes || 0} 个赞`,
+    cover: u.spaceBg || u.avatar || '',
+    tags: [u.city, u.levelName].filter(Boolean),
+    qrText: '微信扫一扫 · 逛逛我的空间',
+  }
+})
 
 // 当前默认背景音乐（后续可存到用户设置）
 const bgm = ref({
@@ -344,10 +369,17 @@ function editProfile() {
     title: '编辑资料',
     editable: true,
     placeholderText: '输入新的昵称',
-    success: ({ confirm, content }) => {
-      if (confirm && content) {
-        userStore.patchUser({ nickname: content.trim() })
+    success: async ({ confirm, content }) => {
+      if (!confirm || !content) return
+      const nickname = content.trim()
+      if (!nickname) return
+      try {
+        // 走持久化链路（云端优先），否则改完重进又变回去
+        await (await import('@/api/user')).updateUserProfile({ nickname })
+        userStore.patchUser({ nickname })
         uni.showToast({ title: '已更新', icon: 'success' })
+      } catch (e) {
+        uni.showToast({ title: '保存失败', icon: 'none' })
       }
     },
   })
@@ -371,9 +403,10 @@ async function changeBg() {
   const url = await uploadSingle(paths[0])
   if (!url) return // 上传失败（uploadSingle 内部已提示）
 
-  userStore.patchUser({ spaceBg: url })
+  // 先落云端再更新本地：避免保存失败时「界面已变、实际没存上」的假成功
   try {
     await (await import('@/api/user')).updateUserProfile({ spaceBg: url })
+    userStore.patchUser({ spaceBg: url })
     uni.showToast({ title: '背景已更新', icon: 'success' })
   } catch (e) {
     uni.showToast({ title: '保存失败', icon: 'none' })
@@ -418,6 +451,29 @@ onShareTimeline(() => ({
     background: rgba(0, 0, 0, 0.25);
     padding: 6rpx 16rpx;
     border-radius: 999rpx;
+  }
+}
+
+.space-poster {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 28rpx;
+  padding: 22rpx 26rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.92);
+
+  .sp-ico {
+    font-size: 32rpx;
+  }
+  .sp-txt {
+    flex: 1;
+    font-size: 26rpx;
+    color: $gds-text;
+  }
+  .sp-arr {
+    font-size: 30rpx;
+    color: $gds-text-light;
   }
 }
 

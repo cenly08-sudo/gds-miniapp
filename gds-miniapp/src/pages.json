@@ -44,6 +44,44 @@
       }
     },
     {
+      "path": "pages/about/about",
+      "style": {
+        "navigationBarTitleText": "关于耕读社"
+      }
+    },
+    {
+      "path": "pages/group/group-plaza",
+      "style": {
+        "navigationBarTitleText": "社区团购",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/group/group-detail",
+      "style": {
+        "navigationBarTitleText": "团期详情"
+      }
+    },
+    {
+      "path": "pages/group/group-create",
+      "style": {
+        "navigationBarTitleText": "发起团购"
+      }
+    },
+    {
+      "path": "pages/group/group-leader",
+      "style": {
+        "navigationBarTitleText": "团长中心"
+      }
+    },
+    {
+      "path": "pages/group/group-mine",
+      "style": {
+        "navigationBarTitleText": "我的团购",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
       "path": "pages/post-edit/post-edit",
       "style": {
         "navigationBarTitleText": "发布帖子"
@@ -248,6 +286,20 @@
       "path": "pages/mgmt/reports/mgmt-reports",
       "style": {
         "navigationBarTitleText": "举报管理"
+      }
+    },
+    {
+      "path": "pages/mgmt/group-leaders/mgmt-group-leaders",
+      "style": {
+        "navigationBarTitleText": "团长审核",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/mgmt/groups/mgmt-groups",
+      "style": {
+        "navigationBarTitleText": "团购管理",
+        "enablePullDownRefresh": true
       }
     },
     {

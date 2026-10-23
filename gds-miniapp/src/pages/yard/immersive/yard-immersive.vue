@@ -89,6 +89,10 @@
                 <text class="ico">↗</text>
                 <text class="n">{{ $fmt.formatCount(y.shareCount || 0) }}</text>
               </view>
+              <view class="act" @tap="openPoster(i)">
+                <text class="ico">🎨</text>
+                <text class="n">海报</text>
+              </view>
               <view
                 class="book"
                 :class="{ disabled: y.available === false }"
@@ -109,6 +113,9 @@
       @close="commentShow = false"
       @submit="onSubmitComment"
     />
+
+    <!-- 分享海报 -->
+    <gds-share-poster v-model:show="posterShow" :data="posterData" />
   </view>
 </template>
 
@@ -122,6 +129,7 @@ import { formatPrice, formatCount } from '@/utils/format'
 import { track } from '@/utils/track'
 import { requireRole } from '@/utils/auth'
 import gdsYardCommentSheet from '@/components/gds-yard-comment-sheet/gds-yard-comment-sheet.vue'
+import gdsSharePoster from '@/components/gds-share-poster/gds-share-poster.vue'
 
 const yards = ref([])
 const currentIndex = ref(0)
@@ -138,7 +146,24 @@ const commentYardId = ref('')
 let audioCtx = null
 const bgmPlaying = ref(false)
 
+// 分享海报
+const posterShow = ref(false)
+
 const currentYard = computed(() => yards.value[currentIndex.value] || {})
+
+/** 海报数据：取当前正在浏览的院子 */
+const posterData = computed(() => {
+  const y = currentYard.value || {}
+  return {
+    type: 'yard',
+    title: y.name || '',
+    sub: `${y.location || ''} · ${y.type || '耕读小院'}`,
+    price: y.price,
+    cover: (y.images && y.images[0]) || y.cover || '',
+    tags: (y.facilities || []).slice(0, 3),
+    qrText: '微信扫一扫 · 查看小院',
+  }
+})
 
 const OWNER_COLORS = {
   博主: '#c8a15a',
@@ -230,6 +255,13 @@ async function onShare(y) {
     /* 忽略 */
   }
   uni.showToast({ title: '点右上角 ··· 分享给好友', icon: 'none' })
+}
+
+function openPoster(i) {
+  if (typeof i === 'number') currentIndex.value = i
+  posterShow.value = true
+  const y = currentYard.value
+  if (y && y.id) track('yard_poster', { id: y.id })
 }
 
 async function onComment(y) {

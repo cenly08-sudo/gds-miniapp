@@ -124,7 +124,7 @@
           <text class="c-name">AI 客服 · 在线咨询</text>
           <text class="c-arrow">›</text>
         </view>
-        <view class="cell" @tap="open({ name: '关于耕读社' })">
+        <view class="cell" @tap="open({ name: '关于耕读社', url: '/pages/about/about' })">
           <text class="c-ico">ℹ️</text>
           <text class="c-name">关于耕读社</text>
           <text class="c-arrow">›</text>
@@ -161,7 +161,15 @@
         <view class="demo-logout" @tap="logoutDemo">退出登录（演示）</view>
       </view>
 
-      <view class="version">耕读社 v0.1.0（骨架版）</view>
+      <!-- 视角预览提示：当前正以非真实身份查看后台 -->
+      <view v-if="userStore.isViewAs" class="viewas-tip" @tap="restoreView">
+        <text class="vt-txt">
+          ⚠️ 正以「{{ roleLabel }}」视角查看，账号身份仍为「{{ realRoleLabel }}」
+        </text>
+        <text class="vt-btn">恢复</text>
+      </view>
+
+      <view class="version">耕读社 v{{ APP_VERSION }}({{ BUILD_CHANNEL }})</view>
     </view>
 
     <!-- 提现弹层 -->
@@ -200,6 +208,7 @@ import { useUserStore } from '@/store/user'
 import { useMessageStore } from '@/store/message'
 import { USE_MOCK } from '@/env'
 import { ROLES, ROLE_LABELS } from '@/constants'
+import { APP_VERSION, BUILD_CHANNEL } from '@/constants/app'
 import { getInviteInfo, withdraw as apiWithdraw } from '@/api/user'
 import { openTab } from '@/utils/tab'
 
@@ -209,7 +218,14 @@ const messageStore = useMessageStore()
 const msgUnread = computed(() => messageStore.unread)
 const roleLabel = computed(() => userStore.roleLabel)
 const roleBadge = computed(() => userStore.roleBadge)
+const realRoleLabel = computed(() => userStore.realRoleLabel)
 const demoRoles = ROLES.map((r) => ({ key: r, label: ROLE_LABELS[r] }))
+
+/** 恢复真实身份视角 */
+function restoreView() {
+  userStore.setViewAsRole(null)
+  uni.showToast({ title: '已恢复「' + userStore.realRoleLabel + '」', icon: 'none' })
+}
 
 /* 钱包 + 邀请信息 */
 const wallet = ref({ pending: 0, total: 0, withdrawn: 0 })
@@ -238,7 +254,7 @@ const tradeItems = [
   { key: 'bookings', name: '小院预定', icon: '🏡', url: '/pages/yard/book-list/yard-book-list' },
   { key: 'favorites', name: '我的收藏', icon: '⭐', url: '/pages/favorite/favorite' },
   { key: 'drafts', name: '草稿箱', icon: '📝', url: '/pages/draft/draft' },
-  { key: 'groupon', name: '我的团购', icon: '👥' },
+  { key: 'groupon', name: '我的团购', icon: '👥', url: '/pages/group/group-mine' },
   { key: 'reports', name: '检测报告', icon: '🧪' },
 ]
 
@@ -315,6 +331,8 @@ function goMessage() {
 
 /** 演示：切换当前角色（仅改本地态，后端就绪后由 GET /users/me 下发） */
 function switchRole(role) {
+  // 换真实身份时清掉视角，避免两者叠加造成权限视图错乱
+  userStore.setViewAsRole(null)
   userStore.patchUser({ role })
   uni.showToast({ title: '已切换为「' + ROLE_LABELS[role] + '」', icon: 'none' })
 }
@@ -544,6 +562,33 @@ const goTab = (url) => openTab(url)
     font-size: 24rpx;
     color: $gds-danger;
     padding: 14rpx 0;
+  }
+}
+
+.viewas-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 0 0 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: $gds-radius;
+  background: rgba(200, 161, 90, 0.12);
+
+  .vt-txt {
+    flex: 1;
+    font-size: 22rpx;
+    color: #8a6d3b;
+    line-height: 1.5;
+  }
+
+  .vt-btn {
+    flex-shrink: 0;
+    padding: 10rpx 26rpx;
+    border-radius: 999rpx;
+    background: #c8a15a;
+    color: #fff;
+    font-size: 22rpx;
   }
 }
 

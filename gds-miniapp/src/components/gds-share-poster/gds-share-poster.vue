@@ -14,6 +14,12 @@
         <text>海报生成中…</text>
       </view>
 
+      <!-- 生成失败：给重试入口，否则用户只能关掉重开 -->
+      <view v-else-if="failed" class="poster-actions">
+        <view class="pa-btn ghost" @tap="close">关闭</view>
+        <view class="pa-btn primary" @tap="render">重新生成</view>
+      </view>
+
       <view v-else class="poster-actions">
         <view class="pa-btn ghost" @tap="close">关闭</view>
         <view class="pa-btn primary" @tap="saveToAlbum">保存到相册</view>
@@ -36,15 +42,58 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:show'])
 
-const canvasW = 375
-const canvasH = 560
+/** 设计稿基准尺寸 */
+const DESIGN_W = 375
+const DESIGN_H = 560
+
+const canvasW = ref(DESIGN_W)
+const canvasH = ref(DESIGN_H)
 const rendering = ref(false)
+const failed = ref(false)
 let canvasEl = null
 let ctx = null
 
-function rpxToPx(n) {
-  const dpr = uni.getSystemInfoSync().pixelRatio || 2
-  return n * dpr
+/**
+ * 画布按屏幕自适应，但绘制坐标恒按 375×560 设计稿，
+ * 用 context.scale 整体缩放，保证小屏也完整不会被裁。
+ */
+function fitSize() {
+  let winW = 375
+  let winH = 640
+  try {
+    const info = uni.getSystemInfoSync() || {}
+    winW = info.windowWidth || 375
+    winH = info.windowHeight || 640
+  } catch (e) {
+    /* 忽略 */
+  }
+  let w = Math.min(winW - 48, 375)
+  let h = (w * DESIGN_H) / DESIGN_W
+  const maxH = winH - 200 // 给底部按钮留位置
+  if (h > maxH) {
+    h = maxH
+    w = (h * DESIGN_W) / DESIGN_H
+  }
+  canvasW.value = Math.round(w)
+  canvasH.value = Math.round(h)
+}
+
+/** 把各种形态的封面地址规整成 canvas 能画的 URL */
+async function resolveCover(raw) {
+  const src = String(raw || '').trim()
+  if (!src) return ''
+  if (src.startsWith('cloud://')) {
+    // 云存储 fileID：canvas 不认，需换成临时 HTTPS 链接
+    try {
+      const r = await uni.cloud.getTempFileURL({ fileList: [src] })
+      const item = r && r.fileList && r.fileList[0]
+      return item && item.tempFileURL ? item.tempFileURL : ''
+    } catch (e) {
+      return ''
+    }
+  }
+  if (/^(https?:\/\/|wxfile:\/\/|file:\/\/|\/)/.test(src)) return src
+  return ''
 }
 
 /** 文案自动换行 */
@@ -80,6 +129,8 @@ function roundRect(context, x, y, w, h, r) {
 
 async function render() {
   rendering.value = true
+  failed.value = false
+  fitSize()
   try {
     const dpr = uni.getSystemInfoSync().pixelRatio || 2
     const query = uni.createSelectorQuery()
@@ -95,13 +146,14 @@ async function render() {
     canvasEl = canvas
     const context = canvas.getContext('2d')
     ctx = context
-    canvas.width = canvasW * dpr
-    canvas.height = canvasH * dpr
-    context.scale(dpr, dpr)
+    canvas.width = canvasW.value * dpr
+    canvas.height = canvasH.value * dpr
+    // 物理 dpr × 设计稿→实际画布 的缩放
+    context.scale((dpr * canvasW.value) / DESIGN_W, (dpr * canvasH.value) / DESIGN_H)
 
     const d = props.data || {}
-    const W = canvasW
-    const H = canvasH
+    const W = DESIGN_W
+    const H = DESIGN_H
 
     /* 背景 */
     context.fillStyle = '#F7F4EC'
@@ -144,13 +196,14 @@ async function render() {
     const imgX = 26
     const imgW = W - 52
     let imgLoaded = false
-    if (d.cover && /^(http|https|\/|wxfile|file)/.test(d.cover)) {
+    const coverSrc = await resolveCover(d.cover)
+    if (coverSrc) {
       try {
         const img = canvas.createImage()
         await new Promise((resolve, reject) => {
           img.onload = resolve
           img.onerror = reject
-          img.src = d.cover
+          img.src = coverSrc
         })
         context.save()
         roundRect(context, imgX, imgTop, imgW, imgH, 14)
@@ -248,10 +301,15 @@ async function render() {
   } catch (e) {
     console.error('[poster] 生成失败', e)
     rendering.value = false
-    uni.showToast({ title: '海报生成失败', icon: 'none' })
+    failed.value = true
   }
 }
 
+/**
+ * 保存到相册
+ * 授权被拒时不再只弹一句 toast —— 引导用户去设置页打开相册权限，
+ * 否则用户会以为「海报生成有问题」，实际上只是没授权。
+ */
 function saveToAlbum() {
   if (!canvasEl) return
   uni.canvasToTempFilePath({
@@ -260,10 +318,34 @@ function saveToAlbum() {
       uni.saveImageToPhotosAlbum({
         filePath: res.tempFilePath,
         success: () => uni.showToast({ title: '已保存到相册', icon: 'success' }),
-        fail: () => uni.showToast({ title: '保存失败，请授权相册权限', icon: 'none' }),
+        fail: (err) => {
+          // 首次拒绝授权后会弹系统框，用户再选拒绝才会走到这里
+          if (err && /auth deny|authorize|deny|拒绝/i.test(err.errMsg || '')) {
+            uni.showModal({
+              title: '需要相册权限',
+              content: '保存海报需要先允许「保存到相册」，是否前往设置开启？',
+              confirmText: '去设置',
+              cancelText: '取消',
+              success: (r) => {
+                if (r.confirm) {
+                  uni.openSetting({
+                    success: (s) => {
+                      if (s.authSetting && s.authSetting['scope.writePhotosAlbum']) {
+                        // 授权回来直接重试一次，省得用户再点一遍
+                        saveToAlbum()
+                      }
+                    },
+                  })
+                }
+              },
+            })
+          } else {
+            uni.showToast({ title: '保存失败，请稍后重试', icon: 'none' })
+          }
+        },
       })
     },
-    fail: () => uni.showToast({ title: '导出失败', icon: 'none' }),
+    fail: () => uni.showToast({ title: '导出失败，请重试', icon: 'none' }),
   })
 }
 

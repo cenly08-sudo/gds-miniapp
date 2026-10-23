@@ -93,6 +93,42 @@ export const ROLE_BADGE = {
 }
 
 /**
+ * 后台「身份视角」可选项：真实角色 → 可切换成的视角
+ *
+ * 业务规则：
+ *   · 管理员可看全局，其基础身份也是社员，故可选【管理员 / 社长 / 社员】
+ *   · 社长可同时以【社长 / 社员】身份进入后台
+ *   · 社员只有【社员】一种视角（无切换意义）
+ *   · 游客未登录，无后台视角
+ *
+ * 仅影响本地权限视图，不改变账号真实身份；真实角色始终由后端 /users/me 下发。
+ */
+export const VIEW_AS_OPTIONS = {
+  admin: ['admin', 'owner', 'member'],
+  owner: ['owner', 'member'],
+  member: ['member'],
+  guest: [],
+}
+
+/** 后台身份视角在本地的存储键（store 与 utils/auth 共用，口径必须一致） */
+export const VIEW_AS_STORAGE_KEY = 'gdsViewAsRole'
+
+/**
+ * 计算「当前生效角色」
+ *
+ * 视角角色只有在VIEW_AS_OPTIONS[真实角色]白名单内才生效 —— 防止手改缓存拿到不属于自己的权限。
+ * store 与 utils/auth 都走这里，保证 getters 与 requireRole() 判定一致。
+ * @param {string} realRole 账号真实角色
+ * @param {string|null} viewAsRole 视角角色
+ * @returns {string} 生效角色
+ */
+export function effectiveRole(realRole, viewAsRole) {
+  const real = realRole || 'guest'
+  const allow = VIEW_AS_OPTIONS[real] || []
+  return viewAsRole && allow.includes(viewAsRole) ? viewAsRole : real
+}
+
+/**
  * 内容审核状态
  *
  * 与后端 /security/* 完全同口径（backend/utils/media-check.js 的 SUGGEST）：
@@ -191,6 +227,8 @@ export const MGMT_MODULES = [
   { key: 'shops', name: '店铺审核', icon: '🏪', roles: ['admin'], page: '/pages/mgmt/shops/mgmt-shops', desc: '审核店主资质申请' },
   { key: 'logs', name: '操作日志', icon: '📜', roles: ['admin'], page: '/pages/mgmt/logs/mgmt-logs', desc: '全平台管理操作记录' },
   { key: 'reports', name: '举报管理', icon: '⚐', roles: ['admin'], page: '/pages/mgmt/reports/mgmt-reports', desc: '处理帖子/评论/用户举报（驳回/警告/下架/封禁）' },
+  { key: 'groupLeaders', name: '团长审核', icon: '🧑‍🌾', roles: ['admin'], page: '/pages/mgmt/group-leaders/mgmt-group-leaders', desc: '审核团长申请并设定佣金比例' },
+  { key: 'groups', name: '团购管理', icon: '👥', roles: ['admin', 'owner'], page: '/pages/mgmt/groups/mgmt-groups', desc: '团期总览 · 截单/流团/完成' },
   { key: 'export', name: '数据导出', icon: '📤', roles: ['admin'], page: '/pages/mgmt/dashboard/mgmt-dashboard?tab=export', desc: '订单 / 成员 / 财务数据导出' },
   { key: 'user', name: '用户管理', icon: '👥', roles: ['admin'], page: '/pages/mgmt/users/mgmt-users', desc: '全平台用户与资料' },
   { key: 'settings', name: '系统设置', icon: '⚙️', roles: ['admin'], page: '/pages/mgmt/settings/mgmt-settings', desc: '平台配置与权限' },

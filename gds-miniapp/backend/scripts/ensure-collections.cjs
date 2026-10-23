@@ -25,6 +25,11 @@ const COLLECTIONS = [
   'users', 'foods', 'orders', 'order_items', 'bookings', 'yards', 'yard_calendar',
   'posts', 'favorites', 'food_reviews', 'notifications', 'shop_applications',
   'wallet_ledger', 'admin_logs', 'diag',
+  // 社区团购（团长制）
+  'group_leaders',  // 团长档案：userId / 申请状态 / 佣金比例 / 累计
+  'group_pickups',  // 自提点：归属团长 + 小区地址
+  'groups',         // 团期：每周开团的一次活动
+  'group_orders',   // 跟单记录：谁在那个团买了什么
 ]
 
 ;(async () => {

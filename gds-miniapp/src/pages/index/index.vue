@@ -137,6 +137,7 @@ const modules = [
   { key: 'plaza', name: '耕读广场', desc: '优质内容聚合', icon: '🏞️', bg: '#f7f0e0', type: 'tab', url: '/pages/plaza/plaza' },
   { key: 'food', name: '健康食材', desc: '共港 · 道地食材', icon: '🌾', bg: '#eef4ee', type: 'tab', url: '/pages/food/index/food-index' },
   { key: 'yard', name: '耕读小院', desc: '乡村院子预定', icon: '🏡', bg: '#f0eae2', type: 'tab', url: '/pages/yard/index/yard-index' },
+  { key: 'group', name: '社区团购', desc: '团长开团 · 邻居跟单', icon: '👥', bg: '#f3eee2', type: 'page', url: '/pages/group/group-plaza' },
 ]
 
 async function loadData() {

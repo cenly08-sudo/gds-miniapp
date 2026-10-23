@@ -64,6 +64,13 @@
           <gds-tag :text="topic.name" :color="topic.color" />
         </view>
 
+        <!-- 生成分享海报 -->
+        <view class="poster-entry" @tap="showPoster = true">
+          <text class="pe-ico">🎨</text>
+          <text class="pe-txt">生成分享海报</text>
+          <text class="pe-arr">›</text>
+        </view>
+
         <!-- 挂载商品 -->
         <view v-if="post.linkedGoods" class="link-card" @tap="goLinked('goods')">
           <text class="lc-ico">🌾</text>
@@ -177,6 +184,9 @@
 
     <!-- 回首页 -->
     <view class="home-fab" @tap="goHome">🏠</view>
+
+    <!-- 分享海报 -->
+    <gds-share-poster v-model:show="showPoster" :data="posterData" />
   </view>
 </template>
 
@@ -207,6 +217,22 @@ const loadError = ref(null)
 /* 举报弹层状态 */
 const reportVisible = ref(false)
 const reportTarget = ref({ type: 'post', id: '', userId: '' })
+
+/* 分享海报 */
+const showPoster = ref(false)
+const posterData = computed(() => {
+  const p = post.value || {}
+  const imgs = Array.isArray(p.images) ? p.images : []
+  const body = String(p.content || '').replace(/\s+/g, ' ').trim()
+  return {
+    type: 'post',
+    title: p.title || body.slice(0, 20) || '耕读分享',
+    sub: p.title ? body.slice(0, 60) : body.slice(20, 80),
+    cover: imgs[0] || '',
+    tags: [topic.value.name].filter(Boolean),
+    qrText: '微信扫一扫 · 看这篇耕读笔记',
+  }
+})
 
 function openReport(type, id, userId) {
   if (!requireRole('interact')) return
@@ -533,6 +559,29 @@ onShareTimeline(() => ({
 
 .tags {
   margin-bottom: 24rpx;
+}
+
+.poster-entry {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: 20rpx;
+  padding: 26rpx 28rpx;
+  border-radius: 16rpx;
+  background-color: #fff;
+
+  .pe-ico {
+    font-size: 34rpx;
+  }
+  .pe-txt {
+    flex: 1;
+    font-size: 27rpx;
+    color: $gds-text;
+  }
+  .pe-arr {
+    font-size: 32rpx;
+    color: $gds-text-light;
+  }
 }
 
 .link-card {
