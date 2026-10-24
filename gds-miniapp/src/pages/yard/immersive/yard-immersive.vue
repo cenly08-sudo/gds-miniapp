@@ -127,6 +127,7 @@ import { toggleFavorite } from '@/api/favorite'
 import { getStorage } from '@/utils/storage'
 import { formatPrice, formatCount } from '@/utils/format'
 import { track } from '@/utils/track'
+import { pushHistory } from '@/utils/history'
 import { requireRole } from '@/utils/auth'
 import gdsYardCommentSheet from '@/components/gds-yard-comment-sheet/gds-yard-comment-sheet.vue'
 import gdsSharePoster from '@/components/gds-share-poster/gds-share-poster.vue'
@@ -190,6 +191,8 @@ async function load(id) {
       const idx = list.findIndex((y) => y.id === id)
       if (idx >= 0) currentIndex.value = idx
     }
+    // 记首屏这个院子的浏览（recordView 是函数声明，可提前调用）
+    recordView(list[currentIndex.value])
   } catch (e) {
     uni.showToast({ title: '加载失败', icon: 'none' })
   }
@@ -205,9 +208,22 @@ function goBack() {
   uni.navigateBack({ delta: 1, fail: () => uni.switchTab({ url: '/pages/index/index' }) })
 }
 
+/** 记一条浏览记录（滑到哪个院子记哪个，和「看过」的实际体感对齐） */
+function recordView(y) {
+  if (!y || !y.id) return
+  pushHistory({
+    id: y.id,
+    type: 'yard',
+    title: y.name,
+    cover: (y.images && y.images[0]) || y.cover || '',
+    sub: `${y.location || y.city || '乡村院子'} · ¥${formatPrice(y.priceMonth || 0)}/月起`,
+  })
+}
+
 function onYardChange(e) {
   currentIndex.value = e.detail.current
   // 切换院子：停掉背景音乐，避免串台
+  recordView(currentYard.value)
   stopBgm()
 }
 

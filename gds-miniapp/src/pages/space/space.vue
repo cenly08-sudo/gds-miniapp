@@ -75,6 +75,37 @@
         <text v-if="isOwner" class="tip">发布帖子时会自动挂载该音乐，也可在发帖时临时更换 · 可在设置中关闭</text>
       </view>
 
+      <!-- 曲库选择面板 -->
+      <view v-if="showMusicLib" class="modal-mask" @tap="showMusicLib = false">
+        <view class="music-sheet" @tap.stop>
+          <view class="ms-hd">
+            <text class="ms-title">选择背景音乐</text>
+            <text class="ms-close" @tap="showMusicLib = false">✕</text>
+          </view>
+          <scroll-view class="ms-body" scroll-y>
+            <view v-for="g in MUSIC_LIBRARY" :key="g.group" class="ms-group">
+              <text class="ms-group-name">{{ g.group }}</text>
+              <view
+                v-for="t in g.tracks"
+                :key="t.id"
+                class="ms-track"
+                :class="{ on: bgm && bgm.id === t.id }"
+                @tap="pickTrack(t)"
+              >
+                <view class="ms-t-info">
+                  <text class="ms-t-name">{{ t.name }}</text>
+                  <text class="ms-t-artist">{{ t.artist }}</text>
+                </view>
+                <text class="ms-t-mark">{{ bgm && bgm.id === t.id ? '使用中' : '›' }}</text>
+              </view>
+            </view>
+            <view class="ms-foot">
+              <text class="ms-add" @tap="addCustomMusic">＋ 添加我的音乐（外链）</text>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+
       <!-- 创作 / 互动入口 -->
       <view class="quick">
         <!-- 主人：创作与自我管理 -->
@@ -87,11 +118,11 @@
             <text class="q-ico">👤</text>
             <text class="q-name">编辑资料</text>
           </view>
-          <view class="quick-item" @tap="toast('收藏夹开发中')">
+          <view class="quick-item" @tap="goFavorite">
             <text class="q-ico">⭐️</text>
             <text class="q-name">我的收藏</text>
           </view>
-          <view class="quick-item" @tap="toast('浏览记录开发中')">
+          <view class="quick-item" @tap="goHistory">
             <text class="q-ico">🕘</text>
             <text class="q-name">浏览记录</text>
           </view>
@@ -102,7 +133,7 @@
             <text class="q-ico">{{ followed ? '✅' : '➕' }}</text>
             <text class="q-name">{{ followed ? '已关注' : '关注' }}</text>
           </view>
-          <view class="quick-item" @tap="toast('私信功能开发中')">
+          <view class="quick-item" @tap="goMessage">
             <text class="q-ico">💬</text>
             <text class="q-name">私信</text>
           </view>
@@ -174,8 +205,10 @@ import { getMyPosts, getSpaceOwner, getUserPosts } from '@/api/user'
 import { toggleLike as apiToggleLike } from '@/api/post'
 import { submitReport, blockUser, unblockUser, getMyBlocks } from '@/api/report'
 import { REPORT_TARGET_TYPES } from '@/constants'
+import { DEFAULT_BGM, MUSIC_LIBRARY, MUSIC_COPYRIGHT_NOTICE, isValidMusicUrl } from '@/constants/music'
 import { requireRole } from '@/utils/auth'
 import { openTab, consumeTabParam } from '@/utils/tab'
+import { getStorage, setStorage } from '@/utils/storage'
 import { pickImages, uploadSingle } from '@/api/upload'
 
 const appStore = useAppStore()
@@ -223,15 +256,12 @@ const posterData = computed(() => {
 })
 
 // 当前默认背景音乐（后续可存到用户设置）
-const bgm = ref({
-  id: 'bgm-001',
-  name: '溪山行旅',
-  artist: '平台曲库',
-  url: 'https://music.163.com/song/media/outer/url?id=0.mp3',
-  source: 'library',
-})
+// 背景音乐：跟随用户在个人空间里选的那首（持久化在 storage，见 chooseMusic）
+const bgm = ref({ ...DEFAULT_BGM })
+const showMusicLib = ref(false)
 
 async function loadData() {
+  restoreMusic()
   if (isOwner.value) await loadMyPosts()
   else await loadOwnerSpace()
 }
@@ -353,15 +383,94 @@ async function toggleBlock() {
   }
 }
 
+/**
+ * 背景音乐选择
+ *
+ * 三条路：平台曲库 / 自选外链 / 关闭。
+ * 「上传我的音乐」改成外链是因为：音频上传要对象存储 + 转码 + 版权审核三重成本，
+ * 一期让用户填已授权音乐的直链即可满足需求，成本几乎为零。
+ */
 function chooseMusic() {
   uni.showActionSheet({
-    itemList: ['从平台曲库选择', '上传我的音乐', '关闭背景音乐'],
+    itemList: ['从平台曲库选择', '添加我的音乐（外链）', '关闭背景音乐'],
     success: ({ tapIndex }) => {
-      if (tapIndex === 0) toast('曲库选择器开发中')
-      else if (tapIndex === 1) toast('音乐上传开发中（需先签署版权承诺）')
-      else toast('已关闭背景音乐')
+      if (tapIndex === 0) showMusicLib.value = true
+      else if (tapIndex === 1) addCustomMusic()
+      else clearMusic()
     },
   })
+}
+
+/* ---- 背景音乐持久化 ---- */
+const BGM_KEY = 'spaceBgm'
+
+function restoreMusic() {
+  const saved = getStorage(BGM_KEY, null)
+  if (saved && saved.url) bgm.value = saved
+}
+
+function saveMusic(next) {
+  bgm.value = next
+  setStorage(BGM_KEY, next)
+}
+
+function pickTrack(t) {
+  if (bgm.value && bgm.value.id === t.id) {
+    showMusicLib.value = false
+    return
+  }
+  saveMusic({ ...t, source: 'library' })
+  showMusicLib.value = false
+  toast(`已设为《${t.name}》`)
+}
+
+function addCustomMusic() {
+  uni.showModal({
+    title: '版权承诺',
+    content: MUSIC_COPYRIGHT_NOTICE,
+    confirmText: '已确认，继续',
+    cancelText: '再想想',
+    success: ({ confirm }) => {
+      if (!confirm) return
+      uni.showModal({
+        title: '填写音乐直链',
+        content: '粘贴已获授权的音频文件地址（mp3 / m4a / aac 等）',
+        editable: true,
+        placeholderText: 'https://…/xxx.mp3',
+        success: async (r) => {
+          if (!r.confirm) return
+          const url = String(r.content || '').trim()
+          if (!isValidMusicUrl(url)) {
+            toast('请填写 http(s) 开头的音频地址')
+            return
+          }
+          const nameRes = await new Promise((resolve) =>
+            uni.showModal({
+              title: '给这首音乐起个名字',
+              editable: true,
+              placeholderText: '例如：山居即事',
+              success: resolve,
+              fail: () => resolve({}),
+            }),
+          )
+          if (!nameRes.confirm) return
+          saveMusic({
+            id: 'm-my-' + Date.now(),
+            name: (String(nameRes.content || '').trim() || '我的音乐').slice(0, 20),
+            artist: '我上传的音乐',
+            url,
+            source: 'custom',
+          })
+          toast('已添加为背景音乐')
+        },
+      })
+    },
+  })
+}
+
+function clearMusic() {
+  saveMusic({ id: '', name: '', artist: '', url: '', source: 'none' })
+  toast('已关闭背景音乐')
 }
 
 function editProfile() {
@@ -386,6 +495,9 @@ function editProfile() {
 }
 
 const toast = (t) => uni.showToast({ title: t, icon: 'none' })
+const goFavorite = () => uni.navigateTo({ url: '/pages/favorite/favorite' })
+const goHistory = () => uni.navigateTo({ url: '/pages/history/history' })
+const goMessage = () => uni.navigateTo({ url: '/pages/message/message' })
 const goPostEdit = () => {
   if (!requireRole('post')) return
   uni.navigateTo({ url: '/pages/post-edit/post-edit' })
@@ -632,6 +744,114 @@ onShareTimeline(() => ({
     color: $gds-text-light;
     line-height: 1.6;
     margin-top: 18rpx;
+  }
+}
+
+/* ---- 曲库选择面板 ---- */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+
+.music-sheet {
+  width: 100%;
+  max-height: 74vh;
+  background: #fff;
+  border-radius: 32rpx 32rpx 0 0;
+  display: flex;
+  flex-direction: column;
+
+  .ms-hd {
+    position: relative;
+    padding: 32rpx 0 24rpx;
+    text-align: center;
+    border-bottom: 2rpx solid $gds-border;
+  }
+
+  .ms-title {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: $gds-text;
+  }
+
+  .ms-close {
+    position: absolute;
+    right: 32rpx;
+    top: 30rpx;
+    font-size: 30rpx;
+    color: $gds-text-light;
+  }
+
+  .ms-body {
+    flex: 1;
+    padding: 12rpx 32rpx 0;
+  }
+
+  .ms-group {
+    padding: 20rpx 0 8rpx;
+  }
+
+  .ms-group-name {
+    display: block;
+    font-size: 23rpx;
+    color: $gds-text-light;
+    margin-bottom: 12rpx;
+  }
+
+  .ms-track {
+    display: flex;
+    align-items: center;
+    padding: 24rpx 24rpx;
+    margin-bottom: 12rpx;
+    background: #f8f7f3;
+    border-radius: 18rpx;
+
+    &.on {
+      background: $gds-primary-light;
+    }
+  }
+
+  .ms-t-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4rpx;
+  }
+
+  .ms-t-name {
+    font-size: 28rpx;
+    color: $gds-text;
+  }
+
+  .ms-t-artist {
+    font-size: 22rpx;
+    color: $gds-text-sub;
+  }
+
+  .ms-t-mark {
+    flex-shrink: 0;
+    margin-left: 16rpx;
+    font-size: 24rpx;
+    color: $gds-primary;
+  }
+
+  .ms-foot {
+    padding: 20rpx 0 48rpx;
+  }
+
+  .ms-add {
+    display: block;
+    padding: 22rpx 0;
+    text-align: center;
+    font-size: 26rpx;
+    color: $gds-primary;
+    border: 2rpx dashed $gds-primary-soft;
+    border-radius: 18rpx;
   }
 }
 

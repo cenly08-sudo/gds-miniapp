@@ -144,6 +144,8 @@ import { toggleFavorite } from '@/api/favorite'
 import { useCartStore } from '@/store/cart'
 import { requireRole } from '@/utils/auth'
 import { track } from '@/utils/track'
+import { pushHistory } from '@/utils/history'
+import * as fmt from '@/utils/format'
 
 const cartStore = useCartStore()
 const id = ref('')
@@ -181,6 +183,15 @@ async function load() {
     const f = await getFoodDetail(id.value)
     food.value = f
     track('food_view', { id: id.value, name: f && f.name ? f.name.slice(0, 20) : '' })
+    if (f) {
+      pushHistory({
+        id: f.id,
+        type: 'food',
+        title: f.name,
+        cover: (f.images && f.images[0]) || f.cover || '',
+        sub: `${f.origin || '亳州'} · ¥${fmt.formatPrice(f.price)}`,
+      })
+    }
     uni.setNavigationBarTitle({ title: f.name })
   } catch (e) {
     uni.showToast({ title: '商品不存在', icon: 'none' })
@@ -261,8 +272,9 @@ function viewReport(r) {
   })
 }
 
+/** 咨询该商品：AI 客服已可用，直接进会话 */
 function contact() {
-  uni.showToast({ title: '客服功能开发中', icon: 'none' })
+  uni.navigateTo({ url: '/pages/cs/chat/cs-chat' })
 }
 
 onShareAppMessage(() => ({

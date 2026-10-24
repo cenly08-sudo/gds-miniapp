@@ -185,6 +185,22 @@
       }
     },
     {
+      "path": "pages/history/history",
+      "style": {
+        "navigationBarTitleText": "浏览记录",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/report/report-list",
+      "style": {
+        "navigationBarTitleText": "检测报告",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
       "path": "pages/mgmt/index/mgmt-index",
       "style": {
         "navigationBarTitleText": "管理后台"

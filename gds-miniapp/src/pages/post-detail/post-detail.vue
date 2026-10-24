@@ -201,6 +201,7 @@ import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
 import { track } from '@/utils/track'
 import { openTab } from '@/utils/tab'
+import { pushHistory } from '@/utils/history'
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
@@ -279,6 +280,15 @@ onLoad(async (options) => {
     console.log('[gds-post-detail] getPostDetail ok:', p && p.id)
     post.value = p
     track('post_view', { id: postId.value, title: p && p.title ? p.title.slice(0, 20) : '' })
+    if (p) {
+      pushHistory({
+        id: p.id,
+        type: 'post',
+        title: p.title || (p.content || '').slice(0, 20),
+        cover: (p.images && p.images[0]) || '',
+        sub: p.authorName ? `${p.authorName} 的帖子` : '帖子',
+      })
+    }
   } catch (e) {
     console.error('[gds-post-detail] getPostDetail 失败:', e, 'id:', postId.value)
     loadError.value = (e && (e.message || e.code)) || '加载失败'
@@ -360,12 +370,27 @@ async function sendComment() {
   }
 }
 
+/**
+ * 跳转到帖子挂载的商品 / 院子
+ *
+ * 之前这里统一跳「二期开发」占位页，但商品详情和院子沉浸页早就做完上线了，
+ * 点挂链等于点了没反应 —— 属于入口配错，不是功能没做。
+ * 挂链对象被下架/删除时给明确提示，不做静默失败。
+ */
 function goLinked(type) {
-  const name = type === 'goods' ? post.value.linkedGoods.name : post.value.linkedYard.name
-  const mod = type === 'goods' ? 'food' : 'yard'
-  uni.navigateTo({
-    url: `/pages/module-placeholder/module-placeholder?module=${mod}&name=${encodeURIComponent(name)}`,
-  })
+  const isGoods = type === 'goods'
+  const link = isGoods ? post.value.linkedGoods : post.value.linkedYard
+  if (!link || !link.id) {
+    uni.showToast({ title: '关联内容已下架', icon: 'none' })
+    return
+  }
+  if (isGoods) {
+    track('post_link_goods', { id: postId.value, target: link.id })
+    uni.navigateTo({ url: `/pages/food/detail/food-detail?id=${link.id}` })
+  } else {
+    track('post_link_yard', { id: postId.value, target: link.id })
+    uni.navigateTo({ url: `/pages/yard/immersive/yard-immersive?id=${link.id}` })
+  }
 }
 
 const goHome = () => uni.switchTab({ url: '/pages/index/index' })

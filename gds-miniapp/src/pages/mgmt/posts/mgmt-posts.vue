@@ -132,8 +132,14 @@ function remove(p) {
   })
 }
 
+/**
+ * 编辑帖子：复用发帖页，带 ?postId= 进入编辑态。
+ *
+ * 只有非审核态（已是 members 自己内容 / 后台「我的」列表）里的条目才有这个入口，
+ * admin 看到的他人内容不提供编辑 —— 他的职权是审核，不是替用户改稿。
+ */
 function edit(p) {
-  uni.showToast({ title: '编辑开发中', icon: 'none' })
+  uni.navigateTo({ url: `/pages/post-edit/post-edit?postId=${p.id}` })
 }
 
 onShow(() => load())

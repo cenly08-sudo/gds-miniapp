@@ -524,6 +524,29 @@ const routes = [
       return clone(post)
     },
   },
+  /* 编辑已发布帖子（只允许改内容类字段） */
+  {
+    method: 'PUT',
+    pattern: /^\/posts\/([^/]+)$/,
+    handler: ({ params, data = {} }) => {
+      const p = posts.find((x) => x.id === params[0])
+      if (!p) return { __error: true, code: 404, message: '帖子不存在' }
+      if (p.authorId !== mockUser.id) return { __error: true, code: 403, message: '只能编辑自己的帖子' }
+
+      const EDITABLE = ['title', 'content', 'images', 'topicKey', 'audio', 'linkedGoods', 'linkedYard']
+      EDITABLE.forEach((k) => {
+        if (k in data) p[k] = data[k]
+      })
+      // 换了图片 / 音乐 → 重新送审；纯改文字不动审核结论，避免正常编辑被反复下架
+      const mediaChanged = 'images' in data || 'audio' in data
+      if (mediaChanged) {
+        const hasMedia = (p.images && p.images.length) || p.audio
+        p.auditStatus = hasMedia ? 'pending' : 'pass'
+      }
+      p.updatedAt = Date.now()
+      return clone(p)
+    },
+  },
   {
     method: 'POST',
     pattern: /^\/posts\/([^/]+)\/like$/,

@@ -18,6 +18,15 @@ export const getPostDetail = (id) =>
 /** 发布帖子 */
 export const createPost = (data) => request({ url: '/posts', method: 'POST', data })
 
+/**
+ * 编辑已发布的帖子
+ *
+ * ⚠️ 只更新内容类字段：title / content / images / topicKey / audio / 挂链。
+ *    作者、点赞数、审核结论等一律不在这条链路上改 —— 那是别的接口的事，
+ *    混在 PUT 里会出现「改标题顺便把自己的帖子刷成已通过」这种越权口子。
+ */
+export const updatePost = (id, data) => request({ url: `/posts/${id}`, method: 'PUT', data })
+
 /** 点赞 / 取消点赞 */
 export const toggleLike = (id) => request({ url: `/posts/${id}/like`, method: 'POST' })
 

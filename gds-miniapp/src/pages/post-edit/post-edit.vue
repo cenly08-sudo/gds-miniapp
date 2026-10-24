@@ -153,7 +153,7 @@
     <!-- 底部操作 -->
     <view class="footer gds-safe-bottom">
       <view class="btn-plain" @tap="saveDraft">存草稿</view>
-      <view class="btn-main" :class="{ disabled: !canPublish }" @tap="publish">发布</view>
+      <view class="btn-main" :class="{ disabled: !canPublish }" @tap="publish">{{ isEditMode ? '保存修改' : '发布' }}</view>
     </view>
 
     <!-- 回首页 -->
@@ -164,7 +164,7 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
-import { createPost } from '@/api/post'
+import { createPost, updatePost, getPostDetail } from '@/api/post'
 import { getFoods } from '@/api/food'
 import { getYards } from '@/api/yard'
 import { TOPICS } from '@/constants'
@@ -202,6 +202,9 @@ const musicSource = ref('library')
 const copyrightPromise = ref(false)
 const draftTip = ref('')
 const editingDraftId = ref('') // 正在编辑的草稿箱条目 id
+/** 正在编辑的已发布帖子 id（后台「编辑」进来时带上 ?postId=） */
+const editingPostId = ref('')
+const isEditMode = computed(() => !!editingPostId.value)
 let goodsPool = []
 let yardsPool = []
 
@@ -226,8 +229,34 @@ onLoad(async (options = {}) => {
     setTimeout(() => uni.navigateBack(), 800)
     return
   }
-  // 优先载入草稿箱里指定草稿；否则恢复上次未发布的单草稿
-  if (options.draftId) {
+  // 三种进入方式互斥：① 编辑已发布帖子 ② 续写草稿箱某条 ③ 恢复上次未发布草稿
+  if (options.postId) {
+    editingPostId.value = options.postId
+    uni.setNavigationBarTitle({ title: '编辑帖子' })
+    try {
+      const p = await getPostDetail(options.postId)
+      if (!p) {
+        uni.showToast({ title: '帖子不存在', icon: 'none' })
+        setTimeout(() => uni.navigateBack(), 800)
+        return
+      }
+      Object.assign(form, {
+        title: p.title || '',
+        content: p.content || '',
+        images: p.images || [],
+        topicKey: p.topicKey || 'tianyuan',
+        audio: p.audio || null,
+        linkedGoods: p.linkedGoods || null,
+        linkedYard: p.linkedYard || null,
+      })
+      musicSource.value = p.audio ? (p.audio.source === 'upload' ? 'upload' : 'library') : 'off'
+      draftTip.value = '正在编辑已发布的帖子'
+    } catch (e) {
+      uni.showToast({ title: '加载失败', icon: 'none' })
+      setTimeout(() => uni.navigateBack(), 800)
+      return
+    }
+  } else if (options.draftId) {
     const d = getDraftById(options.draftId)
     if (d) {
       Object.assign(form, d)
@@ -258,6 +287,11 @@ watch(
   () => {
     clearTimeout(draftTimer)
     draftTimer = setTimeout(() => {
+      // 编辑已发布帖子时不写草稿箱 —— 原稿还在，再存一份会造成「两个版本打架」
+      if (isEditMode.value) {
+        draftTip.value = '修改尚未保存 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false })
+        return
+      }
       setDraft({ ...form })
       // 有内容才进草稿箱，避免空草稿堆积
       if (form.title.trim() || form.content.trim() || form.images.length) {
@@ -357,17 +391,29 @@ async function publish() {
     uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
     return
   }
-  uni.showLoading({ title: '发布中…', mask: true })
+  uni.showLoading({ title: isEditMode.value ? '保存中…' : '发布中…', mask: true })
+  const payload = {
+    title: form.title.trim(),
+    content: form.content.trim(),
+    images: form.images,
+    topicKey: form.topicKey,
+    audio: form.audio,
+    linkedGoods: form.linkedGoods,
+    linkedYard: form.linkedYard,
+  }
   try {
-    const post = await createPost({
-      title: form.title.trim(),
-      content: form.content.trim(),
-      images: form.images,
-      topicKey: form.topicKey,
-      audio: form.audio,
-      linkedGoods: form.linkedGoods,
-      linkedYard: form.linkedYard,
-    })
+    const post = await updateOrCreate(payload)
+    uni.hideLoading()
+    const needAudit = post.auditStatus && post.auditStatus !== 'pass'
+    if (isEditMode.value) {
+      uni.showToast({
+        title: needAudit ? '已保存，媒体复审中' : '已保存',
+        icon: needAudit ? 'none' : 'success',
+      })
+      track('post_edit_save', { id: editingPostId.value })
+      setTimeout(() => uni.navigateBack(), 800)
+      return
+    }
     clearDraft()
     // 发布成功后从草稿箱移除该条目
     if (editingDraftId.value) {
@@ -378,8 +424,6 @@ async function publish() {
     // 让用户卡在 loading 上等结果是最常见的错法。
     // auditPost 内部已做全链路兜底，最差也只是转人工，不会让发布失败。
     auditPost(post)
-    uni.hideLoading()
-    const needAudit = post.auditStatus && post.auditStatus !== 'pass'
     uni.showToast({
       title: needAudit ? '已发布，图片审核中' : '发布成功',
       icon: needAudit ? 'none' : 'success',
@@ -390,8 +434,17 @@ async function publish() {
     }, 800)
   } catch (e) {
     uni.hideLoading()
-    uni.showToast({ title: e.message || '发布失败', icon: 'none' })
+    uni.showToast({ title: e.message || (isEditMode.value ? '保存失败' : '发布失败'), icon: 'none' })
   }
+}
+
+/**
+ * 编辑模式走 PUT，否则走新建。
+ * 只有帖子作者能改 —— 后台管理员也不一样：他的权限是「审核」不是「改写用户内容」。
+ */
+async function updateOrCreate(payload) {
+  if (!isEditMode.value) return createPost(payload)
+  return updatePost(editingPostId.value, payload)
 }
 </script>
 

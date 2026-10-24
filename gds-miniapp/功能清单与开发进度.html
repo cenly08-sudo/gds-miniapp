@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>耕读社小程序 · 功能清单与开发进度</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --accent:#2e6b4f;
+  --accent-deep:#1f4a36;
+  --accent-soft:#e8f0ea;
+  --gold:#c8a15a;
+  --gold-soft:#f7f0e0;
+  --earth:#8a6d4b;
+  --paper:#f6f4ef;
+  --card:#ffffff;
+  --line:#ece8df;
+  --ink:#2b2b2b;
+  --ink-sub:#7c7c7c;
+  --ink-light:#a8a8a8;
+  --danger:#d9534f;
+  --warn:#e6a23c;
+  --ok:#4caf7d;
+  --radius:18px;
+  --shadow:0 6px 28px rgba(60,50,30,.07);
+  --serif:'Noto Serif SC',serif;
+  --sans:'Plus Jakarta Sans','Noto Serif SC',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- HERO ---------- */
+.hero{
+  background:
+    radial-gradient(1100px 460px at 88% -12%, #dbe7de 0%, rgba(219,231,222,0) 62%),
+    linear-gradient(160deg,#fbfaf7 0%, #f1efe7 100%);
+  border-bottom:1px solid var(--line);
+  padding:78px 0 66px;
+  overflow:hidden;
+}
+.hero-grid{display:grid;grid-template-columns:1.35fr .95fr;gap:56px;align-items:end}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin-bottom:20px;
+}
+.eyebrow::before{content:"";width:30px;height:2px;background:var(--accent);display:block}
+h1{
+  font-family:var(--serif);font-weight:900;
+  font-size:clamp(34px,5vw,54px);line-height:1.18;letter-spacing:-.01em;
+  color:var(--accent-deep);margin-bottom:18px;
+}
+.lede{font-size:17.5px;color:var(--ink-sub);max-width:60ch}
+.lede b{color:var(--accent);font-weight:700}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{
+  font-size:12.5px;font-weight:600;color:var(--accent-deep);
+  background:rgba(255,255,255,.85);border:1px solid var(--line);
+  padding:6px 14px;border-radius:99px;
+}
+.chip.warn{color:#9a6b16;background:#fdf6ec;border-color:#f0dfc0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.stat{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px 20px 18px;
+  box-shadow:0 3px 14px rgba(60,50,30,.05);
+}
+.stat .n{
+  font-family:var(--serif);font-weight:900;font-size:34px;
+  color:var(--accent);line-height:1.05;letter-spacing:-.02em;
+}
+.stat .n small{font-size:15px;font-weight:700;margin-left:3px}
+.stat .l{font-size:12.5px;color:var(--ink-sub);margin-top:7px;letter-spacing:.03em}
+
+/* ---------- SECTION ---------- */
+section{padding:62px 0}
+.sec-head{margin-bottom:32px}
+.sec-num{
+  font-family:var(--serif);font-weight:900;font-size:13px;
+  color:var(--gold);letter-spacing:.2em;display:block;margin-bottom:10px;
+}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(24px,3vw,32px);color:var(--accent-deep);
+  line-height:1.35;margin-bottom:10px;
+}
+.sub{color:var(--ink-sub);font-size:15.5px;max-width:72ch}
+
+/* ---------- MODULE PROGRESS ---------- */
+.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.mod{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);
+}
+.mod-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.mod-name{font-family:var(--serif);font-weight:700;font-size:19px;color:var(--ink)}
+.mod-pct{font-weight:700;font-size:15px;color:var(--accent)}
+.bar{height:7px;background:#eae6dc;border-radius:99px;overflow:hidden;margin:12px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#4caf7d);border-radius:99px;width:0;transition:width 1.4s cubic-bezier(.22,1,.36,1)}
+.mod-note{font-size:13.5px;color:var(--ink-sub);line-height:1.65}
+
+/* ---------- FEATURE GRID ---------- */
+.fgroup{margin-bottom:34px}
+.fgroup-h{
+  display:flex;align-items:center;gap:12px;
+  padding-bottom:12px;margin-bottom:16px;border-bottom:2px solid var(--line);
+}
+.fgroup-h .ico{
+  width:38px;height:38px;flex-shrink:0;border-radius:11px;
+  display:grid;place-items:center;font-size:19px;background:var(--accent-soft);
+}
+.fgroup-h .t{font-family:var(--serif);font-weight:700;font-size:20px;color:var(--accent-deep)}
+.fgroup-h .c{margin-left:auto;font-size:13px;color:var(--ink-light);font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.f{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:13px 15px;font-size:14.5px;color:var(--ink);
+  transition:transform .25s, box-shadow .25s;
+}
+.f:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(60,50,30,.08)}
+.f .dot{
+  width:9px;height:9px;border-radius:50%;margin-top:8px;flex-shrink:0;
+}
+.dot.done{background:var(--ok)}
+.dot.new{background:var(--gold)}
+.dot.block{background:var(--danger)}
+.dot.todo{background:#cfc9bb}
+.f .fx{flex:1;min-width:0}
+.f .fn{font-weight:600;line-height:1.5}
+.f .fd{font-size:12.5px;color:var(--ink-light);margin-top:3px;line-height:1.55}
+.tag{
+  display:inline-block;font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:5px;margin-left:6px;vertical-align:1px;
+  background:var(--gold-soft);color:#96762e;
+}
+.tag.ok{background:#edf7f2;color:#2e7d55}
+.tag.blk{background:#fdeceb;color:#b8382f}
+
+/* ---------- BLOCKED ---------- */
+.blocked{
+  background:linear-gradient(150deg,#fff9f4,#fdf3ea);
+  border:1px solid #f0dfc0;border-radius:var(--radius);padding:30px 32px;
+}
+.blist{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:8px}
+.bitem{
+  background:rgba(255,255,255,.9);border-left:3px solid var(--warn);
+  border-radius:0 10px 10px 0;padding:14px 18px;
+}
+.bitem.hard{border-left-color:var(--danger)}
+.bitem .bt{font-weight:700;font-size:15px;color:var(--ink);margin-bottom:4px}
+.bitem .bd{font-size:13px;color:var(--ink-sub);line-height:1.6}
+
+/* ---------- TIMELINE ---------- */
+.tl{position:relative;padding-left:30px}
+.tl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--accent),#d8d2c4)}
+.tl-item{position:relative;padding-bottom:26px}
+.tl-item::before{
+  content:"";position:absolute;left:-26px;top:8px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--accent);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--accent);
+}
+.tl-item.cur::before{background:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.tl-v{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--accent-deep)}
+.tl-d{font-size:12px;color:var(--ink-light);margin-left:10px;font-weight:600}
+.tl-ul{margin-top:8px;display:grid;gap:5px}
+.tl-ul li{list-style:none;font-size:14px;color:var(--ink-sub);padding-left:16px;position:relative;line-height:1.6}
+.tl-ul li::before{content:"—";position:absolute;left:0;color:var(--gold)}
+
+/* ---------- QC ---------- */
+.qc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:center;box-shadow:var(--shadow)}
+.qcard .qn{font-family:var(--serif);font-weight:900;font-size:26px;color:var(--accent)}
+.qcard .ql{font-size:13px;color:var(--ink-sub);margin-top:6px}
+.qcard .qs{font-size:11.5px;color:var(--ok);font-weight:700;margin-top:8px}
+
+/* ---------- NOTE ---------- */
+.note{
+  background:var(--accent-deep);color:#e9f0ea;
+  border-radius:var(--radius);padding:26px 30px;margin-top:8px;
+}
+.note h3{font-family:var(--serif);font-size:19px;margin-bottom:10px;color:#fff}
+.note p{font-size:14.5px;color:rgba(233,240,234,.85);line-height:1.75}
+.note b{color:var(--gold)}
+
+footer{padding:44px 0 60px;text-align:center;color:var(--ink-light);font-size:13px;border-top:1px solid var(--line)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .mods,.fgrid,.blist,.qc{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:repeat(2,1fr)}
+  .qc{grid-template-columns:repeat(2,1fr)}
+  section{padding:44px 0}
+  .hero{padding:52px 0 44px}
+}
+@media (max-width:560px){
+  .fgrid,.stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Gengdu Club · Mini Program</span>
+      <h1>耕读社小程序<br/>功能清单与开发进度</h1>
+      <p class="lede">
+        社区内容 + 健康食材电商 + 耕读小院 + 社区团购，四模块互相导流。
+        当前体验版 <b>v0.9.13</b>：全量功能已开发完成，
+        <b>唯一阻塞项是小程序备案</b>——备案未通过前，微信支付保持关闭（服务端闸门拦截），不做真实支付测试。
+      </p>
+      <div class="hero-meta">
+        <span class="chip">主体：无锡共港食品安全技术服务有限公司</span>
+        <span class="chip">uni-app · 微信 / 支付宝 / APP</span>
+        <span class="chip warn">支付闸门 PAY_GATE_MODE = off</span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" data-count="53">0</div><div class="l">已注册页面</div></div>
+      <div class="stat"><div class="n" data-count="22">0</div><div class="l">云函数</div></div>
+      <div class="stat"><div class="n" data-count="20">0</div><div class="l">通用组件</div></div>
+      <div class="stat"><div class="n" data-count="96">0</div><div class="l">在售食材（全部带检测报告）</div></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">01 / 模块进度</span>
+      <h2>六大域交付情况</h2>
+      <p class="sub">百分比按「该域内已开发完成的功能项 / 该功能域全部规划项」计。扣分项集中在支付相关的备案前置事项，以及平台型资质（ICP 证）等需要走行政审批的部分。</p>
+    </div>
+    <div class="mods">
+      <div class="mod reveal"><div class="mod-top"><span class="mod-name">🌾 社区内容</span><span class="mod-pct">100%</span></div>
+        <div class="bar"><i data-pct="100"></i></div>
+        <div class="mod-note">广场入池、发帖、音视频挂链、草稿箱、收藏、浏览记录、海报分享、内容安全审核、举报屏蔽已全量闭环。</div></div>
+      <div class="mod reveal"><div class="mod-top"><span class="mod-name">🥬 健康食材电商</span><span class="mod-pct">92%</span></div>
+        <div class="bar"><i data-pct="92"></i></div>
+        <div class="mod-note">商品浏览到下单全链路完成，检测报告公示上线；<b>仅微信支付实付验证待备案</b>，代码与回调验签链路已就绪。</div></div>
+      <div class="mod reveal"><div class="mod-top"><span class="mod-name">🏡 耕读小院</span><span class="mod-pct">95%</span></div>
+        <div class="bar"><i data-pct="95"></i></div>
+        <div class="mod-note">瀑布流、沉浸看图、房态日历、预定申请（线下收款）、我的预定齐备；「解锁联系方式」技术服务费已定口径，等备案后上线。</div></div>
+      <div class="mod reveal"><div class="mod-top"><span class="mod-name">👥 社区团购</span><span class="mod-pct">95%</span></div>
+        <div class="bar"><i data-pct="95"></i></div>
+        <div class="mod-note">团长制全链路（开团 / 跟单 / 自提点 / 佣金 / 后台审核）已完成，支付复用现有闸门，备案后只改闸门、不动业务代码。</div></div>
+      <div class="mod reveal"><div class="mod-top"><span class="mod-name">⚙️ 管理后台</span><span class="mod-pct">100%</span></div>
+        <div class="bar"><i data-pct="100"></i></div>
+        <div class="mod-note">17 个后台模块按角色过滤，含内容 / 商品 / 订单 / 院子 / 成员 / 举报 / 团购 / 数据看板与操作日志，支持多角色视角切换。</div></div>
+      <div class="mod reveal"><div class="mod-top"><span class="mod-name">🛠 基础设施与合规</span><span class="mod-pct">88%</span></div>
+        <div class="bar"><i data-pct="88"></i></div>
+        <div class="mod-note">云开发、对象存储、内容安全双通道、埋点、权限、AI 助手与客服均就位；微信 AI 生态开发模式仍在内测未开放，暂不可提审。</div></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#fbfaf7;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">02 / 功能清单</span>
+      <h2>逐项交付明细</h2>
+      <p class="sub">
+        <span class="dot done" style="display:inline-block"></span> 已完成　
+        <span class="dot new" style="display:inline-block"></span> 本轮新增（0.9.13）　
+        <span class="dot block" style="display:inline-block"></span> 阻塞中　
+        <span class="dot todo" style="display:inline-block"></span> 规划中
+      </p>
+    </div>
+
+    <div class="fgroup reveal">
+      <div class="fgroup-h"><span class="ico">🌾</span><span class="t">社区内容</span><span class="c">14 项 · 14 已交付</span></div>
+      <div class="fgrid">
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">首页聚合</div><div class="fd">五入口卡片 + 内容/食材/院子推荐流</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">耕读广场</div><div class="fd">浏览/点赞/分享任一 ≥10 即入池</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">耕读榜单</div><div class="fd">热门内容与作者排行</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">我的空间</div><div class="fd">主页装扮 · 访客视角 · 背景音乐</div></div></div>
+        <div class="f"><span class="dot new"></span><div class="fx"><div class="fn">背景音乐曲库</div><div class="fd">按意境选曲 / 自有音乐外链 <span class="tag">本轮</span></div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">发帖</div><div class="fd">图文 + 音频 + 话题 + 挂链商品/院子</div></div></div>
+        <div class="f"><span class="dot new"></span><div class="fx"><div class="fn">帖子编辑</div><div class="fd">改内容不重审，换图/换乐重新送审 <span class="tag">本轮</span></div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">帖子详情</div><div class="fd">点赞 · 评论 · 海报 · 举报</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">草稿箱</div><div class="fd">自动保存 · 多份草稿管理</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">我的收藏</div><div class="fd">帖子 / 食材 / 院子三分栏</div></div></div>
+        <div class="f"><span class="dot new"></span><div class="fx"><div class="fn">浏览记录</div><div class="fd">按天归档 · 仅存本机 · 上限 100 条 <span class="tag">本轮</span></div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">分享海报</div><div class="fd">帖子/院子/空间，相册授权引导</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">内容安全审核</div><div class="fd">先存后检 · 双通道 · 未配降级人工</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">举报与屏蔽</div><div class="fd">举报帖子/评论/用户 + 后台处置台</div></div></div>
+      </div>
+    </div>
+
+    <div class="fgroup reveal">
+      <div class="fgroup-h"><span class="ico">🥬</span><span class="t">健康食材电商</span><span class="c">11 项 · 10 已交付</span></div>
+      <div class="fgrid">
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">食材列表与详情</div><div class="fd">96 种在售 · SKU 规格 · 溯源信息</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">共港标准专区</div><div class="fd">标准解读 + 专区商品</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">购物车</div><div class="fd">跨页角标 · 规格改单</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">订单闭环</div><div class="fd">确认 → 列表 → 详情 → 物流</div></div></div>
+        <div class="f"><span class="dot new"></span><div class="fx"><div class="fn">检测报告</div><div class="fd">已购食材批次报告公示 · 编号可核验 <span class="tag">本轮</span></div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">商品评价</div><div class="fd">评分 + 图文评价</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">店铺申请与审核</div><div class="fd">社长/社员上架前需过审</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">分享分佣</div><div class="fd">邀请绑定 + 钱包 + 提现</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">支付回调验签</div><div class="fd">公钥验签 + 查单兜底两级确认</div></div></div>
+        <div class="f"><span class="dot block"></span><div class="fx"><div class="fn">微信支付实付</div><div class="fd">代码就绪，等备案通过后开闸 <span class="tag blk">备案阻塞</span></div></div></div>
+        <div class="f"><span class="dot todo"></span><div class="fx"><div class="fn">商户分账</div><div class="fd">多商户版需先有 ICP 证</div></div></div>
+      </div>
+    </div>
+
+    <div class="fgroup reveal">
+      <div class="fgroup-h"><span class="ico">🏡</span><span class="t">耕读小院</span><span class="c">7 项 · 6 已交付</span></div>
+      <div class="fgrid">
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">瀑布流列表</div><div class="fd">7 个院子 · 图片墙卡片</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">沉浸看图</div><div class="fd">纵向全屏翻页 + 点赞/评论/收藏</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">房态日历</div><div class="fd">可选档期可视化</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">预定申请</div><div class="fd">周/月/年 · 线下收款 · 管家确认</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">我的预定</div><div class="fd">状态跟踪 · 金额对账字段</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">院子管理与上架</div><div class="fd">个人院子无需资质</div></div></div>
+        <div class="f"><span class="dot todo"></span><div class="fx"><div class="fn">解锁联系方式</div><div class="fd">固定额技术服务费 9.9 元/次 <span class="tag">等备案</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="fgroup reveal">
+      <div class="fgroup-h"><span class="ico">👥</span><span class="t">社区团购</span><span class="c">7 项 · 6 已交付</span></div>
+      <div class="fgrid">
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">团购广场</div><div class="fd">按状态筛选在招团期</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">团期详情</div><div class="fd">进度条 · 商品限购 · 跟单</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">发起团购</div><div class="fd">选品 · 设门槛 · 选自提点</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">团长中心</div><div class="fd">在线申请 · 自提点维护 · 团期跟进</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">我的团购</div><div class="fd">跟单记录 · 自提核销</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">后台审核与管理</div><div class="fd">团长审核 + 佣金设定 + 截单/流团</div></div></div>
+        <div class="f"><span class="dot block"></span><div class="fx"><div class="fn">跟单支付</div><div class="fd">复用支付闸门，备案后自动可用 <span class="tag blk">备案阻塞</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="fgroup reveal">
+      <div class="fgroup-h"><span class="ico">⚙️</span><span class="t">管理后台</span><span class="c">17 模块 · 全部交付</span></div>
+      <div class="fgrid">
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">后台首页</div><div class="fd">按角色过滤模块卡片</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">内容管理</div><div class="fd">审核 · 置顶 · 机审复核</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">商品管理</div><div class="fd">上下架 · 编辑 · 新建</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">订单管理</div><div class="fd">发货 · 状态流转 · 导出</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">院子管理</div><div class="fd">审核上架 · 编辑</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">成员管理</div><div class="fd">社员审核与角色调整</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">用户管理</div><div class="fd">账号检索与处置</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">数据看板</div><div class="fd">经营指标概览</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">行为分析</div><div class="fd">25 类埋点事件统计</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">操作日志</div><div class="fd">admin 行为留痕</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">店铺审核</div><div class="fd">资质提交与审批</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">举报管理</div><div class="fd">驳回/警告/下架/封禁</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">团长审核</div><div class="fd">通过并设定佣金 0–30%</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">团购管理</div><div class="fd">截单 · 流团 · 完成</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">个人信息 / 钱包</div><div class="fd">云端持久化 · 提现流水</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">系统设置</div><div class="fd">参数与开关</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">身份视角切换</div><div class="fd">admin/社长/社员视角预览</div></div></div>
+      </div>
+    </div>
+
+    <div class="fgroup reveal">
+      <div class="fgroup-h"><span class="ico">🛠</span><span class="t">基础设施与合规</span><span class="c">13 项 · 11 已交付</span></div>
+      <div class="fgrid">
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">uni-app 多端</div><div class="fd">微信 / 支付宝 / APP / H5 同源码</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">云开发后端</div><div class="fd">22 个云函数 · 服务端二次校验</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">对象存储直传</div><div class="fd">COS 签名 · 前端直传 · 只存 key</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">内容安全双通道</div><div class="fd">微信云函数 + 后端路由同口径</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">角色权限体系</div><div class="fd">4 角色 · 8 权限点 · 游客拦截</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">埋点统计</div><div class="fd">25 类事件覆盖四模块</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">AI 助手</div><div class="fd">微信端直连混元，H5/APP 降级演示</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">AI 客服</div><div class="fd">带商品上下文 <span class="tag ok">本轮接入</span></div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">隐私协议弹窗</div><div class="fd">首次同意状态持久化</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">支付总闸</div><div class="fd">off / whitelist / on 三档</div></div></div>
+        <div class="f"><span class="dot done"></span><div class="fx"><div class="fn">合规词库</div><div class="fd">源头过滤 · 全站「共港」口径统一</div></div></div>
+        <div class="f"><span class="dot todo"></span><div class="fx"><div class="fn">微信 AI 生态 · 开发模式</div><div class="fd">内测未开放，暂不可合入正式版</div></div></div>
+        <div class="f"><span class="dot todo"></span><div class="fx"><div class="fn">真实素材与 AppID</div><div class="fd">CDN 图片 / 背景音乐 / 商户号</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">03 / 阻塞与前置</span>
+      <h2>上线前必须跨过的五道坎</h2>
+      <p class="sub">下面这些不是开发任务，是行政审批与资料准备。其中 <b>小程序备案</b> 是当前唯一卡住支付的变量；<b>ICP 证</b> 周期最长（2–4 个月），要最早启动。</p>
+    </div>
+    <div class="blocked reveal">
+      <div class="blist">
+        <div class="bitem hard"><div class="bt">🔴 小程序备案</div><div class="bd">当前唯一阻塞项。未完成前支付功能无法开通，服务端闸门已关闭支付以避免加重风控。需法人配合验证码。</div></div>
+        <div class="bitem"><div class="bt">🟠 ICP 证（EDI / B25）</div><div class="bd">平台型必办，法定 60 工作日、实际 2–4 个月，注册资本 ≥100 万 + 3 人社保。是整条链路里最长的钉子，最早启动。</div></div>
+        <div class="bitem"><div class="bt">🟠 微信支付商户号 + 分账</div><div class="bd">商户平台开通直连分账，1–2 工作日审核。拿到后配公钥 / 公钥 ID 与 APIv3 密钥。</div></div>
+        <div class="bitem"><div class="bt">🟡 服务类目</div><div class="bd">食材走「商家自营-食品」，院子定位「生活服务 · 乡村场地体验信息」，避开房地产经纪与住宿业态。</div></div>
+        <div class="bitem"><div class="bt">🟡 网络食品交易第三方平台备案</div><div class="bd">须在 ICP 证获批后 30 个工作日内完成，省级市场监管局申报。</div></div>
+        <div class="bitem"><div class="bt">🟡 真实资料替换</div><div class="bd">AppID、商户号、CDN 商品图与院子实拍图、已授权背景音乐、107 种食材官方数据。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#fbfaf7;border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">04 / 版本轨迹</span>
+      <h2>最近五个版本</h2>
+    </div>
+    <div class="tl reveal">
+      <div class="tl-item cur">
+        <div><span class="tl-v">v0.9.13</span><span class="tl-d">2026-10-24 · 当前体验版</span></div>
+        <ul class="tl-ul">
+          <li>新增「浏览记录」：帖子/食材/小院按天归档，仅存本机，最多 100 条</li>
+          <li>新增「检测报告」：已购食材的批次报告公示，报告编号可核验</li>
+          <li>背景音乐曲库上线：按意境选曲或添加自有音乐外链（需先确认版权）</li>
+          <li>帖子支持编辑：发布后仍可改内容，换图换音乐会重新送审</li>
+          <li>商品咨询接入 AI 客服并带商品上下文；修复 5 处跳占位页的错位入口</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div><span class="tl-v">v0.9.12</span><span class="tl-d">2026-10-23</span></div>
+        <ul class="tl-ul">
+          <li>社区团购（团长制）全链路上线：广场 / 详情 / 开团 / 团长中心 / 我的团购</li>
+          <li>后台新增团长审核与团购管理；服务端二次校验身份与价格</li>
+          <li>院子预定金额双端口径修复：单价 × 期数，落库供对账</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div><span class="tl-v">v0.9.11</span><span class="tl-d">2026-10-23</span></div>
+        <ul class="tl-ul">
+          <li>后台多角色身份视角切换；分享海报扩展到帖子/院子/空间</li>
+          <li>「关于耕读社」页面上线，展示真实版本号</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div><span class="tl-v">v0.9.10</span><span class="tl-d">2026-10-23</span></div>
+        <ul class="tl-ul">
+          <li>支付总闸上线：备案期间禁止拉起支付</li>
+          <li>个人资料改为云端持久化；内容合规清理与「共港」口径统一</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div><span class="tl-v">v0.9.9</span><span class="tl-d">2026-10-23</span></div>
+        <ul class="tl-ul">
+          <li>服务类目一致性整改；支付回调验签兜底链路</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">05 / 质量体检</span>
+      <h2>本轮代码审查与功能测试</h2>
+      <p class="sub">按你的要求：<b>未触碰任何真实支付</b>。支付相关文件（pay.js / orderPay / payNotify）本轮零改动，闸门保持 off。</p>
+    </div>
+    <div class="qc reveal">
+      <div class="qcard"><div class="qn">0</div><div class="ql">vue 脚本语法错误 / 共 74 个</div><div class="qs">✓ PASS</div></div>
+      <div class="qcard"><div class="qn">0</div><div class="ql">生命周期钩子漏 import</div><div class="qs">✓ PASS</div></div>
+      <div class="qcard"><div class="qn">54</div><div class="ql">功能断言通过 / 失败 0</div><div class="qs">✓ PASS</div></div>
+      <div class="qcard"><div class="qn">1638<span style="font-size:14px">KB</span></div><div class="ql">主包体积 / 上限 2048KB</div><div class="qs">✓ 余量 410KB</div></div>
+    </div>
+    <div class="note reveal" style="margin-top:24px">
+      <h3>本轮审查修掉的问题</h3>
+      <p>
+        <b>① 5 处错位入口</b>：帖子挂链商品/院子、广场「内容审核」、小院「上架院子」、空间「收藏夹/私信」原本跳「待开发中」占位页，但对应真实页面早已存在 —— 已全部改直达。<br/>
+        <b>② 帖子编辑越权</b>：PUT 接口只允许改内容类字段，作者/点赞数/审核结论一律不接受，服务端按 authorId 校验，后台「编辑」入口只在社员自己的列表出现，admin 不会误触 403。<br/>
+        <b>③ 音乐 URL 校验形同虚设</b>：原实现里 <code>s.includes('://')</code> 恒真，等于没做第二道过滤 —— 已改为只放行 http(s) 协议白名单，后缀不再硬卡（CDN 常不带后缀）。<br/>
+        <b>④ 接口失败是返回值不是异常</b>：团购等页面已统一用 <code>unwrap()</code> 处理 <code>{ok:false}</code>，避免用户看到「Cannot read properties of undefined」。
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    耕读社小程序 · 功能清单与开发进度　|　v0.9.13　|　更新于 2026-10-24<br/>
+    无锡共港食品安全技术服务有限公司
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 数字滚动
+  var nums = document.querySelectorAll('[data-count]');
+  function runCount(el){
+    var target = parseInt(el.getAttribute('data-count'),10);
+    var start = null, dur = 1100;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts-start)/dur,1);
+      var eased = 1 - Math.pow(1-p,3);
+      el.textContent = Math.round(target*eased);
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // 进度条
+  function runBars(scope){
+    scope.querySelectorAll('.bar i').forEach(function(i){
+      i.style.width = i.getAttribute('data-pct') + '%';
+    });
+  }
+  // 滚动入场
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        en.target.classList.add('in');
+        if(en.target.classList.contains('hero-grid') || en.target.closest('.hero')) runBars(document);
+        en.target.querySelectorAll('[data-count]').forEach(runCount);
+        runBars(en.target);
+        io.unobserve(en.target);
+      }
+    });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  var hg = document.querySelector('.hero-grid');
+  if(hg){ runBars(document); hg.querySelectorAll('[data-count]').forEach(runCount); }
+})();
+</script>
+</body>
+</html>

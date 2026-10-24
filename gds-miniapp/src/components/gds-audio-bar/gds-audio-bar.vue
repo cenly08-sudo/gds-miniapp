@@ -37,6 +37,8 @@ const waves = [10, 20, 32, 18, 26, 12, 22]
 
 const artistText = computed(() => {
   const a = props.audio
+  // source === 'none' 是「用户主动关闭」的显式状态，跟「还没选」要分开说
+  if (a && a.source === 'none') return '已关闭 · 可随时重新开启'
   if (!a || !a.url) return '帖子发布后将自动播放'
   const srcMap = { library: '平台曲库', upload: '用户上传', original: '原创音乐' }
   return `${a.artist || '未知'} · ${srcMap[a.source] || '背景音乐'}`

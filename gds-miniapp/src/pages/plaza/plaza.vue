@@ -217,10 +217,9 @@ const goPostEdit = () => {
   uni.navigateTo({ url: '/pages/post-edit/post-edit' })
 }
 
+/** 内容审核台：直接进后台内容管理页（入口本身已用 userStore.can('review') 做过显隐，这里不再重复拦） */
 function goReview() {
-  uni.navigateTo({
-    url: `/pages/module-placeholder/module-placeholder?module=mgmt&name=${encodeURIComponent('内容审核')}`,
-  })
+  uni.navigateTo({ url: '/pages/mgmt/posts/mgmt-posts' })
 }
 
 function goRank() {

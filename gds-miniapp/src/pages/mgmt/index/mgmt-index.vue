@@ -64,7 +64,9 @@ function pickView(role) {
 
 function enter(m) {
   if (!m.page) {
-    uni.showToast({ title: '开发中', icon: 'none' })
+    // MGMT_MODULES 里出现没配 page 的项 = 漏挂页面。打日志比单纯提示「开发中」好定位。
+    console.warn('[gds] 后台模块未配置页面', m.key)
+    uni.showToast({ title: `${m.name} · 入口未配置`, icon: 'none' })
     return
   }
   // 社员进入内容管理仅看自己的（scope=self）

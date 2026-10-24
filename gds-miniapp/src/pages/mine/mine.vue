@@ -255,7 +255,9 @@ const tradeItems = [
   { key: 'favorites', name: '我的收藏', icon: '⭐', url: '/pages/favorite/favorite' },
   { key: 'drafts', name: '草稿箱', icon: '📝', url: '/pages/draft/draft' },
   { key: 'groupon', name: '我的团购', icon: '👥', url: '/pages/group/group-mine' },
-  { key: 'reports', name: '检测报告', icon: '🧪' },
+  { key: 'reports', name: '检测报告', icon: '🧪', url: '/pages/report/report-list' },
+  { key: 'history', name: '浏览记录', icon: '🕘', url: '/pages/history/history' },
+  { key: 'service', name: '联系客服', icon: '💬', url: '/pages/cs/chat/cs-chat' },
 ]
 
 onShow(() => {
@@ -310,7 +312,9 @@ function open(it) {
     uni.navigateTo({ url: it.url })
     return
   }
-  uni.showToast({ title: `${it.name} · 开发中`, icon: 'none' })
+  // MGMT 清单里若出现没配 url 的项，说明漏了路由 —— 带上 key 便于一眼定位，别只说「开发中」
+  console.warn('[gds] 入口未配置跳转地址', it.key)
+  uni.showToast({ title: `${it.name} · 入口未配置`, icon: 'none' })
 }
 
 function goMgmt() {

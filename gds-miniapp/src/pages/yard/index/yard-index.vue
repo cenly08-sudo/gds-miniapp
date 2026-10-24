@@ -151,10 +151,9 @@ function goImmersive(y) {
   uni.navigateTo({ url: `/pages/yard/immersive/yard-immersive?id=${y.id}` })
 }
 
+/** 上架院子：直接进后台「我的院子」（入口已用 userStore.can('manageYard') 做过显隐） */
 function goMgmt() {
-  uni.navigateTo({
-    url: `/pages/module-placeholder/module-placeholder?module=mgmt&name=${encodeURIComponent('上架院子')}`,
-  })
+  uni.navigateTo({ url: '/pages/mgmt/yards/mgmt-yards' })
 }
 
 async function onLike(y) {
