@@ -39,6 +39,7 @@
     },
     "usingComponents": true,
     "lazyCodeLoading": "requiredComponents",
+    "__usePrivacyCheck__": true,
     "requiredPrivateInfos": [],
     "permission": {},
     "sitemapLocation": "sitemap.json"

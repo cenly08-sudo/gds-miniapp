@@ -19,6 +19,7 @@
 
 import { USE_UPLOAD, BASE_URL, TIMEOUT, UPLOAD_IMG_QUALITY, UPLOAD_CONCURRENCY, COS } from '@/env'
 import { getToken } from '@/utils/storage'
+import { ensurePrivacyAuthorize } from '@/utils/privacy'
 
 /** 后端返回的云端 key 前缀（只有这种才需要拼域名） */
 const CLOUD_KEY_PREFIX = 'ugc/'
@@ -73,10 +74,18 @@ export function thumbUrl(key, width = 200) {
 
 /**
  * 选图片（三端统一）
+ *
+ * ⚠️ chooseImage 是**隐私接口**（相册读取 + 摄像头），提审前必须：
+ *   ① 后台《用户隐私保护指引》声明「相册」「摄像头」；
+ *   ② manifest.json → mp-weixin 打开 __usePrivacyCheck__。
+ * 所以这里先过一次平台级授权，没同意就别调（调了也是 fail）。
+ *
  * @param {object} opts { count, sourceType }
  * @returns {Promise<string[]>} 本地临时路径数组
  */
-export function pickImages({ count = 9, sourceType = ['album', 'camera'] } = {}) {
+export async function pickImages({ count = 9, sourceType = ['album', 'camera'] } = {}) {
+  const allowed = await ensurePrivacyAuthorize()
+  if (!allowed) return []
   return new Promise((resolve, reject) => {
     uni.chooseImage({
       count,

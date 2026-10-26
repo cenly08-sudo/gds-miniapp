@@ -39,3 +39,57 @@ export const resetAccepted = (key) => removeStorage(key)
 export const resetAll = () => {
   Object.values(PRIVACY_KEYS).forEach(resetAccepted)
 }
+
+/* ================================================================== *
+ * 平台级《用户隐私保护指引》授权（提审硬门槛）
+ *
+ * 上面那套是「业务弹窗同意状态」，下面是**微信平台级**的隐私授权，两码事：
+ * 2023-09 起，只要用了隐私接口，就必须在
+ *   小程序后台 → 设置 → 服务内容声明 → 用户隐私保护指引
+ * 里声明，否则接口被平台直接禁用，提审也会被以「未声明隐私接口」打回。
+ *
+ * 本项目实际用到的隐私接口（已全量扫过 src，就这两个）：
+ *   1. uni.chooseImage            → 相册（读取）/ 摄像头（sourceType 含 camera）
+ *   2. uni.saveImageToPhotosAlbum → 相册（写入），分享海报保存用
+ * 没用到的别在后台乱勾：位置、手机号、通讯录、麦克风、用户信息。
+ *
+ * 生效条件（缺一不可）：
+ *   ① 后台填《用户隐私保护指引》并审核通过
+ *   ② src/manifest.json → mp-weixin → "__usePrivacyCheck__": true
+ * ================================================================== */
+
+/**
+ * 确保用户已同意平台隐私保护指引
+ * 在调用隐私接口**之前** await 它；返回 false 就不要调接口（调了也会 fail）
+ * @returns {Promise<boolean>}
+ */
+export function ensurePrivacyAuthorize() {
+  // 非微信端（H5 / APP）没有这套机制
+  if (typeof wx === 'undefined') return Promise.resolve(true)
+  // 老基础库（< 2.32.3）不支持，放行，由接口自身的授权逻辑兜底
+  if (typeof wx.getPrivacySetting !== 'function') return Promise.resolve(true)
+
+  return new Promise((resolve) => {
+    wx.getPrivacySetting({
+      success: (res) => {
+        if (!res || !res.needAuthorization) return resolve(true) // 已同意 / 后台未启用
+        if (typeof wx.requirePrivacyAuthorize !== 'function') return resolve(true)
+        // 微信原生弹窗，同意一次后所有已声明的隐私接口都能调
+        wx.requirePrivacyAuthorize({
+          success: () => resolve(true),
+          fail: () => {
+            uni.showToast({ title: '需先同意隐私保护指引', icon: 'none' })
+            resolve(false)
+          },
+        })
+      },
+      fail: () => resolve(true), // 查询失败不该卡死功能，交给接口自己的授权弹窗
+    })
+  })
+}
+
+/** 打开《用户隐私保护指引》原文（弹窗里放「查看指引」入口用） */
+export function openPrivacyContract() {
+  if (typeof wx === 'undefined' || typeof wx.openPrivacyContract !== 'function') return
+  wx.openPrivacyContract({ fail: () => {} })
+}

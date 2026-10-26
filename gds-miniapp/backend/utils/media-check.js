@@ -25,8 +25,18 @@ const crypto = require('crypto')
 const STABLE_TOKEN_API = 'https://api.weixin.qq.com/cgi-bin/stable_token'
 /** 异步审核提交接口 */
 const MEDIA_CHECK_API = 'https://api.weixin.qq.com/wxa/media_check_async'
-/** 同步文本审核接口（v1，返回即为结论，无需等回调） */
-const MSG_SEC_CHECK_API = 'https://api.weixin.qq.com/wxa/msg_sec_check/v1'
+/**
+ * 同步文本审核接口（返回即为结论，无需等回调）
+ *
+ * ⚠️ 踩过的坑：地址**没有 /v1 后缀**。官方文档是
+ *    https://api.weixin.qq.com/wxa/msg_sec_check?access_token=xxx
+ *    带 /v1 会返回 errcode 找不到接口，从而被 fail-closed 逻辑当成
+ *    「内容安全服务不可用」，所有帖子发不出去。
+ *  版本不是靠路径区分的，而是靠 body：
+ *    只传 content                     → v1（老口径）
+ *    传 content + version:2 + openid  → v2（多一层用户维度，推荐）
+ */
+const MSG_SEC_CHECK_API = 'https://api.weixin.qq.com/wxa/msg_sec_check'
 
 /** media_type：1 音频、2 图片（微信只支持这两类） */
 const MEDIA_TYPE = { audio: 1, image: 2 }
@@ -207,18 +217,25 @@ async function submitTextCheck({ content, openid, scene, cfg } = {}) {
 
   try {
     const token = await getAccessToken(c)
+    // 有 openid 才走 v2（v2 必须要 openid，传空串会被微信判参数错误）；
+    // 没有 openid 就老老实实走 v1，只传 content —— 宁可用老口径，也别让参数错误
+    // 被 fail-closed 当成「内容违规」把正常内容拦掉
+    const body = openid
+      ? { content: text, version: 2, scene: scene || c.scene, openid }
+      : { content: text }
     const res = await requestJson(`${MSG_SEC_CHECK_API}?access_token=${token}`, {
       method: 'POST',
-      body: {
-        content: text,
-        version: 2,
-        scene: scene || c.scene,
-        openid: openid || '',
-      },
+      body,
     })
 
     if (res.errcode !== 0) {
-      // 调用失败 → fail-closed：不让未审内容过
+      // 87014 = 内容含违规信息。这是**结论**不是故障，必须和「接口挂了」区分开：
+      // 同样是 pass:false，但 error=false，调用方据此返回 422（内容违规）而不是 503（服务不可用），
+      // 否则用户会看到「服务暂时不可用，请稍后重试」，实际上是自己写的内容有问题。
+      if (res.errcode === 87014) {
+        return { pass: false, suggest: SUGGEST.RISKY, labelText: '内容含违规信息' }
+      }
+      // 其余错误码 → fail-closed：不让未审内容过
       console.error('[gds-security] msgSecCheck 调用失败，fail-closed:', res.errcode, res.errmsg)
       return { pass: false, error: true, code: res.errcode, errmsg: res.errmsg }
     }

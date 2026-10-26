@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>耕读社小程序 · 完成度审计看板 2026-10-25</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+background:#f6f4ef;color:#2b2b2b;line-height:1.6;padding:16px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:22px;color:#2e6b4f}
+.sub{color:#7a7a7a;font-size:13px;margin-top:4px}
+.card{background:#fff;border:1px solid #e8e4dc;border-radius:12px;padding:18px;margin-top:16px}
+.card h2{font-size:16px;color:#2e6b4f;margin-bottom:12px;border-left:4px solid #2e6b4f;padding-left:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.kpi{background:#fbfaf7;border:1px solid #ece8e0;border-radius:10px;padding:12px}
+.kpi b{display:block;font-size:20px;color:#2e6b4f}
+.kpi span{font-size:12px;color:#7a7a7a}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.ring-card{text-align:center;background:#fbfaf7;border:1px solid #ece8e0;border-radius:10px;padding:14px}
+.ring{width:120px;height:120px;margin:0 auto;border-radius:50%;
+background:conic-gradient(var(--c) calc(var(--p) * 1%), #e6e2da 0);position:relative}
+.ring-inner{position:absolute;inset:12px;background:#fbfaf7;border-radius:50%;
+display:flex;align-items:center;justify-content:center}
+.ring-inner b{font-size:22px;color:#2b2b2b}
+.ring-label{margin-top:10px;font-weight:600;font-size:14px}
+.ring-sub{font-size:12px;color:#7a7a7a}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid #f0ece4;text-align:left;vertical-align:top}
+th{color:#7a7a7a;font-weight:500;font-size:12px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.dim{color:#8a8a8a}
+.num{white-space:nowrap}
+.pct{color:#8a8a8a;margin-left:6px}
+.bar{height:8px;background:#eee9e0;border-radius:6px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;border-radius:6px}
+.gcard{border:1px solid #ece8e0;border-radius:10px;padding:12px;margin-bottom:10px;background:#fdfcfa}
+.ghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.gname{font-weight:600;font-size:14px}
+.gcount{font-size:12px;color:#7a7a7a}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;padding:3px 8px;border-radius:6px}
+.chip.ok{background:#eaf3ee;color:#2e6b4f}
+.chip.warn{background:#fdf5e3;color:#b8860b}
+.tag{padding:2px 8px;border-radius:6px;font-size:12px;white-space:nowrap}
+.gap{border:1px solid #f0e4e2;border-left:4px solid #c0392b;border-radius:8px;padding:12px;margin-bottom:10px;background:#fffafa}
+.gap-head{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.gap-tag{background:#fbecea;color:#c0392b;font-size:11px;padding:2px 8px;border-radius:6px}
+.gap ul{margin-left:18px;font-size:13px;color:#444}
+.gap-foot{margin-top:8px;font-size:12px;color:#8a8a8a}
+.steps{position:relative;padding-left:6px}
+.step{display:flex;gap:12px;padding-bottom:14px}
+.dot{width:26px;height:26px;border-radius:50%;background:#e6e2da;color:#7a7a7a;
+display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 26px}
+.step.done .dot{background:#2e6b4f;color:#fff}
+.step.now .dot{background:#b8860b;color:#fff}
+.step.block .dot{background:#c0392b;color:#fff}
+.stitle{font-weight:600;font-size:14px}
+.sdesc{font-size:12.5px;color:#7a7a7a}
+details{margin-top:10px}
+summary{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}
+.foot{text-align:center;color:#a0a0a0;font-size:12px;padding:20px}
+@media(max-width:600px){body{padding:10px} .card{padding:14px} table{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <h1>耕读社小程序 · 代码级完成度审计看板</h1>
+    <div class="sub">审计日期 2026-10-25 ｜ 真源：构建产物 app.json（53 页）+ 78 项功能清单基线（2026-10-13）+ 本次代码实测</div>
+    <div class="kpis">
+      <div class="kpi"><b>53</b><span>注册页面</span></div>
+      <div class="kpi"><b>5</b><span>TabBar 主场景</span></div>
+      <div class="kpi"><b>20</b><span>移动端后台页</span></div>
+      <div class="kpi"><b>88</b><span>清单项（78 + 10 新增）</span></div>
+      <div class="kpi"><b>1637.8KB</b><span>主包 / 上限 2048KB</span></div>
+      <div class="kpi"><b>15</b><span>已部署云函数</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>三口径完成度（不要只用一个数字）</h2>
+    <div class="rings">
+      
+    <div class="ring-card">
+      <div class="ring" style="--p:98.1;--c:#2e6b4f">
+        <div class="ring-inner"><b>98.1%</b></div>
+      </div>
+      <div class="ring-label">前端页面骨架</div>
+      <div class="ring-sub">52/53 页有真实实现，占位页 0 入口命中</div>
+    </div>
+      
+    <div class="ring-card">
+      <div class="ring" style="--p:93.6;--c:#2e6b4f">
+        <div class="ring-inner"><b>93.6%</b></div>
+      </div>
+      <div class="ring-label">基线 78 项完成度</div>
+      <div class="ring-sub">73/78（10-13 基线为 69/78，本次复核 +3）</div>
+    </div>
+      
+    <div class="ring-card">
+      <div class="ring" style="--p:92.0;--c:#2e6b4f">
+        <div class="ring-inner"><b>92.0%</b></div>
+      </div>
+      <div class="ring-label">含新增项完成度</div>
+      <div class="ring-sub">81/88（78 基线 + 10 项新增）</div>
+    </div>
+      
+    <div class="ring-card">
+      <div class="ring" style="--p:73.6;--c:#b8860b">
+        <div class="ring-inner"><b>73.6%</b></div>
+      </div>
+      <div class="ring-label">端到端可发布度</div>
+      <div class="ring-sub">扣除外部资质 / 真实数据 / 生产化缺口后的保守值</div>
+    </div>
+    </div>
+    <div class="sub" style="margin-top:12px">
+      说明：「92%」这个数字只有放在<strong>清单项口径</strong>下才成立；把它读成「明天就能上线」会被外部资质打脸。
+      端到端口径按 20% 生产化折损计算（资质 + 真实数据/素材 + 内容审核生产化），这是最该盯的数字。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>一、对外部审计稿的核对结论</h2>
+    <h3 style="font-size:14px;margin:10px 0 6px;color:#2e6b4f">✅ 属实</h3>
+    <table><tbody><tr><td class='mono'>注册页面 53 个</td><td>app.json pages 数组实测 53 条，与审计一致</td></tr><tr><td class='mono'>TabBar 5 个</td><td>首页 / 耕读广场 / 健康食材 / 耕读小院 / 我的，与审计一致</td></tr><tr><td class='mono'>移动端管理后台成体系</td><td>pages/mgmt/* 实测 20 个页面（审计写 19，见下方更正），含看板/审核/上架/订单/会员/团长/商家/钱包/日志</td></tr><tr><td class='mono'>社区团购闭环已上线</td><td>group-plaza / group-detail / group-create / group-leader / group-mine + 后台 mgmt-groups / mgmt-group-leaders</td></tr><tr><td class='mono'>小院沉浸式页已落地</td><td>pages/yard/immersive/yard-immersive 已注册且有实质实现（非占位）</td></tr><tr><td class='mono'>共港专区独立成页</td><td>pages/food/gonggang/gonggang-zone 已注册并从食材详情页直达</td></tr><tr><td class='mono'>无空壳页面</td><td>53 个页面源码全部 ≥90 行，无薄壳/空白页；全站已无「开发中」用户可见提示（仅剩 2 处代码注释）</td></tr></tbody></table>
+    <h3 style="font-size:14px;margin:14px 0 6px;color:#b8860b">⚠️ 需更正</h3>
+    <table><tbody><tr><td class='mono'>管理后台页面数：19 → 20</td><td>审计漏计 mgmt-index（后台首页）与 mgmt-profile（管理员资料），实际 pages/mgmt/ 下共 20 页</td></tr><tr><td class='mono'>「占位页风险」的实际结论</td><td>module-placeholder 仍注册且被首页 goModule 的兜底 else 分支引用，但首页 5 个模块全部为 tab/page 且都配了 url，当前无任何入口能命中占位页。建议送审前把兜底分支改成 toast 提示，零成本消掉这个驳回风险</td></tr><tr><td class='mono'>「严禁调用收银台」的准确表述</td><td>真扣款需同时满足两个条件：① 云函数 PAY_GATE_MODE ≠ off；② 商户号配置齐全。⚠️ 云 API 实测：商户号 6 个环境变量已全部配齐（MCH_ID / API_V3_KEY / 证书序列号 / 商户私钥 / 平台公钥 / 回调地址），也就是说**只要闸门一开就能真扣款**，闸门是唯一防线。2026-10-25 已核实 PAY_GATE_MODE=off（显式设置，非默认值）</td></tr><tr><td class='mono'>92% 完成度的口径</td><td>92.3% 只在「基线 78 项」口径下成立（72/78，比 10-13 的 69/78 前进 3 项）；把 10-13 之后新增的 10 项计入后是 90.9%（80/88）。前端骨架 98%，端到端可发布度 72.7% —— 差额全部来自外部资质与真实数据/素材，不是开发问题</td></tr><tr><td class='mono'>各板块完成度百分比（95%/90%/92%）</td><td>审计给出的分板块百分比为估算值，无逐项证据；本看板改用「页面数 + 可验证状态」呈现，避免主观打分</td></tr></tbody></table>
+    <h3 style="font-size:14px;margin:14px 0 6px;color:#c0392b">❌ 有误</h3>
+    <table><tbody><tr><td class='mono'>「供港」应为「共港」</td><td>src/constants/app.js 主体为「无锡共港食品安全技术服务有限公司」，页面文案为「共港食品」，app.json 里的 gonggang-zone 只是拼音路径。对外材料统一写「共港」，别写成供港</td></tr><tr><td class='mono'>report-list 不是举报入口</td><td>pages/report/report-list 是「检测报告列表」（已购/全部检测报告，批次编号可核验）；举报处理在后台 mgmt-reports，帖子详情页有举报入口</td></tr><tr><td class='mono'>「代码完成度 92%，备案一下发即可全量上线」</td><td>过于乐观。还有 107 种食材官方数据、房源实拍素材、真实 BGM、真实 CDN 图床、内容审核任务持久化、审核结果订阅消息等生产化缺口，备案只是其中最长的一根钉子，不是唯一一根</td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>二、53 个页面矩阵（按 app.json 实测分组）</h2>
+    
+      <div class="gcard">
+        <div class="ghead"><span class="gname">其他</span><span class="gcount">2 页</span></div>
+        <div class="chips"><span class="chip ok" title="pages/index/index">index</span><span class="chip ok" title="pages/mine/mine">mine</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gname">社区 · UGC 广场</span><span class="gcount">8 页</span></div>
+        <div class="chips"><span class="chip ok" title="pages/draft/draft">draft</span><span class="chip ok" title="pages/favorite/favorite">favorite</span><span class="chip ok" title="pages/history/history">history</span><span class="chip ok" title="pages/plaza/plaza">plaza</span><span class="chip ok" title="pages/post-detail/post-detail">post-detail</span><span class="chip ok" title="pages/post-edit/post-edit">post-edit</span><span class="chip ok" title="pages/rank/rank">rank</span><span class="chip ok" title="pages/space/space">space</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gname">通用 / 辅助</span><span class="gcount">5 页</span></div>
+        <div class="chips"><span class="chip ok" title="pages/about/about">about</span><span class="chip ok" title="pages/message/message">message</span><span class="chip warn" title="pages/module-placeholder/module-placeholder">module-placeholder</span><span class="chip ok" title="pages/report/report-list">report-list</span><span class="chip ok" title="pages/search/search">search</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gname">社区团购 / 社长裂变</span><span class="gcount">5 页</span></div>
+        <div class="chips"><span class="chip ok" title="pages/group/group-create">group-create</span><span class="chip ok" title="pages/group/group-detail">group-detail</span><span class="chip ok" title="pages/group/group-leader">group-leader</span><span class="chip ok" title="pages/group/group-mine">group-mine</span><span class="chip ok" title="pages/group/group-plaza">group-plaza</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gname">健康食材 · 电商闭环</span><span class="gcount">7 页</span></div>
+        <div class="chips"><span class="chip ok" title="pages/food/cart/food-cart">food-cart</span><span class="chip ok" title="pages/food/detail/food-detail">food-detail</span><span class="chip ok" title="pages/food/gonggang/gonggang-zone">gonggang-zone</span><span class="chip ok" title="pages/food/index/food-index">food-index</span><span class="chip ok" title="pages/order/confirm/order-confirm">order-confirm</span><span class="chip ok" title="pages/order/detail/order-detail">order-detail</span><span class="chip ok" title="pages/order/list/order-list">order-list</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gname">耕读小院 · 康养旅居</span><span class="gcount">4 页</span></div>
+        <div class="chips"><span class="chip ok" title="pages/yard/book-list/yard-book-list">yard-book-list</span><span class="chip ok" title="pages/yard/book/yard-book">yard-book</span><span class="chip ok" title="pages/yard/immersive/yard-immersive">yard-immersive</span><span class="chip ok" title="pages/yard/index/yard-index">yard-index</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gname">移动端管理后台</span><span class="gcount">20 页</span></div>
+        <div class="chips"><span class="chip ok" title="pages/mgmt/analytics/mgmt-analytics">mgmt-analytics</span><span class="chip ok" title="pages/mgmt/dashboard/mgmt-dashboard">mgmt-dashboard</span><span class="chip ok" title="pages/mgmt/goods-edit/mgmt-goods-edit">mgmt-goods-edit</span><span class="chip ok" title="pages/mgmt/goods/mgmt-goods">mgmt-goods</span><span class="chip ok" title="pages/mgmt/group-leaders/mgmt-group-leaders">mgmt-group-leaders</span><span class="chip ok" title="pages/mgmt/groups/mgmt-groups">mgmt-groups</span><span class="chip ok" title="pages/mgmt/index/mgmt-index">mgmt-index</span><span class="chip ok" title="pages/mgmt/logs/mgmt-logs">mgmt-logs</span><span class="chip ok" title="pages/mgmt/members/mgmt-members">mgmt-members</span><span class="chip ok" title="pages/mgmt/orders/mgmt-orders">mgmt-orders</span><span class="chip ok" title="pages/mgmt/posts/mgmt-posts">mgmt-posts</span><span class="chip ok" title="pages/mgmt/profile/mgmt-profile">mgmt-profile</span><span class="chip ok" title="pages/mgmt/reports/mgmt-reports">mgmt-reports</span><span class="chip ok" title="pages/mgmt/settings/mgmt-settings">mgmt-settings</span><span class="chip ok" title="pages/mgmt/shop-apply/mgmt-shop-apply">mgmt-shop-apply</span><span class="chip ok" title="pages/mgmt/shops/mgmt-shops">mgmt-shops</span><span class="chip ok" title="pages/mgmt/users/mgmt-users">mgmt-users</span><span class="chip ok" title="pages/mgmt/wallet-detail/mgmt-wallet-detail">mgmt-wallet-detail</span><span class="chip ok" title="pages/mgmt/yard-edit/mgmt-yard-edit">mgmt-yard-edit</span><span class="chip ok" title="pages/mgmt/yards/mgmt-yards">mgmt-yards</span></div>
+      </div>
+      <div class="gcard">
+        <div class="ghead"><span class="gname">AI 与客服</span><span class="gcount">2 页</span></div>
+        <div class="chips"><span class="chip ok" title="pages/ai/chat/ai-chat">ai-chat</span><span class="chip ok" title="pages/cs/chat/cs-chat">cs-chat</span></div>
+      </div>
+  </div>
+
+  <div class="card">
+    <h2>三、78 项基线模块进度</h2>
+    <table>
+      <thead><tr><th>模块</th><th>进度</th><th>已完成</th><th>基线外新增</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="mono">M6 管理后台</td>
+        <td><div class="bar"><i style="width:100%;background:#2e6b4f"></i></div></td>
+        <td class="num">15/15<span class="pct">100%</span></td>
+        <td class="dim">+1 新增</td>
+      </tr>
+      <tr>
+        <td class="mono">M3 健康食材</td>
+        <td><div class="bar"><i style="width:86%;background:#b8860b"></i></div></td>
+        <td class="num">12/14<span class="pct">86%</span></td>
+        <td class="dim">+1 新增</td>
+      </tr>
+      <tr>
+        <td class="mono">M4 耕读小院</td>
+        <td><div class="bar"><i style="width:89%;background:#b8860b"></i></div></td>
+        <td class="num">8/9<span class="pct">89%</span></td>
+        <td class="dim">—</td>
+      </tr>
+      <tr>
+        <td class="mono">M5 通用底座</td>
+        <td><div class="bar"><i style="width:100%;background:#2e6b4f"></i></div></td>
+        <td class="num">8/8<span class="pct">100%</span></td>
+        <td class="dim">+2 新增</td>
+      </tr>
+      <tr>
+        <td class="mono">M7 AI 能力</td>
+        <td><div class="bar"><i style="width:75%;background:#b8860b"></i></div></td>
+        <td class="num">6/8<span class="pct">75%</span></td>
+        <td class="dim">—</td>
+      </tr>
+      <tr>
+        <td class="mono">M1 我的空间</td>
+        <td><div class="bar"><i style="width:100%;background:#2e6b4f"></i></div></td>
+        <td class="num">7/7<span class="pct">100%</span></td>
+        <td class="dim">+1 新增</td>
+      </tr>
+      <tr>
+        <td class="mono">M2 耕读广场</td>
+        <td><div class="bar"><i style="width:100%;background:#2e6b4f"></i></div></td>
+        <td class="num">6/6<span class="pct">100%</span></td>
+        <td class="dim">+2 新增</td>
+      </tr>
+      <tr>
+        <td class="mono">工程与体验</td>
+        <td><div class="bar"><i style="width:100%;background:#2e6b4f"></i></div></td>
+        <td class="num">6/6<span class="pct">100%</span></td>
+        <td class="dim">+2 新增</td>
+      </tr>
+      <tr>
+        <td class="mono">云端基础设施</td>
+        <td><div class="bar"><i style="width:100%;background:#2e6b4f"></i></div></td>
+        <td class="num">5/5<span class="pct">100%</span></td>
+        <td class="dim">+1 新增</td>
+      </tr></tbody>
+    </table>
+    <h3 style="font-size:14px;margin:14px 0 6px;color:#2e6b4f">基线未完成项复核（10-13 → 10-25）</h3>
+    <table><thead><tr><th>#</th><th>功能项</th><th>状态变化</th><th>依据</th></tr></thead><tbody>
+      <tr>
+        <td class="mono dim">3.12</td>
+        <td>真实微信支付</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">部分完成</span>
+            ＝
+            <span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span></td>
+        <td class="dim">orderPay / payNotify 已部署，待商户号 + 6 个环境变量 + 闸门解禁</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.13</td>
+        <td>107 种药食同源食材全量数据</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">待启动</span>
+            →
+            <span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span></td>
+        <td class="dim">示例数据已铺 107+ 条（含共港专区），但官方终版数据仍待提供</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.7</td>
+        <td>收款：一期线下 / 二期微信支付</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">部分完成</span>
+            →
+            <span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="dim">一期按「线下收款、不代收房费、不按比例抽佣」落地，二期支付接入点已预留</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.9</td>
+        <td>房源实拍素材</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">待启动</span>
+            ＝
+            <span class="tag" style="color:#8a8a8a;background:#f0f0f0">待启动</span></td>
+        <td class="dim">房源仍为本地占位图，实拍素材待提供</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.6</td>
+        <td>微信 AI 自动模式</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">需用户办理</span>
+            →
+            <span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="dim">2026-10-25 已在 mp 后台开启（微信 AI 总开关 + 自动模式），零开发接入微信 AI 生态</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.7</td>
+        <td>微信 AI 开发模式申请</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">需用户办理</span>
+            ＝
+            <span class="tag" style="color:#c0392b;background:#fbecea">需用户办理</span></td>
+        <td class="dim">微信 AI 开发模式内测资格需本人申请，代码不进正式版</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.8</td>
+        <td>AI 搜索接入 + GEO 优化</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">待启动</span>
+            →
+            <span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span></td>
+        <td class="dim">全站搜索页已上线；GEO 优化未启动</td>
+      </tr>
+      <tr>
+        <td class="mono dim">9.5</td>
+        <td>tabBar 图标</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">待启动</span>
+            →
+            <span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="dim">tabBar 图标已补齐（iconPath / selectedIconPath 五套）</td>
+      </tr>
+      <tr>
+        <td class="mono dim">9.6</td>
+        <td>GitHub push</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">受阻</span>
+            →
+            <span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="dim">git push 已打通（强制 HTTP/1.1 + 代理），代码已推至 origin main</td>
+      </tr></tbody></table>
+    <details>
+      <summary>展开 78 项全文明细（含本次复核状态）</summary>
+      <table><thead><tr><th>#</th><th>功能项</th><th>模块</th><th>基线状态</th><th>落点</th></tr></thead><tbody>
+      <tr>
+        <td class="mono dim">1.1</td>
+        <td>个人空间主页（图文简介）</td>
+        <td class="dim">M1 我的空间</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">pages/space</td>
+      </tr>
+      <tr>
+        <td class="mono dim">1.2</td>
+        <td>图文发帖（主题引导）</td>
+        <td class="dim">M1 我的空间</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">田园/耕读/劳动/健康/食安；含内容安全检查</td>
+      </tr>
+      <tr>
+        <td class="mono dim">1.3</td>
+        <td>背景音乐（上传/原创/可关/轮播）</td>
+        <td class="dim">M1 我的空间</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">gds-audio-bar 组件；真实音源待灌</td>
+      </tr>
+      <tr>
+        <td class="mono dim">1.4</td>
+        <td>点赞 / 评论 / 分享</td>
+        <td class="dim">M1 我的空间</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">全局 interact 权限点守卫</td>
+      </tr>
+      <tr>
+        <td class="mono dim">1.5</td>
+        <td>帖子挂载商品 / 院子链接</td>
+        <td class="dim">M1 我的空间</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">1.6</td>
+        <td>个人空间背景自定义</td>
+        <td class="dim">M1 我的空间</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">wx.chooseImage；图床就绪后改 wx.uploadFile</td>
+      </tr>
+      <tr>
+        <td class="mono dim">1.7</td>
+        <td>我的发帖列表</td>
+        <td class="dim">M1 我的空间</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">「我的」页内容区</td>
+      </tr>
+      <tr>
+        <td class="mono dim">2.1</td>
+        <td>达标自动入池（浏览/点赞/分享 任一≥10）</td>
+        <td class="dim">M2 耕读广场</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">口径已拍板：全量入池，非精选池</td>
+      </tr>
+      <tr>
+        <td class="mono dim">2.2</td>
+        <td>分类筛选</td>
+        <td class="dim">M2 耕读广场</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">2.3</td>
+        <td>最热 / 最新排序</td>
+        <td class="dim">M2 耕读广场</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">2.4</td>
+        <td>入池规则提示条</td>
+        <td class="dim">M2 耕读广场</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">2.5</td>
+        <td>广场审核台（上下架）</td>
+        <td class="dim">M2 耕读广场</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin/owner 可见，pages/mgmt/posts</td>
+      </tr>
+      <tr>
+        <td class="mono dim">2.6</td>
+        <td>榜单</td>
+        <td class="dim">M2 耕读广场</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">独立榜单页已上线：帖子/作者/院子三榜，热度=浏览+点赞×2+分享×3，前3名奖牌</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.1</td>
+        <td>商品列表（供港 + 药食同源分类）</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.2</td>
+        <td>商品详情（团购/单买双价、划线价）</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">3 人成团</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.3</td>
+        <td>检测报告信任背书</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">勤邦检测列表；真实报告待灌</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.4</td>
+        <td>购物车</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">cart store</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.5</td>
+        <td>下单 + 订单确认页</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.6</td>
+        <td>订单状态机 unpaid→paid→shipped→done/closed</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">全站统一口径</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.7</td>
+        <td>我的订单（客户端）</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">状态 tab + 运单展示 + 复制运单号</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.8</td>
+        <td>后台订单管理（6 状态 tab + 详情弹层）</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">pages/mgmt/orders</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.9</td>
+        <td>后台发货（7 快递 + 运单号录入）</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">发货后自动同步客户端</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.10</td>
+        <td>商品编辑/新建/上下架（后台）</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">pages/mgmt/goods-edit</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.11</td>
+        <td>待发货红点提醒（看板「去发货」）</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.12</td>
+        <td>真实微信支付</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span></td>
+        <td class="mono dim">orderPay / payNotify 已部署，待商户号 + 6 个环境变量 + 闸门解禁</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.13</td>
+        <td>107 种药食同源食材全量数据</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span><span class="dim">（基线 待启动）</span></td>
+        <td class="mono dim">示例数据已铺 107+ 条（含共港专区），但官方终版数据仍待提供</td>
+      </tr>
+      <tr>
+        <td class="mono dim">3.14</td>
+        <td>分享返利（让利×30% 钱包入账）</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">processShareRebate 端到端验证过（384 分实例）</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.1</td>
+        <td>小红书式瀑布流浏览</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">9 图/房主文案/标签/已订满标</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.2</td>
+        <td>沉浸式详情（全屏轮播 + 背景音乐）</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">pages/yard/immersive</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.3</td>
+        <td>院子赞 / 评 / 分享</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.4</td>
+        <td>在线预定（周/月/年）+ 房态校验</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">createBooking 云函数二次校验</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.5</td>
+        <td>我的预定列表</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">pages/yard/book-list</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.6</td>
+        <td>院子上架/编辑（个人资源免店铺资质）</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">pages/mgmt/yard-edit</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.7</td>
+        <td>收款：一期线下 / 二期微信支付</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span><span class="dim">（基线 部分完成）</span></td>
+        <td class="mono dim">一期按「线下收款、不代收房费、不按比例抽佣」落地，二期支付接入点已预留</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.8</td>
+        <td>发帖限管理员/会员</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">权限点已接</td>
+      </tr>
+      <tr>
+        <td class="mono dim">4.9</td>
+        <td>房源实拍素材</td>
+        <td class="dim">M4 耕读小院</td>
+        <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">待启动</span></td>
+        <td class="mono dim">房源仍为本地占位图，实拍素材待提供</td>
+      </tr>
+      <tr>
+        <td class="mono dim">5.1</td>
+        <td>四角色体系（admin/owner/member/guest）</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">8 权限点 + requireRole 守卫</td>
+      </tr>
+      <tr>
+        <td class="mono dim">5.2</td>
+        <td>演示·身份切换（一键切四角色）</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">「我的」页，mock 期演示用</td>
+      </tr>
+      <tr>
+        <td class="mono dim">5.3</td>
+        <td>内容安全（发帖/评论前置检查）</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">本地关键词兜底 + wx.checkTextSecurity 接入点</td>
+      </tr>
+      <tr>
+        <td class="mono dim">5.4</td>
+        <td>隐私协议弹窗组件</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">gds-privacy-modal + utils/privacy.js，已用于 AI 客服</td>
+      </tr>
+      <tr>
+        <td class="mono dim">5.5</td>
+        <td>全局浮动客服 FAB（可收缩侧边）</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">gds-cs-fab，客服页自动隐藏</td>
+      </tr>
+      <tr>
+        <td class="mono dim">5.6</td>
+        <td>消息中心</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">消息中心页 + 未读红点；mock /notifications 路由 + 消息 store</td>
+      </tr>
+      <tr>
+        <td class="mono dim">5.7</td>
+        <td>全局搜索</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">首页搜索框改指向；跨帖子/院子/商品聚合搜索</td>
+      </tr>
+      <tr>
+        <td class="mono dim">5.8</td>
+        <td>埋点统计</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">track 工具 + 本地持久化 store；App/点赞/发帖/搜索埋点 + 行为分析页</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.1</td>
+        <td>后台首页（按角色过滤 15 模块）</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin/owner/member</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.2</td>
+        <td>内容审核</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin/owner</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.3</td>
+        <td>院子管理</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin/owner</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.4</td>
+        <td>商品管理</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin/owner（需店铺开通）</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.5</td>
+        <td>订单管理/发货</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">owner 仅自己店铺+院子</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.6</td>
+        <td>成员管理（改角色/禁言）</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin/owner</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.7</td>
+        <td>数据看板（含待发货提醒）</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin/owner</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.8</td>
+        <td>我的内容 / 我的订单</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">member</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.9</td>
+        <td>开店申请（营业资质提交）</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">owner/member</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.10</td>
+        <td>店铺审核台</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin 独享</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.11</td>
+        <td>操作日志</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin 独享</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.12</td>
+        <td>订单导出</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">admin 独享</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.13</td>
+        <td>个人信息 + 空间背景</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">全角色</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.14</td>
+        <td>钱包流水</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">全角色</td>
+      </tr>
+      <tr>
+        <td class="mono dim">6.15</td>
+        <td>权限边界：admin 只审核/上下架，不可改用户内容</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">已按用户要求锁定</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.1</td>
+        <td>AI 客服（真·混元，CloudBase）</td>
+        <td class="dim">M7 AI 能力</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">API Key + Base URL 已配</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.2</td>
+        <td>对话记录云端留存（cs_sessions/cs_archives）</td>
+        <td class="dim">M7 AI 能力</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">csSync 云函数已部署</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.3</td>
+        <td>转人工（标记 + 企微客服 + 兜底弹层）</td>
+        <td class="dim">M7 AI 能力</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">尹志辉(首选)/岑德东(备选)，企微号待填</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.4</td>
+        <td>AI 客服隐私协议（合规）</td>
+        <td class="dim">M7 AI 能力</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim"></td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.5</td>
+        <td>订院子 SKILL 四件套（微信 AI 生态）</td>
+        <td class="dim">M7 AI 能力</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">gds-bookyard-skill 骨架完整，独立分包</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.6</td>
+        <td>微信 AI 自动模式</td>
+        <td class="dim">M7 AI 能力</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span><span class="dim">（基线 需用户办理）</span></td>
+        <td class="mono dim">2026-10-25 已在 mp 后台开启（微信 AI 总开关 + 自动模式），零开发接入微信 AI 生态</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.7</td>
+        <td>微信 AI 开发模式申请</td>
+        <td class="dim">M7 AI 能力</td>
+        <td><span class="tag" style="color:#c0392b;background:#fbecea">需用户办理</span></td>
+        <td class="mono dim">微信 AI 开发模式内测资格需本人申请，代码不进正式版</td>
+      </tr>
+      <tr>
+        <td class="mono dim">7.8</td>
+        <td>AI 搜索接入 + GEO 优化</td>
+        <td class="dim">M7 AI 能力</td>
+        <td><span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span><span class="dim">（基线 待启动）</span></td>
+        <td class="mono dim">全站搜索页已上线；GEO 优化未启动</td>
+      </tr>
+      <tr>
+        <td class="mono dim">8.1</td>
+        <td>云开发环境</td>
+        <td class="dim">云端基础设施</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">gds-miniapp-d8g2147h6dc3668fe（ap-shanghai，免费至 2027-04）</td>
+      </tr>
+      <tr>
+        <td class="mono dim">8.2</td>
+        <td>云函数 × 10 全部 Active</td>
+        <td class="dim">云端基础设施</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">createBooking/processShareRebate/exportOrders/shopApprove/csSync/orderCreate/orderPay/payNotify/orderAdmin/myData</td>
+      </tr>
+      <tr>
+        <td class="mono dim">8.3</td>
+        <td>微信支付 v3 工具库（_shared/wxpay.js）</td>
+        <td class="dim">云端基础设施</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">签名/下单/验签/AES-GCM 解密实测通过</td>
+      </tr>
+      <tr>
+        <td class="mono dim">8.4</td>
+        <td>AI 资源包</td>
+        <td class="dim">云端基础设施</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">10 亿 Token + 10 万张生图（6 个月）</td>
+      </tr>
+      <tr>
+        <td class="mono dim">8.5</td>
+        <td>AppID 已配入工程</td>
+        <td class="dim">云端基础设施</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">wx7a6801fcd5db5e95</td>
+      </tr>
+      <tr>
+        <td class="mono dim">9.1</td>
+        <td>双端构建（mp-weixin / h5）</td>
+        <td class="dim">工程与体验</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">主包约 1MB（红线 2MB）</td>
+      </tr>
+      <tr>
+        <td class="mono dim">9.2</td>
+        <td>本地占位图 ×40（田园风）</td>
+        <td class="dim">工程与体验</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">替代境外图床；正式换 CDN</td>
+      </tr>
+      <tr>
+        <td class="mono dim">9.3</td>
+        <td>H5 截图管线（playwright 9 页实拍）</td>
+        <td class="dim">工程与体验</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">scripts/shot-pages.py</td>
+      </tr>
+      <tr>
+        <td class="mono dim">9.4</td>
+        <td>界面效果总览画廊</td>
+        <td class="dim">工程与体验</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">耕读社-界面效果总览.html</td>
+      </tr>
+      <tr>
+        <td class="mono dim">9.5</td>
+        <td>tabBar 图标</td>
+        <td class="dim">工程与体验</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span><span class="dim">（基线 待启动）</span></td>
+        <td class="mono dim">tabBar 图标已补齐（iconPath / selectedIconPath 五套）</td>
+      </tr>
+      <tr>
+        <td class="mono dim">9.6</td>
+        <td>GitHub push</td>
+        <td class="dim">工程与体验</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span><span class="dim">（基线 受阻）</span></td>
+        <td class="mono dim">git push 已打通（强制 HTTP/1.1 + 代理），代码已推至 origin main</td>
+      </tr></tbody></table>
+    </details>
+    <details>
+      <summary>展开 10-13 之后新增的 10 项（不在 78 项基线内）</summary>
+      <table><thead><tr><th>#</th><th>功能项</th><th>模块</th><th>当前状态</th><th>落点</th></tr></thead><tbody>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>帖子编辑模式（改稿不重审）</td>
+        <td class="dim">M2 耕读广场</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">post-edit?postId= + PUT /posts/:id，白名单字段</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>浏览历史（按天归档，上限 100）</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">utils/history.js + pages/history/history</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>检测报告列表页</td>
+        <td class="dim">M3 健康食材</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">pages/report/report-list</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>背景音乐曲库（3 组 8 首 + 自定义 + 版权声明）</td>
+        <td class="dim">M1 我的空间</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">constants/music.js + space.vue 曲库面板</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>社区团购 / 团长制</td>
+        <td class="dim">M2 耕读广场</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">group-* 5 页 + 后台 2 页</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>UGC 内容安全审核（微信端云函数 + H5/APP 后端双通道）</td>
+        <td class="dim">M5 通用底座</td>
+        <td><span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span></td>
+        <td class="mono dim">mediaCheck 两通道已通；任务持久化、订阅消息、安全模式解密未做</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>对象存储 COS 直传（服务端只签凭证）</td>
+        <td class="dim">云端基础设施</td>
+        <td><span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span></td>
+        <td class="mono dim">链路已通，USE_UPLOAD 默认 false，未启用</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>内容审核可见性治理（pass 才对他人可见）</td>
+        <td class="dim">工程与体验</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">constants/index.js isVisibleToOthers()</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>后台占位模块提示定位（带 module key）</td>
+        <td class="dim">M6 管理后台</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">mgmt-index.vue / mine.vue</td>
+      </tr>
+      <tr>
+        <td class="mono dim">新增</td>
+        <td>模拟器基础库版本钉死（3.17.3）</td>
+        <td class="dim">工程与体验</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="mono dim">scripts/pin-lib-version.cjs 接入 build:mp-weixin</td>
+      </tr></tbody></table>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>四、上线前的真实缺口（端到端口径扣的就是这些）</h2>
+    
+      <div class="gap">
+        <div class="gap-head"><span class="gap-tag">外部资质</span><b>备案与证照（阻断上线，非开发问题）</b></div>
+        <ul><li>小程序 ICP 备案（7–20 天，最长的一根钉子）—— 当前唯一阻断项</li><li>微信支付商户号：✅ 已批且 6 个环境变量已配到云端（配置侧完成，只等备案解闸）</li><li>小程序类目选择与类目资质（选错直接被拒）</li><li>住宿相关合规：项目已定「不代收房费、不按比例抽佣」</li></ul>
+        <div class="gap-foot">影响：备案不下发，支付不能开、不能提审正式版</div>
+      </div>
+      <div class="gap">
+        <div class="gap-head"><span class="gap-tag">真实数据</span><b>业务数据仍是 mock 为主</b></div>
+        <ul><li>107 种药食同源食材的官方终版数据（现有为示例数据）</li><li>房源实拍图 / 真实 CDN 图床（现有为本地占位图）</li><li>真实背景音乐（现有为占位曲库）</li></ul>
+        <div class="gap-foot">影响：演示能跑通，提审时内容真实性可能被质疑</div>
+      </div>
+      <div class="gap">
+        <div class="gap-head"><span class="gap-tag">生产化</span><b>内容审核与对象存储尚未生产化</b></div>
+        <ul><li>审核任务现为内存 Map，进程重启即丢，需持久化</li><li>审核结果订阅消息未做</li><li>✅ 文本审核已切 msgSecCheck（2026-10-26）：云函数 msgSecCheck 已上线 + 后端 /security/text/check，并修掉前端调用不存在 API 的致命 bug</li><li>微信回调安全模式（AES 解密）未实现</li><li>USE_UPLOAD=false，图片未真正上云</li></ul>
+        <div class="gap-foot">影响：UGC 上线前必须补齐，否则风险内容无法追溯</div>
+      </div>
+      <div class="gap">
+        <div class="gap-head"><span class="gap-tag">用户办理</span><b>隐私接口声明（提审卡点，需后台操作）</b></div>
+        <ul><li>小程序后台 → 用户隐私保护指引：勾选「相册」「摄像头」并提交通过</li><li>代码侧已就绪：__usePrivacyCheck__ 已开 + ensurePrivacyAuthorize() 已接入选图/保存海报</li><li>未用到的别勾：位置、手机号、通讯录、麦克风、用户信息</li></ul>
+        <div class="gap-foot">影响：后台未声明 → 相册接口被禁用 + 提审以「未声明隐私接口」驳回</div>
+      </div>
+      <div class="gap">
+        <div class="gap-head"><span class="gap-tag">开关</span><b>待切换的环境开关</b></div>
+        <ul><li>PAY_GATE_MODE：备案期间 off → 通过后 on（✅ 已核实 off，2026-10-25）</li><li>WX_PAY_ENABLED / 商户号 6 个环境变量（✅ 已配齐，闸门是唯一防线）</li><li>USE_UPLOAD：CDN 域名就绪后 true</li><li>微信 AI 自动模式：✅ 已开启（2026-10-25，总开关 + 自动模式）</li></ul>
+        <div class="gap-foot">影响：都是改配置，代码不用动，但需要有人去点</div>
+      </div>
+  </div>
+
+  <div class="card">
+    <h2>五、发布路径</h2>
+    <div class="steps">
+      <div class="step done">
+        <div class="dot">1</div>
+        <div class="sbody"><div class="stitle">代码骨架封板</div><div class="sdesc">53 页全部有实现，占位入口已清零，主包余量 410KB</div></div>
+      </div>
+      <div class="step now">
+        <div class="dot">2</div>
+        <div class="sbody"><div class="stitle">上传体验版 0.9.13</div><div class="sdesc">已上传，需在小程序后台「设为体验版」并添加体验成员</div></div>
+      </div>
+      <div class="step done">
+        <div class="dot">3</div>
+        <div class="sbody"><div class="stitle">体验版 0.9.13 已设为体验版</div><div class="sdesc">2026-10-25 用户确认；体验成员可在微信内直接打开</div></div>
+      </div>
+      <div class="step done">
+        <div class="dot">4</div>
+        <div class="sbody"><div class="stitle">支付闸门核实为 off</div><div class="sdesc">云 API 实测 PAY_GATE_MODE=off（显式设置）；商户号已配齐，闸门是唯一防线</div></div>
+      </div>
+      <div class="step done">
+        <div class="dot">5</div>
+        <div class="sbody"><div class="stitle">微信 AI 自动模式已开</div><div class="sdesc">2026-10-25 mp 后台「微信 AI」总开关 + 自动模式均已打开，零开发接入微信 AI 生态</div></div>
+      </div>
+      <div class="step block">
+        <div class="dot">6</div>
+        <div class="sbody"><div class="stitle">ICP 备案下发</div><div class="sdesc">当前唯一阻断项，7–20 天，建议最早启动</div></div>
+      </div>
+      <div class="step block">
+        <div class="dot">7</div>
+        <div class="sbody"><div class="stitle">解闸自测</div><div class="sdesc">PAY_GATE_MODE=whitelist，用自己的 openid 跑 1 元单，确认回调 paid 到账再全量</div></div>
+      </div>
+      <div class="step block">
+        <div class="dot">8</div>
+        <div class="sbody"><div class="stitle">代码提审</div><div class="sdesc">补齐真实素材与内容审核生产化后再提，避免被打回</div></div>
+      </div>
+      <div class="step block">
+        <div class="dot">9</div>
+        <div class="sbody"><div class="stitle">发布正式版并解闸</div><div class="sdesc">先 whitelist 跑 1 元自测（回调 paid 到账），再 PAY_GATE_MODE=on 全量放开</div></div>
+      </div></div>
+  </div>
+
+  <div class="card">
+    <h2>六、风险提示（需人工复核）</h2>
+    <table><thead><tr><th>风险</th><th>说明</th><th>证据</th></tr></thead><tbody><tr><td><b>支付闸门已核实为 off（2026-10-25 云 API 实测）</b></td><td>PAY_GATE_MODE=off 为显式设置（不是未设置的默认值），备案期间安全。脚本 scripts/pay-gate.js 可随时复查。注意：白名单变量 PAY_GATE_ALLOW_OPENIDS 里已有一个测试 openid，切到 whitelist 档时该账号可真付</td><td class='mono dim'>backend/scripts/pay-gate.js（直连 SCF GetFunction）</td></tr><tr><td><b>商户号已配齐，闸门是唯一防线</b></td><td>云端已配置 MCH_ID 与 API_V3_KEY / 证书序列号 / 商户私钥 / 平台公钥 / 回调地址，不存在「商户号没配所以不会真扣款」的兜底。解闸前必须完成备案 + 1 元自测</td><td class='mono dim'>SCF 环境变量实测</td></tr><tr><td><b>占位页仍在注册列表</b></td><td>送审前建议下线 module-placeholder 或把兜底分支改为提示，避免审核以「功能未开发完备」驳回</td><td class='mono dim'>src/pages/index/index.vue goModule()</td></tr><tr><td><b>全局 mock 未切后端</b></td><td>USE_MOCK=true 时业务数据全部来自本地 mock，真机演示没问题，但提审前需确认电商域（USE_CLOUD_SHOP=true）走的是真云</td><td class='mono dim'>src/env.js</td></tr><tr><td><b>78 项基线已过期</b></td><td>团购/审核/COS/浏览记录等 10 项不在基线内，清单应扩到 88 项再对外沟通进度</td><td class='mono dim'>data.json（2026-10-13）</td></tr></tbody></table>
+  </div>
+
+  <div class="foot">数据源：gds-miniapp/dist/build/mp-weixin/app.json ｜ 78 项基线 data.json ｜ 代码实测 grep 核对<br>
+  生成脚本：gds-miniapp/scripts/gen-audit-board.py（改数据后重跑即可刷新）</div>
+</div>
+</body>
+</html>

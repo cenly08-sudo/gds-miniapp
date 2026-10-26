@@ -7,7 +7,30 @@ const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
 
-const ENV_ID = 'gds-miniapp-d8g2147h6dc3668fe'
+/**
+ * 读 backend/.env（不依赖 dotenv，也不走 shell source —— 商户私钥是多行值，
+ * `set -a; . ./.env` 那种写法会被换行打断报 command not found）
+ */
+function loadEnvFile() {
+  const p = path.join(__dirname, '..', '.env')
+  if (!fs.existsSync(p)) return
+  for (const line of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*)$/i)
+    if (!m) continue
+    let v = m[2].trim()
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1)
+    if (process.env[m[1]] === undefined) process.env[m[1]] = v
+  }
+}
+loadEnvFile()
+
+/**
+ * 环境 ID：默认取 backend/.env 的 WECHAT_CLOUD_ENV_ID。
+ * ⚠️ 这里曾经硬编码成最早那个 gds-miniapp-d8g2147h6dc3668fe（已废弃的旧环境），
+ *    现在的线上环境是 gengdushe166-...，硬编码会部署到看不到的地方。
+ *    命令行 --env=xxx 可覆盖。
+ */
+const ENV_ID = process.env.WECHAT_CLOUD_ENV_ID || 'gengdushe166-d8go6gztgb6805c4f'
 const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || 'AKIDoW4fBYjkaDdq0yjGahaFwVuLrEPNBpSz'
 const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || 'Ojuscv5FIH5h9UfeP1Sk5JOIzcBamlot'
 const REGION = 'ap-shanghai'
@@ -135,7 +158,12 @@ async function deployFn(fnName, fnDir) {
 
 async function main() {
   const fnDir = path.join(__dirname, '..', 'cloudfunctions')
-  const fns = ['processShareRebate', 'exportOrders', 'shopApprove', 'createBooking']
+  // 默认清单；命令行可指定只部署某几个：node scripts/deploy-tcb-direct.js msgSecCheck
+  const argFns = process.argv.slice(2).filter((a) => !a.startsWith('--'))
+  const fns = argFns.length
+    ? argFns
+    : ['processShareRebate', 'exportOrders', 'shopApprove', 'createBooking', 'mediaCheck', 'msgSecCheck']
+  console.log(`环境：${ENV_ID}`)
 
   const results = []
   for (const fn of fns) {

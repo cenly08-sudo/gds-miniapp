@@ -30,6 +30,7 @@
 
 <script setup>
 import { ref, watch } from 'vue'
+import { ensurePrivacyAuthorize } from '@/utils/privacy'
 
 /**
  * 分享海报生成
@@ -310,8 +311,11 @@ async function render() {
  * 授权被拒时不再只弹一句 toast —— 引导用户去设置页打开相册权限，
  * 否则用户会以为「海报生成有问题」，实际上只是没授权。
  */
-function saveToAlbum() {
+async function saveToAlbum() {
   if (!canvasEl) return
+  // saveImageToPhotosAlbum 是隐私接口（相册写入），先确认平台级授权
+  const allowed = await ensurePrivacyAuthorize()
+  if (!allowed) return
   uni.canvasToTempFilePath({
     canvas: canvasEl,
     success: (res) => {

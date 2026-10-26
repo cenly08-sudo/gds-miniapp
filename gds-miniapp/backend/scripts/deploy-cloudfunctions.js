@@ -39,7 +39,14 @@ const CF_DIR = path.join(ROOT, 'cloudfunctions')
 const DIST_DIR = path.join(ROOT, 'dist', 'cloudfunctions')
 const ENV_FILE = path.join(ROOT, '.env')
 
-const FN_LIST = ['processShareRebate', 'exportOrders', 'shopApprove', 'createBooking']
+const FN_LIST = [
+  'processShareRebate',
+  'exportOrders',
+  'shopApprove',
+  'createBooking',
+  'mediaCheck', // 图片/音频异步审核
+  'msgSecCheck', // 文本同步审核（提审硬门槛）
+]
 
 /* ---------- 工具：找最新 .env ---------- */
 function loadEnv() {

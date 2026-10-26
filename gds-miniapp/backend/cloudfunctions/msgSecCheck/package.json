@@ -1,0 +1,9 @@
+{
+  "name": "msgSecCheck",
+  "version": "1.0.0",
+  "description": "文本同步内容审核（微信 openapi security.msgSecCheck）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

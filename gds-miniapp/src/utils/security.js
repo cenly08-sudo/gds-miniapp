@@ -64,44 +64,97 @@ function mockCheckText(t) {
   return { pass: true }
 }
 
-function realCheckText(t) {
-  return new Promise((resolve) => {
-    try {
-      wx.checkTextSecurity({
-        content: t,
-        success: (res) => {
-          if (res && res.result && res.result.label === 100) {
-            // label 100 = 正常
-            resolve({ pass: true })
-          } else if (res && res.result && res.result.label === 200) {
-            resolve({ pass: false, reason: '内容含违规信息，请修改' })
-          } else if (res && res.result && res.result.label === 300) {
-            resolve({ pass: false, reason: '内容存在安全风险，请修改' })
-          } else {
-            // 未知 label 视作疑似
-            resolve({ pass: false, reason: '内容需进一步审核' })
-          }
-        },
-        fail: (err) => {
-          // 安全优先：文本机审失败一律拦截，不允许「带病发布」。
-          // 这是同步拦截点，宁可让用户重试，也不能放过未审内容。
-          // 后端发帖链路还会再跑一次服务端 msgSecCheck 兜底（见 gap1）。
-          console.error('[gds-security] checkTextSecurity 失败，拦截发布：', err)
-          resolve({ pass: false, reason: '内容安全校验服务暂时不可用，请稍后重试' })
-        },
-      })
-    } catch (e) {
-      console.error('[gds-security] checkTextSecurity 异常，拦截发布：', e)
-      resolve({ pass: false, reason: '内容安全校验服务暂时不可用，请稍后重试' })
+/**
+ * 真实文本审核（非 mock）
+ *
+ * ⚠️ 这里踩过一个致命的坑，别再踩回去：
+ *    上一版调的是 wx.checkTextSecurity —— **小程序端根本没有这个 API**。
+ *    结果真机上 typeof wx.checkTextSecurity === 'undefined' → 直接抛 TypeError
+ *    → 被 catch 当成「审核服务不可用」→ fail-closed → **任何帖子都发不出去**。
+ *    微信的文本审核只有两条路：云函数 cloud.openapi.security.msgSecCheck，
+ *    或服务端 HTTP /wxa/msg_sec_check。前端直连是不存在的。
+ *
+ * 三级链路（从上到下，能用哪个用哪个）：
+ *   1. 本地词库预筛  —— 命中直接拦，省一次网络往返，也让接口挂了时还有底线
+ *   2. 微信端云函数 msgSecCheck（不用管 access_token，微信端首选）
+ *   3. 自建后端 /security/text/check（支付宝 / APP / H5 端走这条）
+ *
+ * 降级口径（与后端 submitTextCheck 保持一致）：
+ *   - 明确违规（risky）      → 拦
+ *   - 接口报错               → 拦（提示重试，不让未审内容过）
+ *   - 未配置微信审核（skipped）→ 放行（不能因为没配审核就不让人发帖）
+ *   - 三条路全不通           → 以本地词库结论为准 + 标记 degraded 告警
+ *     （前端可被绕过，硬关卡是服务端的那道二次校验，不是这里）
+ */
+async function realCheckText(t) {
+  // ① 本地词库：命中直接拦，不必浪费一次网络请求
+  const local = mockCheckText(t)
+  if (!local.pass) return local
+
+  // ② 微信端：云函数
+  try {
+    const viaCloud = await tryCloudTextCheck(t)
+    if (viaCloud) return viaCloud
+  } catch (e) {
+    console.warn('[gds-security] 云函数文本审核异常：', e.message)
+  }
+
+  // ③ 其他端 / 云函数不可用：自建后端
+  try {
+    const r = await request({
+      url: '/security/text/check',
+      method: 'POST',
+      data: { content: t, scene: 3 },
+    })
+    if (r && typeof r.pass === 'boolean') {
+      if (r.pass) return { pass: true }
+      // error=true 是「服务不可用」，其余是「内容有问题」，提示语要分开
+      return {
+        pass: false,
+        reason: r.error
+          ? '内容安全校验服务暂时不可用，请稍后重试'
+          : `内容未通过安全审核${r.labelText ? '：' + r.labelText : ''}`,
+      }
     }
-  })
+  } catch (e) {
+    console.warn('[gds-security] 后端文本审核不可用：', e.message)
+  }
+
+  // ④ 全不通：本地词库已经过了，放行但留痕
+  console.warn('[gds-security] 文本机审全链路不可用，已按本地词库结论放行（服务端仍会二次校验）')
+  return { pass: true, degraded: true }
+}
+
+/**
+ * 云函数通道
+ * @returns {Promise<{pass, reason?}|null>} null = 不可用，交给下一级
+ */
+async function tryCloudTextCheck(t) {
+  if (typeof wx === 'undefined' || !wx.cloud) return null
+  try {
+    const { cloudCall } = await import('@/utils/cloud')
+    const r = await cloudCall('msgSecCheck', { content: t, scene: 3 })
+    const d = (r && r.data) || {}
+    if (typeof d.pass !== 'boolean') return null
+    if (d.pass) return { pass: true }
+    return {
+      pass: false,
+      reason: d.error
+        ? '内容安全校验服务暂时不可用，请稍后重试'
+        : `内容未通过安全审核${d.labelText ? '：' + d.labelText : ''}`,
+    }
+  } catch (e) {
+    // 云函数不存在 / 没权限 / 网络挂了 —— 都算「不可用」，降级到后端
+    console.warn('[gds-security] 云函数 msgSecCheck 不可用：', e.message)
+    return null
+  }
 }
 
 /**
  * 图片本地预检（同步，不做内容判违规）
  *
  * ⚠️ 为什么这里不判断「图片是否违规」：微信没有同步的图片审核接口。
- *    wx.checkTextSecurity 只审文本；图片只能走 mediaCheckAsync（异步）。
+ *    文本能同步审（云函数 msgSecCheck），图片只能走 mediaCheckAsync（异步回调）。
  *    所以本函数只做「值不值得送审」的前置过滤，真正的违规判定在
  *    submitMediaAudit() → 微信回调。
  *
