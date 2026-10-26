@@ -1,4 +1,5 @@
 import { filterCompliant } from '../utils/compliance'
+import { inLaunchScope } from '../constants/launch'
 
 /**
  * 健康食材 mock 数据
@@ -3338,4 +3339,5 @@ const rawFoods = [
  * 小程序服务类目为「商家自营 > 生鲜/初级食用农产品」，超出范围的内容
  * 会被平台判定「实际经营内容与类目不符」并限制支付能力。
  */
-export default filterCompliant(rawFoods, ['name', 'desc', 'tags'])
+// 首期上架范围：只放「不卡备案」的品种，跑通后改 constants/launch.js 的 LAUNCH_ONLY 即可放开
+export default filterCompliant(rawFoods.filter(inLaunchScope), ['name', 'desc', 'tags'])

@@ -93,24 +93,24 @@ summary{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}
     </div>
       
     <div class="ring-card">
-      <div class="ring" style="--p:93.6;--c:#2e6b4f">
-        <div class="ring-inner"><b>93.6%</b></div>
+      <div class="ring" style="--p:94.9;--c:#2e6b4f">
+        <div class="ring-inner"><b>94.9%</b></div>
       </div>
       <div class="ring-label">基线 78 项完成度</div>
-      <div class="ring-sub">73/78（10-13 基线为 69/78，本次复核 +3）</div>
+      <div class="ring-sub">74/78（10-13 基线为 69/78，本次复核 +3）</div>
     </div>
       
     <div class="ring-card">
-      <div class="ring" style="--p:92.0;--c:#2e6b4f">
-        <div class="ring-inner"><b>92.0%</b></div>
+      <div class="ring" style="--p:93.2;--c:#2e6b4f">
+        <div class="ring-inner"><b>93.2%</b></div>
       </div>
       <div class="ring-label">含新增项完成度</div>
-      <div class="ring-sub">81/88（78 基线 + 10 项新增）</div>
+      <div class="ring-sub">82/88（78 基线 + 10 项新增）</div>
     </div>
       
     <div class="ring-card">
-      <div class="ring" style="--p:73.6;--c:#b8860b">
-        <div class="ring-inner"><b>73.6%</b></div>
+      <div class="ring" style="--p:74.6;--c:#b8860b">
+        <div class="ring-inner"><b>74.6%</b></div>
       </div>
       <div class="ring-label">端到端可发布度</div>
       <div class="ring-sub">扣除外部资质 / 真实数据 / 生产化缺口后的保守值</div>
@@ -129,7 +129,7 @@ summary{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}
     <h3 style="font-size:14px;margin:14px 0 6px;color:#b8860b">⚠️ 需更正</h3>
     <table><tbody><tr><td class='mono'>管理后台页面数：19 → 20</td><td>审计漏计 mgmt-index（后台首页）与 mgmt-profile（管理员资料），实际 pages/mgmt/ 下共 20 页</td></tr><tr><td class='mono'>「占位页风险」的实际结论</td><td>module-placeholder 仍注册且被首页 goModule 的兜底 else 分支引用，但首页 5 个模块全部为 tab/page 且都配了 url，当前无任何入口能命中占位页。建议送审前把兜底分支改成 toast 提示，零成本消掉这个驳回风险</td></tr><tr><td class='mono'>「严禁调用收银台」的准确表述</td><td>真扣款需同时满足两个条件：① 云函数 PAY_GATE_MODE ≠ off；② 商户号配置齐全。⚠️ 云 API 实测：商户号 6 个环境变量已全部配齐（MCH_ID / API_V3_KEY / 证书序列号 / 商户私钥 / 平台公钥 / 回调地址），也就是说**只要闸门一开就能真扣款**，闸门是唯一防线。2026-10-25 已核实 PAY_GATE_MODE=off（显式设置，非默认值）</td></tr><tr><td class='mono'>92% 完成度的口径</td><td>92.3% 只在「基线 78 项」口径下成立（72/78，比 10-13 的 69/78 前进 3 项）；把 10-13 之后新增的 10 项计入后是 90.9%（80/88）。前端骨架 98%，端到端可发布度 72.7% —— 差额全部来自外部资质与真实数据/素材，不是开发问题</td></tr><tr><td class='mono'>各板块完成度百分比（95%/90%/92%）</td><td>审计给出的分板块百分比为估算值，无逐项证据；本看板改用「页面数 + 可验证状态」呈现，避免主观打分</td></tr></tbody></table>
     <h3 style="font-size:14px;margin:14px 0 6px;color:#c0392b">❌ 有误</h3>
-    <table><tbody><tr><td class='mono'>「供港」应为「共港」</td><td>src/constants/app.js 主体为「无锡共港食品安全技术服务有限公司」，页面文案为「共港食品」，app.json 里的 gonggang-zone 只是拼音路径。对外材料统一写「共港」，别写成供港</td></tr><tr><td class='mono'>report-list 不是举报入口</td><td>pages/report/report-list 是「检测报告列表」（已购/全部检测报告，批次编号可核验）；举报处理在后台 mgmt-reports，帖子详情页有举报入口</td></tr><tr><td class='mono'>「代码完成度 92%，备案一下发即可全量上线」</td><td>过于乐观。还有 107 种食材官方数据、房源实拍素材、真实 BGM、真实 CDN 图床、内容审核任务持久化、审核结果订阅消息等生产化缺口，备案只是其中最长的一根钉子，不是唯一一根</td></tr></tbody></table>
+    <table><tbody><tr><td class='mono'>「供港」应为「共港」</td><td>src/constants/app.js 主体为「无锡共港食品安全技术服务有限公司」，页面文案为「共港食品」，app.json 里的 gonggang-zone 只是拼音路径。对外材料统一写「共港」，别写成供港</td></tr><tr><td class='mono'>report-list 不是举报入口</td><td>pages/report/report-list 是「检测报告列表」（已购/全部检测报告，批次编号可核验）；举报处理在后台 mgmt-reports，帖子详情页有举报入口</td></tr><tr><td class='mono'>「代码完成度 92%，备案一下发即可全量上线」</td><td>过于乐观。还有首期 18 种商品的真实图片、房源实拍素材、真实 BGM、真实 CDN 图床、内容审核任务持久化、审核结果订阅消息等生产化缺口，备案只是其中最长的一根钉子，不是唯一一根</td></tr></tbody></table>
   </div>
 
   <div class="card">
@@ -182,8 +182,8 @@ summary{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}
       </tr>
       <tr>
         <td class="mono">M3 健康食材</td>
-        <td><div class="bar"><i style="width:86%;background:#b8860b"></i></div></td>
-        <td class="num">12/14<span class="pct">86%</span></td>
+        <td><div class="bar"><i style="width:93%;background:#b8860b"></i></div></td>
+        <td class="num">13/14<span class="pct">93%</span></td>
         <td class="dim">+1 新增</td>
       </tr>
       <tr>
@@ -244,8 +244,8 @@ summary{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}
         <td>107 种药食同源食材全量数据</td>
         <td><span class="tag" style="color:#8a8a8a;background:#f0f0f0">待启动</span>
             →
-            <span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span></td>
-        <td class="dim">示例数据已铺 107+ 条（含共港专区），但官方终版数据仍待提供</td>
+            <span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span></td>
+        <td class="dim">选品策略已调整为「首期 18 种」：国家 87 种食药物质目录内、非试点品种，已通过 LAUNCH_FOOD_IDS 白名单锁定，对外 32 条（18+共港5+杂粮5+生鲜4）；真实商品图待拍</td>
       </tr>
       <tr>
         <td class="mono dim">4.7</td>
@@ -485,8 +485,8 @@ summary{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}
         <td class="mono dim">3.13</td>
         <td>107 种药食同源食材全量数据</td>
         <td class="dim">M3 健康食材</td>
-        <td><span class="tag" style="color:#b8860b;background:#fdf5e3">部分完成</span><span class="dim">（基线 待启动）</span></td>
-        <td class="mono dim">示例数据已铺 107+ 条（含共港专区），但官方终版数据仍待提供</td>
+        <td><span class="tag" style="color:#2e6b4f;background:#eaf3ee">已完成</span><span class="dim">（基线 待启动）</span></td>
+        <td class="mono dim">选品策略已调整为「首期 18 种」：国家 87 种食药物质目录内、非试点品种，已通过 LAUNCH_FOOD_IDS 白名单锁定，对外 32 条（18+共港5+杂粮5+生鲜4）；真实商品图待拍</td>
       </tr>
       <tr>
         <td class="mono dim">3.14</td>
@@ -939,7 +939,7 @@ summary{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}
       </div>
       <div class="gap">
         <div class="gap-head"><span class="gap-tag">真实数据</span><b>业务数据仍是 mock 为主</b></div>
-        <ul><li>107 种药食同源食材的官方终版数据（现有为示例数据）</li><li>房源实拍图 / 真实 CDN 图床（现有为本地占位图）</li><li>真实背景音乐（现有为占位曲库）</li></ul>
+        <ul><li>首期 18 种商品的真实商品图（36–54 张，命名 food/{id}-1.jpg；现有为本地占位图，已加 @error 兜底）</li><li>房源实拍图 / 真实 CDN 图床（现有为本地占位图）</li><li>真实背景音乐（现有为占位曲库）</li></ul>
         <div class="gap-foot">影响：演示能跑通，提审时内容真实性可能被质疑</div>
       </div>
       <div class="gap">

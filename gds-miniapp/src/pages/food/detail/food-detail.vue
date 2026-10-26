@@ -3,8 +3,8 @@
     <template v-if="food">
       <!-- 轮播图 -->
       <swiper class="swiper" :indicator-dots="food.images.length > 1" indicator-active-color="#2e6b4f" :autoplay="false">
-        <swiper-item v-for="(img, i) in food.images" :key="i">
-          <image class="slide-img" :src="img" mode="aspectFill" />
+        <swiper-item v-for="(img, i) in shownImages" :key="i">
+          <image class="slide-img" :src="img" mode="aspectFill" @error="onSlideErr(i)" />
         </swiper-item>
       </swiper>
 
@@ -145,7 +145,19 @@ import { useCartStore } from '@/store/cart'
 import { requireRole } from '@/utils/auth'
 import { track } from '@/utils/track'
 import { pushHistory } from '@/utils/history'
+import { pickFallback } from '@/utils/img'
 import * as fmt from '@/utils/format'
+
+/** 轮播图加载失败兜底：按下标记录，回落到本地占位图 */
+const slideErr = ref({})
+function onSlideErr(i) {
+  slideErr.value = { ...slideErr.value, [i]: true }
+}
+const shownImages = computed(() => {
+  const f = food.value || {}
+  const list = (f.images && f.images.length) ? f.images : ['']
+  return list.map((u, i) => (slideErr.value[i] || !u ? pickFallback(`${f.id || f.name || 'gds'}-${i}`) : u))
+})
 
 const cartStore = useCartStore()
 const id = ref('')

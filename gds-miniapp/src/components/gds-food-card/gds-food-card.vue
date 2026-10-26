@@ -1,7 +1,7 @@
 <template>
   <view class="gds-food-card" @tap="$emit('open')">
     <view class="img-wrap">
-      <image class="img" :src="food.images[0]" mode="aspectFill" />
+      <image class="img" :src="cover" mode="aspectFill" @error="coverErr = true" />
       <view class="cert-badge">勤邦检测</view>
       <view v-if="food.isGroup" class="group-badge">团</view>
     </view>
@@ -31,13 +31,24 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { pickFallback } from '@/utils/img'
 
 const props = defineProps({
   food: { type: Object, required: true },
 })
 
 defineEmits(['open'])
+
+// 图片加载失败兜底：CDN 图失效时回落到本地占位图，避免出现空白块
+const coverErr = ref(false)
+watch(() => props.food && props.food.id, () => { coverErr.value = false })
+
+const cover = computed(() => {
+  const f = props.food || {}
+  if (!coverErr.value && f.images && f.images[0]) return f.images[0]
+  return pickFallback(f.id || f.name || 'gds')
+})
 
 const showPrice = computed(() =>
   props.food.isGroup && props.food.groupPrice ? props.food.groupPrice : props.food.price
