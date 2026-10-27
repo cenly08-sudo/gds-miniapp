@@ -15,7 +15,7 @@
  * ⚠️ 真实环境：评价由订单完成后买家提交，走 /foods/:id/reviews 读取云库。
  */
 
-const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
+import { MOCK_POOL } from './pool'
 const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
 const pick = (seed, offset = 0) => MOCK_POOL[(seedHash(seed) + offset) % MOCK_POOL.length]
 

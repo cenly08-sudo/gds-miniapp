@@ -8,7 +8,7 @@ import { POST_RICH, COMMENT_RICH } from './post-rich'
 import { filterCompliant } from '../utils/compliance'
 
 // 本地占位图池（随包拷贝，模拟器/真机稳定可见；正式接入后替换为自家 CDN）
-const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
+import { MOCK_POOL } from './pool'
 const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
 const img = (seed, w, h) => MOCK_POOL[seedHash(seed) % MOCK_POOL.length]
 const ava = (seed) => MOCK_POOL[(seedHash(seed) + 7) % MOCK_POOL.length]

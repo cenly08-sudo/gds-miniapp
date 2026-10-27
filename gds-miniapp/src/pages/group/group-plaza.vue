@@ -135,7 +135,7 @@ import { requireRole } from '@/utils/auth'
 import { track } from '@/utils/track'
 import { unwrap } from '@/utils/api-result'
 
-const MOCK_POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
+import { MOCK_POOL } from '@/mock/pool'
 const seedHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
 const fallbackCover = (seed) => MOCK_POOL[seedHash(seed) % MOCK_POOL.length]
 

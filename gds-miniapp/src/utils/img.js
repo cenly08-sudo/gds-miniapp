@@ -10,8 +10,8 @@
  *   <image :src="cover" @error="onErr" />
  */
 
-/** 随包占位图池（与 src/static/mock/ph-*.jpg 对应） */
-const POOL = Array.from({ length: 40 }, (_, i) => `/static/mock/ph-${String(i + 1).padStart(2, '0')}.jpg`)
+/** 随包占位图池（统一由 src/mock/pool.js 提供，别再各处复制一遍） */
+import { MOCK_POOL as POOL } from '@/mock/pool'
 
 /** 默认兜底图（不传 seed 时用） */
 export const FALLBACK_IMG = POOL[0]
