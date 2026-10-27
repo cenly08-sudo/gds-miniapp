@@ -206,9 +206,15 @@ const mock = read('src/mock/index.js')
 })
 
 // 列表页：下拉刷新必须在 pages.json 里开，否则手势无反应
+// 注意：后台已迁入分包 pages/mgmt，路径是相对分包的短路径
 const pj = read('src/pages.json')
-const goodsPage = pj.match(/"path":\s*"pages\/mgmt\/goods\/mgmt-goods"[\s\S]{0,220}/)
+const goodsPage = pj.match(/"path":\s*"goods\/mgmt-goods"[\s\S]{0,200}/)
 ok('商品管理页开启下拉刷新', !!goodsPage && /enablePullDownRefresh":\s*true/.test(goodsPage[0]))
+
+// 分包结构：后台 20 页整体在主包之外
+ok('后台页已迁入分包', /"root":\s*"pages\/mgmt"/.test(pj))
+ok('分包前预下载已配置', /"preloadRule"/.test(pj) && /"packages":\s*\["mgmt"\]/.test(pj))
+ok('主包 pages 不再含 mgmt 页', !/"path":\s*"pages\/mgmt\//.test(pj))
 
 const goodsVue = read('src/pages/mgmt/goods/mgmt-goods.vue')
 ok('列表页收尾 stopPullDownRefresh', /uni\.stopPullDownRefresh\(\)/.test(goodsVue))

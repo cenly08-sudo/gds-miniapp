@@ -195,125 +195,6 @@
       }
     },
     {
-      "path": "pages/mgmt/index/mgmt-index",
-      "style": {
-        "navigationBarTitleText": "管理后台"
-      }
-    },
-    {
-      "path": "pages/mgmt/posts/mgmt-posts",
-      "style": {
-        "navigationBarTitleText": "内容管理"
-      }
-    },
-    {
-      "path": "pages/mgmt/yards/mgmt-yards",
-      "style": {
-        "navigationBarTitleText": "院子管理"
-      }
-    },
-    {
-      "path": "pages/mgmt/orders/mgmt-orders",
-      "style": {
-        "navigationBarTitleText": "订单管理",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/mgmt/goods-edit/mgmt-goods-edit",
-      "style": {
-        "navigationBarTitleText": "编辑商品",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/mgmt/goods/mgmt-goods",
-      "style": {
-        "navigationBarTitleText": "商品管理",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/mgmt/members/mgmt-members",
-      "style": {
-        "navigationBarTitleText": "成员管理"
-      }
-    },
-    {
-      "path": "pages/mgmt/dashboard/mgmt-dashboard",
-      "style": {
-        "navigationBarTitleText": "数据看板"
-      }
-    },
-    {
-      "path": "pages/mgmt/users/mgmt-users",
-      "style": {
-        "navigationBarTitleText": "用户管理"
-      }
-    },
-    {
-      "path": "pages/mgmt/settings/mgmt-settings",
-      "style": {
-        "navigationBarTitleText": "系统设置"
-      }
-    },
-    {
-      "path": "pages/mgmt/profile/mgmt-profile",
-      "style": {
-        "navigationBarTitleText": "个人信息"
-      }
-    },
-    {
-      "path": "pages/mgmt/wallet-detail/mgmt-wallet-detail",
-      "style": {
-        "navigationBarTitleText": "钱包流水"
-      }
-    },
-    {
-      "path": "pages/mgmt/shop-apply/mgmt-shop-apply",
-      "style": {
-        "navigationBarTitleText": "店铺资质申请"
-      }
-    },
-    {
-      "path": "pages/mgmt/shops/mgmt-shops",
-      "style": {
-        "navigationBarTitleText": "店铺申请审核"
-      }
-    },
-    {
-      "path": "pages/mgmt/yard-edit/mgmt-yard-edit",
-      "style": {
-        "navigationBarTitleText": "上架院子"
-      }
-    },
-    {
-      "path": "pages/mgmt/logs/mgmt-logs",
-      "style": {
-        "navigationBarTitleText": "操作日志"
-      }
-    },
-    {
-      "path": "pages/mgmt/reports/mgmt-reports",
-      "style": {
-        "navigationBarTitleText": "举报管理"
-      }
-    },
-    {
-      "path": "pages/mgmt/group-leaders/mgmt-group-leaders",
-      "style": {
-        "navigationBarTitleText": "团长审核",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
-      "path": "pages/mgmt/groups/mgmt-groups",
-      "style": {
-        "navigationBarTitleText": "团购管理",
-        "enablePullDownRefresh": true
-      }
-    },
-    {
       "path": "pages/ai/chat/ai-chat",
       "style": {
         "navigationBarTitleText": "耕读 AI 助手"
@@ -337,14 +218,147 @@
       "style": {
         "navigationBarTitleText": "搜索"
       }
-    },
+    }
+  ],
+  "subPackages": [
     {
-      "path": "pages/mgmt/analytics/mgmt-analytics",
+      "root": "pages/mgmt",
+      "name": "mgmt",
+      "pages": [
+      {
+      "path": "index/mgmt-index",
+      "style": {
+        "navigationBarTitleText": "管理后台"
+      }
+    },
+      {
+      "path": "posts/mgmt-posts",
+      "style": {
+        "navigationBarTitleText": "内容管理"
+      }
+    },
+      {
+      "path": "yards/mgmt-yards",
+      "style": {
+        "navigationBarTitleText": "院子管理"
+      }
+    },
+      {
+      "path": "orders/mgmt-orders",
+      "style": {
+        "navigationBarTitleText": "订单管理",
+        "enablePullDownRefresh": true
+      }
+    },
+      {
+      "path": "goods-edit/mgmt-goods-edit",
+      "style": {
+        "navigationBarTitleText": "编辑商品",
+        "navigationStyle": "custom"
+      }
+    },
+      {
+      "path": "goods/mgmt-goods",
+      "style": {
+        "navigationBarTitleText": "商品管理",
+        "enablePullDownRefresh": true
+      }
+    },
+      {
+      "path": "members/mgmt-members",
+      "style": {
+        "navigationBarTitleText": "成员管理"
+      }
+    },
+      {
+      "path": "dashboard/mgmt-dashboard",
+      "style": {
+        "navigationBarTitleText": "数据看板"
+      }
+    },
+      {
+      "path": "users/mgmt-users",
+      "style": {
+        "navigationBarTitleText": "用户管理"
+      }
+    },
+      {
+      "path": "settings/mgmt-settings",
+      "style": {
+        "navigationBarTitleText": "系统设置"
+      }
+    },
+      {
+      "path": "profile/mgmt-profile",
+      "style": {
+        "navigationBarTitleText": "个人信息"
+      }
+    },
+      {
+      "path": "wallet-detail/mgmt-wallet-detail",
+      "style": {
+        "navigationBarTitleText": "钱包流水"
+      }
+    },
+      {
+      "path": "shop-apply/mgmt-shop-apply",
+      "style": {
+        "navigationBarTitleText": "店铺资质申请"
+      }
+    },
+      {
+      "path": "shops/mgmt-shops",
+      "style": {
+        "navigationBarTitleText": "店铺申请审核"
+      }
+    },
+      {
+      "path": "yard-edit/mgmt-yard-edit",
+      "style": {
+        "navigationBarTitleText": "上架院子"
+      }
+    },
+      {
+      "path": "logs/mgmt-logs",
+      "style": {
+        "navigationBarTitleText": "操作日志"
+      }
+    },
+      {
+      "path": "reports/mgmt-reports",
+      "style": {
+        "navigationBarTitleText": "举报管理"
+      }
+    },
+      {
+      "path": "group-leaders/mgmt-group-leaders",
+      "style": {
+        "navigationBarTitleText": "团长审核",
+        "enablePullDownRefresh": true
+      }
+    },
+      {
+      "path": "groups/mgmt-groups",
+      "style": {
+        "navigationBarTitleText": "团购管理",
+        "enablePullDownRefresh": true
+      }
+    },
+      {
+      "path": "analytics/mgmt-analytics",
       "style": {
         "navigationBarTitleText": "行为分析"
       }
     }
+      ]
+    }
   ],
+  "preloadRule": {
+    "pages/mine/mine": {
+      "network": "all",
+      "packages": ["mgmt"]
+    }
+  },
   "tabBar": {
     "color": "#9a9a9a",
     "selectedColor": "#2e6b4f",
