@@ -40,7 +40,7 @@ const loading = ref(false)
 async function load() {
   loading.value = true
   try {
-    list.value = await (await import('@/api/mgmt')).getMgmtYards({ scope: isAdmin.value ? 'all' : 'self' })
+    list.value = await (await import('@/pages/mgmt/api')).getMgmtYards({ scope: isAdmin.value ? 'all' : 'self' })
   } catch (e) {
     uni.showToast({ title: '加载失败', icon: 'none' })
   } finally {
@@ -50,7 +50,7 @@ async function load() {
 
 async function toggle(y) {
   try {
-    const { toggleShelfYard } = await import('@/api/mgmt')
+    const { toggleShelfYard } = await import('@/pages/mgmt/api')
     await toggleShelfYard(y.id)
     uni.showToast({ title: y.onShelf !== false ? '已下架' : '已上架', icon: 'none' })
     load()

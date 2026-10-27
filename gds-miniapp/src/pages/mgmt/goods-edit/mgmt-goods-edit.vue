@@ -125,7 +125,7 @@
 <script setup>
 import { ref, computed, reactive } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { getMgmtGood, createMgmtGood, updateMgmtGood } from '@/api/mgmt'
+import { getMgmtGood, createMgmtGood, updateMgmtGood } from '@/pages/mgmt/api'
 import { FOOD_CATEGORIES } from '@/constants'
 import { checkText } from '@/utils/security'
 import { pickImages, uploadImages } from '@/utils/upload'

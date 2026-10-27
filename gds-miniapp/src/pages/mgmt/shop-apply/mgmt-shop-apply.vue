@@ -115,7 +115,7 @@ async function submit() {
   submitting.value = true
   try {
     // mock：直接调 api 提交；真实环境走云函数
-    const { submitShopApply } = await import('@/api/mgmt')
+    const { submitShopApply } = await import('@/pages/mgmt/api')
     await submitShopApply(form.value)
     // 同步 store
     userStore.userInfo.shopStatus = 'pending'

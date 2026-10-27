@@ -194,7 +194,7 @@ ok('claim 认领目标经有效性校验', /认领目标不是有效店主/.test
 ok('cloud-main 入口拒绝匿名', /if\s*\(!openid\)[\s\S]{0,80}401/.test(ga))
 ok('guest 角色被拦', /op\.role\s*===\s*'guest'/.test(ga))
 
-const mg = read('src/api/mgmt.js')
+const mg = read('src/pages/mgmt/api.js')
 ;['getMgmtGoods', 'getMgmtGood', 'createMgmtGood', 'updateMgmtGood', 'toggleShelf', 'removeMgmtGood', 'claimMgmtGoods'].forEach(
   (fn) => ok(`mgmt.js 导出 ${fn}`, new RegExp(`export (async function|const|function) ${fn}\\b`).test(mg))
 )

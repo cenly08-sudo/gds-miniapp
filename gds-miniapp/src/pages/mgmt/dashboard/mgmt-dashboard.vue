@@ -81,7 +81,7 @@ import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import request from '@/utils/request'
 import { useUserStore } from '@/store/user'
-import { exportOrders } from '@/api/mgmt'
+import { exportOrders } from '@/pages/mgmt/api'
 
 const userStore = useUserStore()
 const isAdmin = computed(() => userStore.isAdmin)

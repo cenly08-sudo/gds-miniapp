@@ -1,3 +1,17 @@
+/**
+ * 后台（分包）专用 API
+ *
+ * ⚠️ 这个文件曾经放在 src/api/mgmt.js，被微信「代码质量」判为
+ *    「主包内不应存在主包未使用的 JS 文件」——因为它只被 pages/mgmt 下的
+ *    分包页面引用，主包一行都没用到，却跟着主包一起下载。
+ *
+ *    搬到分包范围内（src/pages/mgmt/）后，它被编译进 mgmt 分包，
+ *    普通用户不点「管理后台」就永远不会下载这 4KB。
+ *
+ *    所以**不要**再把它挪回 src/api/ —— 除非主包也开始用它。
+ *    依赖方向是单向的：分包可以 require 主包（utils / env / constants），
+ *    主包不能 require 分包。这里只 import 主包的东西，方向正确。
+ */
 import request from '@/utils/request'
 import { USE_MOCK, USE_CLOUD_SHOP } from '@/env'
 import { cloudQuery, hasCloud } from '@/utils/cloud-query'

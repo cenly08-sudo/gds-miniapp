@@ -109,7 +109,7 @@ import { onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { FOOD_CATEGORIES } from '@/constants'
 import { pickFallback } from '@/utils/img'
-import { getMgmtGoods, toggleShelf as toggleShelfApi, removeMgmtGood, calcGoodsStats, claimMgmtGoods } from '@/api/mgmt'
+import { getMgmtGoods, toggleShelf as toggleShelfApi, removeMgmtGood, calcGoodsStats, claimMgmtGoods } from '@/pages/mgmt/api'
 
 const STOCK_WARN_LINE = 10
 

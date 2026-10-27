@@ -155,7 +155,7 @@
 import { ref, computed } from 'vue'
 import { onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import { ORDER_STATUS } from '@/constants'
-import { getMgmtOrders, shipMgmtOrder, confirmReceiveMgmtOrder, closeMgmtOrder, exportOrders } from '@/api/mgmt'
+import { getMgmtOrders, shipMgmtOrder, confirmReceiveMgmtOrder, closeMgmtOrder, exportOrders } from '@/pages/mgmt/api'
 import { useUserStore } from '@/store/user'
 
 const orderStatus = ORDER_STATUS
