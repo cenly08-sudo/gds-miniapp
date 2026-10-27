@@ -37,6 +37,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { checkText } from '@/utils/security'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -45,7 +46,8 @@ const props = defineProps({
 const emit = defineEmits(['close', 'submit'])
 
 const text = ref('')
-const canSend = computed(() => text.value.trim().length > 0)
+const submitting = ref(false)
+const canSend = computed(() => text.value.trim().length > 0 && !submitting.value)
 
 // 打开时清空输入
 watch(
@@ -55,11 +57,23 @@ watch(
   }
 )
 
-function submit() {
+async function submit() {
   const content = text.value.trim()
   if (!content) return
-  emit('submit', content)
-  text.value = ''
+  if (submitting.value) return
+  submitting.value = true
+  try {
+    // 内容安全校验（提审前必接：UGC 公开文本一律先审后发）
+    const sec = await checkText(content)
+    if (!sec.pass) {
+      uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
+      return
+    }
+    emit('submit', content)
+    text.value = ''
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 

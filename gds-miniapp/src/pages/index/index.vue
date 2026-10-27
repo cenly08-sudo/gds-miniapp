@@ -70,7 +70,7 @@
       <scroll-view scroll-x class="hscroll" :show-scrollbar="false">
         <view class="hscroll-inner">
           <view v-for="f in foods" :key="f.id" class="food-card" @tap="goFoodDetail(f)">
-            <image class="f-img" :src="f.images[0]" mode="aspectFill" />
+            <image class="f-img" :src="(f.images && f.images[0]) || ''" mode="aspectFill" />
             <text class="f-name gds-clamp-2">{{ f.name }}</text>
             <view class="f-meta">
               <text class="f-price">¥{{ $fmt.formatPrice(f.price) }}</text>
@@ -181,9 +181,10 @@ function goModule(m) {
   } else if (m.type === 'page') {
     uni.navigateTo({ url: m.url })
   } else {
-    uni.navigateTo({
-      url: `/pages/module-placeholder/module-placeholder?module=${m.key}&name=${encodeURIComponent(m.name)}`,
-    })
+    // 未配置 url 的模块：不再跳占位页（占位页会让审核认为「功能未开发完备」），
+    // 直接提示并打日志，方便定位是哪个模块漏配。
+    console.warn('[gds] 首页模块未配置跳转 url:', m.key)
+    uni.showToast({ title: `${m.name} 即将上线`, icon: 'none' })
   }
 }
 

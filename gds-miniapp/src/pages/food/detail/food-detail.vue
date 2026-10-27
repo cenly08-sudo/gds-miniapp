@@ -256,7 +256,7 @@ function onAddCart(payload) {
     foodId: food.value.id,
     skuId: payload.skuId,
     name: food.value.name,
-    image: food.value.images[0],
+    image: (food.value.images && food.value.images[0]) || '',
     skuName: payload.skuName,
     price: payload.price,
     qty: payload.qty,

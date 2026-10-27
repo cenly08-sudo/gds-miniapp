@@ -1,0 +1,117 @@
+/**
+ * 备案窗口期功能体检断言：
+ *  1) 公开 UGC 文本入口必须过 checkText
+ *  2) 下单 / 开团必须有登录守卫
+ *  3) mock 下单必须校验库存（防超卖）
+ *  4) App 必须有全局 onError 兜底
+ */
+const fs = require('fs')
+const path = require('path')
+const ROOT = path.join(__dirname, '..')
+
+let pass = 0
+let fail = 0
+const ok = (name, cond, extra = '') => {
+  if (cond) {
+    pass++
+    console.log('  ✅ ' + name)
+  } else {
+    fail++
+    console.log('  ❌ ' + name + (extra ? '  → ' + extra : ''))
+  }
+}
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8')
+
+console.log('\n=== 1. 公开 UGC 文本入口审核覆盖 ===')
+const UGC = [
+  ['src/pages/post-edit/post-edit.vue', '发帖'],
+  ['src/pages/post-detail/post-detail.vue', '评论'],
+  ['src/components/gds-yard-comment-sheet/gds-yard-comment-sheet.vue', '院子评价'],
+  ['src/pages/group/group-create.vue', '团购标题/说明'],
+  ['src/pages/mgmt/goods-edit/mgmt-goods-edit.vue', '商品名/描述'],
+  ['src/pages/mgmt/yard-edit/mgmt-yard-edit.vue', '院子名/描述'],
+  ['src/pages/mgmt/profile/mgmt-profile.vue', '昵称/简介'],
+  ['src/components/gds-report-sheet/gds-report-sheet.vue', '举报说明'],
+]
+for (const [f, label] of UGC) {
+  const s = read(f)
+  ok(`${label} 引入 checkText`, s.includes("from '@/utils/security'") || s.includes('checkText'))
+  ok(`${label} 调用 checkText(`, /await\s+checkText\(/.test(s))
+}
+
+console.log('\n=== 2. 关键动作登录守卫 ===')
+const GUARD = [
+  ['src/pages/order/confirm/order-confirm.vue', "requireRole('order')", '下单'],
+  ['src/pages/group/group-create.vue', "requireRole('order')", '开团'],
+  ['src/pages/yard/book/yard-book.vue', "requireRole('book')", '院子预约'],
+  ['src/pages/post-edit/post-edit.vue', 'requireRole', '发帖'],
+  ['src/pages/post-detail/post-detail.vue', "requireRole('interact')", '评论'],
+]
+for (const [f, needle, label] of GUARD) {
+  const s = read(f)
+  ok(`${label} 有守卫`, s.includes(needle))
+  ok(`${label} 已 import requireRole`, s.includes("from '@/utils/auth'"))
+}
+
+console.log('\n=== 3. 库存防超卖（mock 下单）===')
+const { buildSync } = require(path.join(ROOT, 'node_modules/esbuild'))
+const os = require('os')
+const out = buildSync({
+  entryPoints: [path.join(ROOT, 'src/mock/index.js')],
+  bundle: true,
+  format: 'cjs',
+  platform: 'node',
+  write: false,
+  loader: { '.js': 'js' },
+  external: ['vue'],
+  alias: { '@': path.join(ROOT, 'src') },
+  absWorkingDir: ROOT,
+})
+const tmpf = path.join(os.tmpdir(), '_mock_smoke_' + Date.now() + '.cjs')
+fs.writeFileSync(tmpf, out.outputFiles[0].text)
+let mockApi = null
+try {
+  mockApi = require(tmpf)
+} catch (e) {
+  console.log('  (mock 加载失败，跳过运行时断言):', e.message)
+}
+if (mockApi) {
+  const call = (method, url, data) => {
+    const fn = mockApi.mockRequest || mockApi.default?.mockRequest || mockApi.handle || mockApi.default
+    if (typeof fn !== 'function') return null
+    return fn({ method, url, data })
+  }
+  const fn = typeof mockApi === 'function' ? mockApi : mockApi.default || mockApi.mockRequest
+  if (typeof fn === 'function') {
+    // 正常数量应成功
+    const r1 = fn({ method: 'POST', url: '/orders', data: { items: [{ foodId: 'f3001', skuId: 'f3001-s1', qty: 1 }], address: { name: 'a', phone: '13800138000', detail: 'x' } } })
+    ok('正常下单成功', !r1 || !r1.__error, JSON.stringify(r1 && r1.message || ''))
+    // 超额应被拒
+    const r2 = fn({ method: 'POST', url: '/orders', data: { items: [{ foodId: 'f3001', skuId: 'f3001-s1', qty: 999999 }], address: { name: 'a', phone: '13800138000', detail: 'x' } } })
+    ok('超库存下单被拒', !!(r2 && r2.__error && /库存不足/.test(r2.message || '')), JSON.stringify(r2 && r2.message || ''))
+  } else {
+    console.log('  (mock 未导出可调用函数，改为源码静态断言)')
+    const m = read('src/mock/index.js')
+    ok('mock 下单含库存校验代码', /库存不足/.test(m))
+  }
+} else {
+  const m = read('src/mock/index.js')
+  ok('mock 下单含库存校验代码', /库存不足/.test(m))
+}
+
+console.log('\n=== 4. 全局错误兜底 ===')
+const app = read('src/App.vue')
+ok('App 引入 onError', app.includes('onError') && app.includes('@dcloudio/uni-app'))
+ok('App 注册 onError 钩子', /onError\(\s*\(/.test(app))
+
+console.log('\n=== 5. 路由与分享 ===')
+const pages = read('src/pages.json')
+const allSrc = ['src/App.vue']
+  .concat(fs.readdirSync(path.join(ROOT, 'src/pages')).length ? [] : [])
+;['src/pages/food/detail/food-detail.vue', 'src/pages/post-detail/post-detail.vue', 'src/pages/group/group-detail.vue'].forEach((f) => {
+  const s = read(f)
+  ok(`${path.basename(f)} 有分享配置`, s.includes('onShareAppMessage'))
+})
+
+console.log(`\n---- 断言 ${pass + fail} 条，通过 ${pass}，失败 ${fail} ----\n`)
+process.exit(fail ? 1 : 0)

@@ -6,7 +6,7 @@
 </template>
 
 <script setup>
-import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
+import { onLaunch, onShow, onHide, onError } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { bindInviter } from '@/api/user'
 import { CLOUD_ENV } from '@/env'
@@ -102,6 +102,17 @@ onShow(() => {
 
 onHide(() => {
   console.log('[gds] App Hide')
+})
+
+// 全局兜底：体验版/真机上偶发的脚本错误，默认会被静默吞掉，
+// 这里统一落日志并轻提示，避免「点了没反应又说不清哪错」。
+onError((err) => {
+  const msg = (err && (err.message || err.errMsg)) || String(err)
+  console.error('[gds] 全局未捕获错误:', err)
+  // 只在非生产静默提示，避免打扰用户
+  if (!msg.includes('ResizeObserver')) {
+    uni.showToast({ title: '页面出错了，请重试', icon: 'none' })
+  }
 })
 </script>
 

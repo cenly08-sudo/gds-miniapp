@@ -94,12 +94,6 @@
       }
     },
     {
-      "path": "pages/module-placeholder/module-placeholder",
-      "style": {
-        "navigationBarTitleText": "模块"
-      }
-    },
-    {
       "path": "pages/food/index/food-index",
       "style": {
         "navigationBarTitleText": "健康食材",

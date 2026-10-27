@@ -204,6 +204,7 @@ const draftTip = ref('')
 const editingDraftId = ref('') // 正在编辑的草稿箱条目 id
 /** 正在编辑的已发布帖子 id（后台「编辑」进来时带上 ?postId=） */
 const editingPostId = ref('')
+const publishing = ref(false)
 const isEditMode = computed(() => !!editingPostId.value)
 let goodsPool = []
 let yardsPool = []
@@ -377,64 +378,70 @@ function saveDraft() {
 }
 
 async function publish() {
+  if (publishing.value) return
   if (!canPublish.value) {
     uni.showToast({ title: '写点内容再发布吧', icon: 'none' })
     return
   }
-  if (musicSource.value === 'upload' && form.audio && !copyrightPromise.value) {
-    uni.showToast({ title: '上传音乐需先勾选版权承诺', icon: 'none' })
-    return
-  }
-  // 内容安全校验（提审前必接）
-  const sec = await checkText(`${form.title}\n${form.content}`)
-  if (!sec.pass) {
-    uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
-    return
-  }
-  uni.showLoading({ title: isEditMode.value ? '保存中…' : '发布中…', mask: true })
-  const payload = {
-    title: form.title.trim(),
-    content: form.content.trim(),
-    images: form.images,
-    topicKey: form.topicKey,
-    audio: form.audio,
-    linkedGoods: form.linkedGoods,
-    linkedYard: form.linkedYard,
-  }
+  publishing.value = true
   try {
-    const post = await updateOrCreate(payload)
-    uni.hideLoading()
-    const needAudit = post.auditStatus && post.auditStatus !== 'pass'
-    if (isEditMode.value) {
-      uni.showToast({
-        title: needAudit ? '已保存，媒体复审中' : '已保存',
-        icon: needAudit ? 'none' : 'success',
-      })
-      track('post_edit_save', { id: editingPostId.value })
-      setTimeout(() => uni.navigateBack(), 800)
+    if (musicSource.value === 'upload' && form.audio && !copyrightPromise.value) {
+      uni.showToast({ title: '上传音乐需先勾选版权承诺', icon: 'none' })
       return
     }
-    clearDraft()
-    // 发布成功后从草稿箱移除该条目
-    if (editingDraftId.value) {
-      removeDraftFromBox(editingDraftId.value)
-      editingDraftId.value = ''
+    // 内容安全校验（提审前必接）
+    const sec = await checkText(`${form.title}\n${form.content}`)
+    if (!sec.pass) {
+      uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
+      return
     }
-    // 媒体送审：故意不 await —— 图片/音频是异步审核（微信 30 分钟内回调），
-    // 让用户卡在 loading 上等结果是最常见的错法。
-    // auditPost 内部已做全链路兜底，最差也只是转人工，不会让发布失败。
-    auditPost(post)
-    uni.showToast({
-      title: needAudit ? '已发布，图片审核中' : '发布成功',
-      icon: needAudit ? 'none' : 'success',
-    })
-    track('post_publish', { topicKey: form.topicKey })
-    setTimeout(() => {
-      uni.redirectTo({ url: `/pages/post-detail/post-detail?id=${post.id}` })
-    }, 800)
-  } catch (e) {
-    uni.hideLoading()
-    uni.showToast({ title: e.message || (isEditMode.value ? '保存失败' : '发布失败'), icon: 'none' })
+    uni.showLoading({ title: isEditMode.value ? '保存中…' : '发布中…', mask: true })
+    const payload = {
+      title: form.title.trim(),
+      content: form.content.trim(),
+      images: form.images,
+      topicKey: form.topicKey,
+      audio: form.audio,
+      linkedGoods: form.linkedGoods,
+      linkedYard: form.linkedYard,
+    }
+    try {
+      const post = await updateOrCreate(payload)
+      uni.hideLoading()
+      const needAudit = post.auditStatus && post.auditStatus !== 'pass'
+      if (isEditMode.value) {
+        uni.showToast({
+          title: needAudit ? '已保存，媒体复审中' : '已保存',
+          icon: needAudit ? 'none' : 'success',
+        })
+        track('post_edit_save', { id: editingPostId.value })
+        setTimeout(() => uni.navigateBack(), 800)
+        return
+      }
+      clearDraft()
+      // 发布成功后从草稿箱移除该条目
+      if (editingDraftId.value) {
+        removeDraftFromBox(editingDraftId.value)
+        editingDraftId.value = ''
+      }
+      // 媒体送审：故意不 await —— 图片/音频是异步审核（微信 30 分钟内回调），
+      // 让用户卡在 loading 上等结果是最常见的错法。
+      // auditPost 内部已做全链路兜底，最差也只是转人工，不会让发布失败。
+      auditPost(post)
+      uni.showToast({
+        title: needAudit ? '已发布，图片审核中' : '发布成功',
+        icon: needAudit ? 'none' : 'success',
+      })
+      track('post_publish', { topicKey: form.topicKey })
+      setTimeout(() => {
+        uni.redirectTo({ url: `/pages/post-detail/post-detail?id=${post.id}` })
+      }, 800)
+    } catch (e) {
+      uni.hideLoading()
+      uni.showToast({ title: e.message || (isEditMode.value ? '保存失败' : '发布失败'), icon: 'none' })
+    }
+  } finally {
+    publishing.value = false
   }
 }
 

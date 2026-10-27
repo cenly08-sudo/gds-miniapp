@@ -45,7 +45,7 @@
           <image
             v-else
             class="single-img"
-            :src="post.images[0]"
+            :src="(post.images && post.images[0]) || ''"
             mode="widthFix"
             @tap="previewImage(0)"
           />

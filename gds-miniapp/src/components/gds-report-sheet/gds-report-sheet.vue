@@ -40,6 +40,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { REPORT_REASONS, REPORT_TARGET_TYPES } from '@/constants'
+import { checkText } from '@/utils/security'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -53,6 +54,7 @@ const emit = defineEmits(['update:modelValue', 'submit', 'cancel'])
 const reasons = REPORT_REASONS
 const reason = ref('')
 const detail = ref('')
+const submitting = ref(false)
 
 const typeLabel = computed(() => {
   if (props.targetType === REPORT_TARGET_TYPES.POST) return '帖子'
@@ -77,8 +79,21 @@ function close() {
   emit('cancel')
 }
 
-function onSubmit() {
-  if (!reason.value) return
+async function onSubmit() {
+  if (!reason.value || submitting.value) return
+  submitting.value = true
+  try {
+    // 举报补充说明同样过一道文本审核（防滥用刷接口）
+    if (detail.value.trim()) {
+      const sec = await checkText(detail.value)
+      if (!sec.pass) {
+        uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
+        return
+      }
+    }
+  } finally {
+    submitting.value = false
+  }
   emit('submit', {
     targetType: props.targetType,
     targetId: props.targetId,

@@ -669,7 +669,7 @@ const routes = [
         return {
           foodId: it.foodId,
           name: f ? f.name : '商品',
-          image: f ? f.images[0] || '' : '',
+          image: f ? (f.images && f.images[0]) || '' : '',
           skuId: it.skuId || '',
           skuName: sku ? sku.name : '',
           price,
@@ -683,6 +683,22 @@ const routes = [
       // 整单累计分享奖励（邀请者实际到账金额）
       const totalShareRebate = items.reduce((s, it) => s + (it.shareRebate || 0), 0)
       if (!items.length) return { __error: true, code: 400, message: '订单中没有商品' }
+
+      // 库存校验（防超卖）：同一 SKU 数量累加后不得超过库存
+      const qtyBySku = {}
+      data.items.forEach((it, i) => {
+        const k = `${it.foodId}::${it.skuId || ''}`
+        qtyBySku[k] = (qtyBySku[k] || 0) + Math.max(1, Number(it.qty) || 1)
+      })
+      for (const [k, qty] of Object.entries(qtyBySku)) {
+        const [foodId, skuId] = k.split('::')
+        const f = foods.find((x) => x.id === foodId)
+        const sku = f && (f.skus || []).find((s) => s.id === skuId)
+        const stock = sku ? Number(sku.stock) || 0 : f ? Number(f.stock) || 0 : 0
+        if (stock > 0 && qty > stock) {
+          return { __error: true, code: 400, message: `${f ? f.name : '商品'} 库存不足（仅剩 ${stock}）` }
+        }
+      }
 
       // 订单 owner：取本单第一件商品的创建人作为店铺主
       const firstFood = foods.find((x) => x.id === data.items[0].foodId)

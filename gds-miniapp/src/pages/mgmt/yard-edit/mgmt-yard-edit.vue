@@ -78,6 +78,7 @@ import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import request from '@/utils/request'
 import { pickImages, uploadSingle } from '@/api/upload'
+import { checkText } from '@/utils/security'
 
 const isEdit = ref(false)
 const id = ref('')
@@ -163,6 +164,12 @@ async function save() {
   if (!canSubmit.value || saving.value) return
   saving.value = true
   try {
+    // 内容安全校验：院子名/描述公开展示
+    const sec = await checkText(`${form.value.name || ''}\n${form.value.desc || ''}\n${form.value.intro || ''}`)
+    if (!sec.pass) {
+      uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
+      return
+    }
     if (isEdit.value) {
       await request({ url: `/mgmt/yards/${id.value}`, method: 'PUT', data: form.value })
     } else {

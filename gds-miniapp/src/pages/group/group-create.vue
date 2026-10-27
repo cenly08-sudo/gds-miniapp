@@ -183,8 +183,11 @@ import { bootstrap, listPickups, createGroup, candidateFoods } from '@/api/group
 import { yuanToFen } from '@/utils/format'
 import { DEFAULT_COMMISSION_RATE, DEFAULT_GROUP_DAYS } from '@/constants/group'
 import { unwrap } from '@/utils/api-result'
+import { requireRole } from '@/utils/auth'
+import { checkText } from '@/utils/security'
 
 const checked = ref(false)
+const submitting = ref(false)
 const isLeader = ref(false)
 const pendingApply = ref(false)
 const pickups = ref([])
@@ -336,46 +339,57 @@ async function loadFoods() {
 }
 
 async function submit() {
-  if (!form.title.trim()) return uni.showToast({ title: '请填写团购标题', icon: 'none' })
-  if (!form.pickupId) return uni.showToast({ title: '请选择自提点', icon: 'none' })
-  if (!form.items.length) return uni.showToast({ title: '请至少选择一件商品', icon: 'none' })
-
-  const endAt = new Date(`${form.endDate} 23:59:59`).getTime()
-  const pickupAt = new Date(`${form.pickupDate} 16:00:00`).getTime()
-  if (endAt <= Date.now()) return uni.showToast({ title: '截单时间必须晚于当前时间', icon: 'none' })
-
-  const payload = {
-    title: form.title.trim(),
-    desc: form.desc.trim(),
-    pickupId: form.pickupId,
-    pickupName: form.pickupName,
-    endAt,
-    pickupAt,
-    minAmount: form.thresholdType === 'amount' ? yuanToFen(form.minAmountYuan) : 0,
-    minQty: form.thresholdType === 'qty' ? Number(form.minQty) || 0 : 0,
-    items: form.items.map((i) => ({
-      foodId: i.foodId,
-      skuId: i.skuId,
-      name: i.name,
-      cover: i.cover,
-      unit: i.unit,
-      groupPrice: i.groupPrice,
-      originPrice: i.originPrice,
-      limit: i.limit,
-    })),
-  }
-
-  uni.showLoading({ title: '发布中…' })
+  if (submitting.value) return
+  if (!requireRole('order')) return
+  submitting.value = true
   try {
-    const r = unwrap(await createGroup(payload), '发布失败')
-    uni.hideLoading()
-    uni.showToast({ title: '开团成功', icon: 'success' })
-    setTimeout(() => {
-      uni.redirectTo({ url: `/pages/group/group-detail?id=${r.group.id}` })
-    }, 600)
-  } catch (e) {
-    uni.hideLoading()
-    uni.showToast({ title: (e && e.message) || '发布失败', icon: 'none' })
+    if (!form.title.trim()) return uni.showToast({ title: '请填写团购标题', icon: 'none' })
+    if (!form.pickupId) return uni.showToast({ title: '请选择自提点', icon: 'none' })
+    if (!form.items.length) return uni.showToast({ title: '请至少选择一件商品', icon: 'none' })
+
+    const endAt = new Date(`${form.endDate} 23:59:59`).getTime()
+    const pickupAt = new Date(`${form.pickupDate} 16:00:00`).getTime()
+    if (endAt <= Date.now()) return uni.showToast({ title: '截单时间必须晚于当前时间', icon: 'none' })
+
+    // 内容安全校验（团购标题/说明会公开展示）
+    const sec = await checkText(`${form.title}\n${form.desc}`)
+    if (!sec.pass) return uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
+
+    const payload = {
+      title: form.title.trim(),
+      desc: form.desc.trim(),
+      pickupId: form.pickupId,
+      pickupName: form.pickupName,
+      endAt,
+      pickupAt,
+      minAmount: form.thresholdType === 'amount' ? yuanToFen(form.minAmountYuan) : 0,
+      minQty: form.thresholdType === 'qty' ? Number(form.minQty) || 0 : 0,
+      items: form.items.map((i) => ({
+        foodId: i.foodId,
+        skuId: i.skuId,
+        name: i.name,
+        cover: i.cover,
+        unit: i.unit,
+        groupPrice: i.groupPrice,
+        originPrice: i.originPrice,
+        limit: i.limit,
+      })),
+    }
+
+    uni.showLoading({ title: '发布中…' })
+    try {
+      const r = unwrap(await createGroup(payload), '发布失败')
+      uni.hideLoading()
+      uni.showToast({ title: '开团成功', icon: 'success' })
+      setTimeout(() => {
+        uni.redirectTo({ url: `/pages/group/group-detail?id=${r.group.id}` })
+      }, 600)
+    } catch (e) {
+      uni.hideLoading()
+      uni.showToast({ title: (e && e.message) || '发布失败', icon: 'none' })
+    }
+  } finally {
+    submitting.value = false
   }
 }
 

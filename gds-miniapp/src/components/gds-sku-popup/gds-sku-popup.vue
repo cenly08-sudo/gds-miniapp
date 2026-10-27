@@ -3,7 +3,7 @@
     <view class="sku-sheet" @tap.stop>
       <!-- 头部 -->
       <view class="head">
-        <image class="h-img" :src="food.images[0]" mode="aspectFill" />
+        <image class="h-img" :src="(food.images && food.images[0]) || ''" mode="aspectFill" />
         <view class="h-info">
           <view class="h-price">
             <text class="cur">¥{{ $fmt.formatPrice(currentSku.price) }}</text>

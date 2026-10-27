@@ -82,6 +82,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { updateUserProfile } from '@/api/user'
 import { pickImages, uploadSingle, uploadEnabled } from '@/api/upload'
+import { checkText } from '@/utils/security'
 
 const userStore = useUserStore()
 const original = ref({})
@@ -140,6 +141,12 @@ async function save() {
   if (!dirty.value || saving.value) return
   saving.value = true
   try {
+    // 内容安全校验：昵称/简介会在空间页公开展示
+    const sec = await checkText(`${form.value.nickname || ''}\n${form.value.bio || ''}`)
+    if (!sec.pass) {
+      uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
+      return
+    }
     const saved = await updateUserProfile({
       nickname: form.value.nickname,
       avatar: form.value.avatar,

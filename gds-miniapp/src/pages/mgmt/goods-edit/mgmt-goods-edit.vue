@@ -104,6 +104,7 @@ import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getMgmtGood, createMgmtGood, updateMgmtGood } from '@/api/mgmt'
 import { FOOD_CATEGORIES } from '@/constants'
+import { checkText } from '@/utils/security'
 
 const id = ref('')
 const isEdit = computed(() => !!id.value)
@@ -174,6 +175,13 @@ async function save() {
   }
   if (!form.value.stock || form.value.stock < 0) {
     uni.showToast({ title: '请填写库存', icon: 'none' })
+    return
+  }
+
+  // 内容安全校验：商品名/描述会公开展示（店主录入同样属 UGC）
+  const sec = await checkText(`${form.value.name}\n${form.value.desc || ''}`)
+  if (!sec.pass) {
+    uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
     return
   }
 

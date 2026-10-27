@@ -60,12 +60,14 @@ import { createOrder } from '@/api/order'
 import { useCartStore } from '@/store/cart'
 import { requestPayment } from '@/utils/pay'
 import { getStorage, setStorage } from '@/utils/storage'
+import { requireRole } from '@/utils/auth'
 import { track } from '@/utils/track'
 
 const cartStore = useCartStore()
 const items = ref([])
 const remark = ref('')
 const submitting = ref(false)
+const fromCart = ref(false)
 const address = reactive({ name: '', phone: '', detail: '' })
 
 // 默认地址
@@ -78,6 +80,7 @@ const totalAmount = computed(() =>
 
 onLoad(async (opt) => {
   if (opt.fromCart) {
+    fromCart.value = true
     items.value = cartStore.selectedItems.map((it) => ({
       foodId: it.foodId,
       skuId: it.skuId,
@@ -87,7 +90,8 @@ onLoad(async (opt) => {
       skuName: it.skuName,
       price: it.price,
     }))
-    cartStore.clearChecked()
+    // ⚠️ 这里**不能**立刻清购物车：支付取消/失败时用户还得重新加购。
+    //    改为订单创建成功后再清（见 submit）。
   } else if (opt.foodId) {
     try {
       const f = await getFoodDetail(opt.foodId)
@@ -98,7 +102,7 @@ onLoad(async (opt) => {
           skuId: sku.id || '',
           qty: Number(opt.qty) || 1,
           name: f.name,
-          image: f.images[0],
+          image: (f.images && f.images[0]) || '',
           skuName: sku.name || '',
           price: sku.price || f.price,
         },
@@ -111,6 +115,7 @@ onLoad(async (opt) => {
 
 async function submit() {
   if (submitting.value) return
+  if (!requireRole('order')) return
   if (!address.name || !address.phone || !address.detail) {
     uni.showToast({ title: '请填写完整收货信息', icon: 'none' })
     return
@@ -128,6 +133,10 @@ async function submit() {
       remark: remark.value,
       payMethod: 'wechat',
     })
+
+    // 订单已落库 → 购物车对应条目可以清掉了（支付取消也不会丢单，
+    // 用户可去「我的订单」继续付款；反之若在这里之前清，取消支付就白丢一次加购）
+    if (fromCart.value) cartStore.clearChecked()
 
     const payRes = await requestPayment(order)
     if (payRes.success) {
