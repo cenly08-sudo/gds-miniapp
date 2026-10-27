@@ -2,6 +2,7 @@ import request from '@/utils/request'
 import { USE_MOCK } from '@/env'
 import { cloudQuery } from '@/utils/cloud-query'
 import { cloudCall } from '@/utils/cloud'
+import { mockDirect } from '@/utils/mock-direct'
 
 function mapOrder(doc) {
   if (!doc) return doc
@@ -15,7 +16,10 @@ function mapOrder(doc) {
 export const getMgmtOrders = (params) => {
   if (USE_MOCK) return request({ url: '/mgmt/orders', data: params })
   const where = params && params.status ? { status: params.status } : {}
-  return cloudQuery('orders', { where, limit: 100 }).then((r) => ({
+  // scope='all'：后台需要跨用户看单，云函数侧会校验 admin / owner 角色
+  return cloudQuery('orders', { where, limit: 100, scope: 'all' }, () =>
+    mockDirect({ url: '/mgmt/orders', data: params })
+  ).then((r) => ({
     list: (r.list || []).map(mapOrder),
     total: r.total || (r.list ? r.list.length : 0),
   }))

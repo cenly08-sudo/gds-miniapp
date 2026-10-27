@@ -28,8 +28,15 @@ const COLLECTIONS = [
   // 社区团购（团长制）
   'group_leaders',  // 团长档案：userId / 申请状态 / 佣金比例 / 累计
   'group_pickups',  // 自提点：归属团长 + 小区地址
-  'groups',         // 团期：每周开团的一次活动
+  'groups',         // 团期：每周一次的开团活动
   'group_orders',   // 跟单记录：谁在那个团买了什么
+  // 内容域 UGC（配合云函数 contentWrite）
+  'post_comments',  // 帖子评论
+  'yard_comments',  // 院子评论
+  'posts_likes',    // 帖子点赞关系（防重复刷计数）
+  'yards_likes',    // 院子点赞关系
+  'reports',        // 举报记录
+  'user_blocks',    // 用户屏蔽名单
 ]
 
 ;(async () => {

@@ -1,0 +1,9 @@
+{
+  "name": "contentWrite",
+  "version": "1.0.0",
+  "description": "内容域 UGC 写操作：帖子 / 评论 / 点赞 / 收藏 / 分享计数 / 举报 / 屏蔽 / 消息已读",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

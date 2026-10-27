@@ -1,22 +1,37 @@
 import request from '@/utils/request'
-import { USE_MOCK } from '@/env'
-import { cloudQuery } from '@/utils/cloud-query'
+import { USE_MOCK, USE_CLOUD_CONTENT } from '@/env'
+import { cloudQuery, cloudDetail } from '@/utils/cloud-query'
+import { contentWrite } from '@/utils/cloud-write'
+import { mockList } from '@/utils/mock-direct'
+
+/**
+ * 内容域（UGC）上云开关
+ *
+ * 读与写必须同域一起切，否则会出现「发帖成功但列表里看不到」。
+ * 读侧无论开关如何都带本地兜底（云端取不到 → 本地演示数据），不会白屏。
+ */
+const CONTENT_CLOUD = !USE_MOCK || USE_CLOUD_CONTENT
 
 /**
  * 帖子列表
  * @param {object} params { sort: 'hot'|'new', topic, keyword, plaza: boolean, authorId, page, pageSize }
  */
 export const getPosts = (params) =>
-  USE_MOCK ? request({ url: '/posts', data: params }) : cloudQuery('posts', params)
+  USE_MOCK
+    ? request({ url: '/posts', data: params })
+    : cloudQuery('posts', params, () => mockList({ url: '/posts', data: params }))
 
 /** 帖子详情 */
-export const getPostDetail = (id) =>
-  USE_MOCK
-    ? request({ url: `/posts/${id}` })
-    : cloudQuery('posts', { where: { id }, limit: 1 }).then((r) => (r.list && r.list[0]) || null)
+export const getPostDetail = (id) => {
+  if (USE_MOCK) return request({ url: `/posts/${id}` })
+  return cloudDetail('posts', { id }, () =>
+    mockList({ url: '/posts' }).then((l) => l.find((p) => p.id === id) || null)
+  )
+}
 
 /** 发布帖子 */
-export const createPost = (data) => request({ url: '/posts', method: 'POST', data })
+export const createPost = (data) =>
+  CONTENT_CLOUD ? contentWrite('post.create', data) : request({ url: '/posts', method: 'POST', data })
 
 /**
  * 编辑已发布的帖子
@@ -25,20 +40,32 @@ export const createPost = (data) => request({ url: '/posts', method: 'POST', dat
  *    作者、点赞数、审核结论等一律不在这条链路上改 —— 那是别的接口的事，
  *    混在 PUT 里会出现「改标题顺便把自己的帖子刷成已通过」这种越权口子。
  */
-export const updatePost = (id, data) => request({ url: `/posts/${id}`, method: 'PUT', data })
+export const updatePost = (id, data) =>
+  CONTENT_CLOUD
+    ? contentWrite('post.update', { id, patch: data })
+    : request({ url: `/posts/${id}`, method: 'PUT', data })
 
 /** 点赞 / 取消点赞 */
-export const toggleLike = (id) => request({ url: `/posts/${id}/like`, method: 'POST' })
+export const toggleLike = (id) =>
+  CONTENT_CLOUD ? contentWrite('post.like', { id }) : request({ url: `/posts/${id}/like`, method: 'POST' })
 
 /** 评论列表 */
-export const getComments = (id) => request({ url: `/posts/${id}/comments` })
+export const getComments = (id) =>
+  USE_MOCK
+    ? request({ url: `/posts/${id}/comments` })
+    : cloudQuery('post_comments', { where: { targetId: id }, limit: 100 }, () =>
+        mockList({ url: `/posts/${id}/comments` })
+      ).then((r) => r.list || [])
 
 /** 发表评论 */
 export const addComment = (id, content) =>
-  request({ url: `/posts/${id}/comments`, method: 'POST', data: { content } })
+  CONTENT_CLOUD
+    ? contentWrite('post.comment', { id, content })
+    : request({ url: `/posts/${id}/comments`, method: 'POST', data: { content } })
 
 /** 分享回调（用于服务端计数入池判定） */
-export const reportShare = (id) => request({ url: `/posts/${id}/share`, method: 'POST' })
+export const reportShare = (id) =>
+  CONTENT_CLOUD ? contentWrite('post.share', { id }) : request({ url: `/posts/${id}/share`, method: 'POST' })
 
 /** 单帖热度：浏览 + 点赞×2 + 分享×3 */
 const heatOf = (p) => (p.views || 0) + (p.likes || 0) * 2 + (p.shares || 0) * 3
@@ -80,7 +107,7 @@ function aggregateRankings(posts = [], yards = []) {
   const yardRank = yards
     .slice()
     .sort((a, b) => yardHeat(b) - yardHeat(a))
-    .map((x, i) => ({ ...x, rank: i + 1, heat: yardHeat(x) }))
+    .map((x, i) => ({ ...x, rank: i + 1, heat: yardHeat(y) }))
 
   return { posts: postRank, authors: authorRank, yards: yardRank }
 }
@@ -90,7 +117,7 @@ export const getRankings = () => {
   if (USE_MOCK) return request({ url: '/rankings' })
   // 真实云模式：拉全量后客户端聚合（对齐 mock 返回结构）
   return Promise.all([
-    cloudQuery('posts', { limit: 1000 }),
-    cloudQuery('yards', { limit: 1000 }),
+    cloudQuery('posts', { limit: 100 }, () => mockList({ url: '/posts' })),
+    cloudQuery('yards', { limit: 100 }, () => mockList({ url: '/yards' })),
   ]).then(([pr, yr]) => aggregateRankings(pr.list || [], yr.list || []))
 }

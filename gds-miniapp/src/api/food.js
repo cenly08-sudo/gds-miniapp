@@ -1,26 +1,25 @@
 import request from '@/utils/request'
 import { USE_MOCK, USE_CLOUD_SHOP } from '@/env'
-import { cloudQuery } from '@/utils/cloud-query'
+import { cloudQuery, cloudDetail, getCloudQueryDiag } from '@/utils/cloud-query'
 import mockFoods from '@/mock/foods'
+import { buildReviews, summarizeReviews } from '@/mock/food-reviews'
 
 /** 商城域上云：全局 mock 也强制商品读写走云库（USE_CLOUD_SHOP） */
 const SHOP_CLOUD = !USE_MOCK || USE_CLOUD_SHOP
 
 /* ---------------- 查询诊断（页面展示数据源 / 云端失败原因，避免白屏哑火） ---------------- */
-let lastSource = 'cloud' // cloud | local
-let lastError = ''
 
+/** @deprecated 统一走 utils/cloud-query 的诊断，这里保留别名避免改调用方 */
 export function getFoodQueryDiag() {
-  return { source: lastSource, error: lastError }
+  return getCloudQueryDiag()
 }
 
-function noteCloudError(e) {
-  lastSource = 'local'
-  lastError = (e && (e.errMsg || e.message)) || String(e || 'unknown')
-  console.warn('[gds] 商品云查询失败，已降级本地演示数据：', lastError)
-}
-
-/** 云端失败降级：按同口径（分类/关键词/排序）过滤本地演示数据，保证页面可用 */
+/**
+ * 云端失败降级：按同口径（分类/关键词/排序）过滤本地演示数据，保证页面可用
+ *
+ * ⚠️ 云库没灌满种子数据时这条路径会长期生效（线上实测 foods 仅 5 条，
+ *    本地 32 条）—— 有兜底页面就有内容，没兜底就是白屏。
+ */
 function mockFallback(params = {}) {
   const { category, keyword, sort, limit } = params
   let arr = mockFoods.slice()
@@ -38,31 +37,14 @@ function mockFallback(params = {}) {
 /** 食材列表 @param {object} params { category, keyword, sort, page, pageSize } */
 export const getFoods = (params = {}) => {
   if (!SHOP_CLOUD) return request({ url: '/foods', data: params })
-  return cloudQuery('foods', params)
-    .then((r) => {
-      if (lastError) {
-        // 曾失败过，但这次成功 → 恢复云端标记
-        lastSource = 'cloud'
-        lastError = ''
-      }
-      return r
-    })
-    .catch((e) => {
-      noteCloudError(e)
-      const list = mockFallback(params)
-      return { list, page: 1, pageSize: list.length, total: list.length, hasMore: false }
-    })
+  // 云端空 / 失败 → 本地演示数据（保底不白屏）
+  return cloudQuery('foods', params, () => mockFallback(params))
 }
 
 /** 食材详情 */
 export const getFoodDetail = (id) => {
   if (!SHOP_CLOUD) return request({ url: `/foods/${id}` })
-  return cloudQuery('foods', { where: { id }, limit: 1 })
-    .then((r) => (r.list && r.list[0]) || null)
-    .catch((e) => {
-      noteCloudError(e)
-      return mockFoods.find((f) => f.id === id) || null
-    })
+  return cloudDetail('foods', { id }, () => mockFoods.find((f) => f.id === id) || null)
 }
 
 /**
@@ -71,18 +53,18 @@ export const getFoodDetail = (id) => {
  * @param {object} params { filter: 'all' | 'image' }
  * @returns {Promise<{ list: Array, summary: object }>}
  */
-export const getFoodReviews = (id, params = {}) =>
-  SHOP_CLOUD
-    ? cloudQuery('food_reviews', { where: { foodId: id }, limit: 50 })
-        .then((r) => ({
-          list: r.list || [],
-          summary: r.summary || { total: (r.list || []).length },
-        }))
-        .catch(() => ({ list: [], summary: { total: 0 } }))
-    : request({ url: `/foods/${id}/reviews`, data: params })
+export const getFoodReviews = (id, params = {}) => {
+  if (!SHOP_CLOUD) return request({ url: `/foods/${id}/reviews`, data: params })
+  return cloudQuery(
+    'food_reviews',
+    { where: { foodId: id }, limit: 50 },
+    () => buildReviews(id, 6)
+  ).then((r) => ({
+    list: r.list || [],
+    summary: r.summary || summarizeReviews(r.list || []),
+  }))
+}
 
 /** 提交评价（真实环境需登录 + 已购校验） */
 export const submitFoodReview = (id, payload) =>
-  SHOP_CLOUD
-    ? cloudQuery('food_reviews', { method: 'POST', data: { foodId: id, ...payload } })
-    : request({ url: `/foods/${id}/reviews`, method: 'POST', data: payload })
+  request({ url: `/foods/${id}/reviews`, method: 'POST', data: payload })

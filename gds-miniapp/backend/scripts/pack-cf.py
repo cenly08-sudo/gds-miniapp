@@ -29,6 +29,8 @@ specs = {
     'aiTest': {'files': ['index.js', 'package.json'], 'shared': False},
     'seedTestProduct': {'files': ['index.js', 'package.json'], 'shared': False},
     'ensureCollections': {'files': ['index.js', 'package.json'], 'shared': False},
+    # 内容域 UGC 写操作：config.json 声明 security.msgSecCheck 权限，必须一并打包
+    'contentWrite': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
 }
 
 shared_dir = os.path.join(base, '_shared')
