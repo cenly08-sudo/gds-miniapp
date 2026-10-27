@@ -9,9 +9,9 @@ const CONTENT_CLOUD = !USE_MOCK || USE_CLOUD_CONTENT
 
 /** 消息列表 @param {object} params { page, pageSize } */
 export const getNotifications = (params) =>
-  USE_MOCK
-    ? request({ url: '/notifications', data: params })
-    : cloudQuery('notifications', params, () => mockDirect({ url: '/notifications', data: params }))
+  CONTENT_CLOUD
+    ? cloudQuery('notifications', params, () => mockDirect({ url: '/notifications', data: params }))
+    : request({ url: '/notifications', data: params })
 
 /**
  * 未读数量
@@ -20,7 +20,7 @@ export const getNotifications = (params) =>
  *    所以云端空/失败时直接原样退回 mock 的返回结构，不能再包一层 list。
  */
 export const getUnreadCount = async () => {
-  if (USE_MOCK) return request({ url: '/notifications/unread-count' })
+  if (!CONTENT_CLOUD) return request({ url: '/notifications/unread-count' })
   const r = await cloudQuery('notifications', { where: { isRead: false }, limit: 100 }, null)
   if ((r.list || []).length) return { count: r.list.length }
   return mockDirect({ url: '/notifications/unread-count' })

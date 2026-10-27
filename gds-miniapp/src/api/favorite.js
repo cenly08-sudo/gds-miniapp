@@ -28,7 +28,9 @@ export const toggleFavorite = (type, id, target = null) =>
  * @param {string} type 'all' | 'post' | 'food' | 'yard'
  */
 export const getFavorites = (type = 'all') => {
-  if (USE_MOCK) return request({ url: '/favorites', data: { type } })
+  // ⚠️ 与 toggleFavorite 同源：读的开关必须和写一致，
+  //    否则会出现「收藏成功了但列表里看不到」
+  if (!CONTENT_CLOUD) return request({ url: '/favorites', data: { type } })
   // 云端取不到（空库 / 失败）→ 直接用本地 mock 的结构，避免返回空壳
   return cloudQuery('favorites', { where: { type }, limit: 200 }, null).then((r) => {
     const list = r.list || []

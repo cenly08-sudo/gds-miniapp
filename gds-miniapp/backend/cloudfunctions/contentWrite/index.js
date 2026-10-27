@@ -120,6 +120,43 @@ async function ensure(name) {
 
 const now = () => Date.now()
 
+/**
+ * 按「业务 id」更新文档
+ *
+ * ⚠️ 这是最容易踩的坑：集合的对外主键是 id 字段（p1001 / y4001 / f5005），
+ *    而 _id 是云数据库自动生成的主键（随机串）。直接 doc(业务id) 命中不了任何文档，
+ *    计数类更新会静默失效（点赞数永远不变），且不报错，极难排查。
+ *
+ * 兼容两种来源：
+ *  - 云端读出来的文档：既有 id 字段也有 _id
+ *  - mock 回落 / 早期写入的：可能只有其中一个
+ * 先按 id 更新，命中 0 条再退回 _id。
+ *
+ * @param {string} collection 集合名
+ * @param {string} id 业务 id
+ * @param {object} data 更新内容
+ * @param {string} [ownerField] 校验归属的字段名（'authorId' / 'openid'），传了才按作者限制
+ * @param {string} [openid] 当前用户 openid，配合 ownerField 使用
+ * @returns {Promise<{updated:number, via:string}>} via: id | _id | miss
+ */
+async function updateDoc(collection, id, data, ownerField, openid) {
+  if (!id) return { updated: 0, via: 'miss' }
+  const variants =
+    ownerField && openid
+      ? [{ id, [ownerField]: openid }, { _id: id, [ownerField]: openid }]
+      : [{ id }, { _id: id }]
+  for (let i = 0; i < variants.length; i++) {
+    try {
+      const r = await db.collection(collection).where(variants[i]).update({ data })
+      const n = (r && r.stats && r.stats.updated) || 0
+      if (n) return { updated: n, via: i === 0 ? 'id' : '_id' }
+    } catch (e) {
+      console.warn(`[contentWrite] updateDoc ${collection}.${id} 第 ${i + 1} 次失败:`, (e && e.message) || e)
+    }
+  }
+  return { updated: 0, via: 'miss' }
+}
+
 /* ------------------------------------------------------------------ *
  * 帖子
  * ------------------------------------------------------------------ */
@@ -156,8 +193,11 @@ async function postCreate(p, openid) {
   })
 
   await ensure('posts')
-  const addRes = await db.collection('posts').add({ data: doc })
-  return { ok: true, post: Object.assign({ id: addRes._id }, doc) }
+  // 业务 id 要自带一个：列表 / 详情都按 id 取，不能把云内部 _id 当业务 id 传出去
+  const bizId = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+  const addRes = await db.collection('posts').add({ data: Object.assign({ id: bizId }, doc) })
+  // 返回的 id 必须是业务 id（列表/详情都按 id 取），而不是云内部 _id
+  return { ok: true, id: bizId, _id: addRes._id, post: Object.assign({ id: bizId }, doc) }
 }
 
 /** 只允许改内容类字段，绝不动 authorId / likes / auditStatus 等 */
@@ -180,11 +220,8 @@ async function postUpdate(p, openid) {
     if (sec.error && FAIL_MODE === 'block') return { ok: false, code: 503, message: sec.reason }
   }
 
-  const res = await db
-    .collection('posts')
-    .where({ _id: id, openid })
-    .update({ data: Object.assign({}, patch, { updatedAt: now() }) })
-  if (!res.stats || res.stats.updated === 0) {
+  const res = await updateDoc('posts', id, Object.assign({}, patch, { updatedAt: now() }), 'authorId', openid)
+  if (!res.updated) {
     return { ok: false, code: 403, message: '帖子不存在或无权修改' }
   }
   return { ok: true, id }
@@ -203,14 +240,14 @@ async function toggleLike(collection, id, openid, countField) {
 
   if (liked) {
     await db.collection(collection + '_likes').doc(likeId).remove().catch(() => {})
-    await db.collection(collection).doc(id).update({ data: { [countField]: _.inc(-1) } })
-    return { ok: true, liked: false }
+    const u = await updateDoc(collection, id, { [countField]: _.inc(-1) })
+    return { ok: true, liked: false, updated: u.updated, via: u.via }
   }
   await db.collection(collection + '_likes').add({
     data: { _id: likeId, openid, targetId: id, createdAt: now() },
   })
-  await db.collection(collection).doc(id).update({ data: { [countField]: _.inc(1) } })
-  return { ok: true, liked: true }
+  const u = await updateDoc(collection, id, { [countField]: _.inc(1) })
+  return { ok: true, liked: true, updated: u.updated, via: u.via }
 }
 
 async function addComment(collection, id, content, openid, author) {
@@ -232,14 +269,13 @@ async function addComment(collection, id, content, openid, author) {
     createdAt: now(),
   }
   const addRes = await db.collection(collection + '_comments').add({ data: comment })
-  await db
-    .collection(collection)
-    .doc(id)
-    .update({ data: { commentCount: _.inc(1), comments: _.inc(1) } })
-    .catch(async () => {
-      // 有的集合只用 commentCount，有的只用 comments，两边都补一次
-      await db.collection(collection).doc(id).update({ data: { commentCount: _.inc(1) } })
-    })
+  // posts 用 comments 计数，yards 用 commentCount —— 两个字段都补一次，
+  // 命中不到时记 warn 但不让写评论失败（评论本身已经入库了）
+  const c1 = await updateDoc(collection, id, { comments: _.inc(1) })
+  const c2 = await updateDoc(collection, id, { commentCount: _.inc(1) })
+  if (!c1.updated && !c2.updated) {
+    console.warn(`[contentWrite] 评论已入库但计数未更新：${collection}.${id}`)
+  }
   return { ok: true, comment: Object.assign({ id: addRes._id }, comment) }
 }
 
@@ -253,16 +289,16 @@ const HANDLERS = {
   'post.update': (p, o) => postUpdate(p, o),
   'post.like': (p, o) => toggleLike('posts', String(p.id || ''), o, 'likes'),
   'post.comment': async (p, o) => addComment('posts', String(p.id || ''), p.content, o, p),
-  'post.share': async (p, o) => {
-    await db.collection('posts').doc(String(p.id || '')).update({ data: { shares: _.inc(1) } })
-    return { ok: true, id: p.id }
+  'post.share': async (p) => {
+    const u = await updateDoc('posts', String(p.id || ''), { shares: _.inc(1) })
+    return { ok: true, id: p.id, via: u.via }
   },
 
   /* 院子 */
   'yard.like': (p, o) => toggleLike('yards', String(p.id || ''), o, 'likeCount'),
   'yard.share': async (p) => {
-    await db.collection('yards').doc(String(p.id || '')).update({ data: { shareCount: _.inc(1) } })
-    return { ok: true, id: p.id }
+    const u = await updateDoc('yards', String(p.id || ''), { shareCount: _.inc(1) })
+    return { ok: true, id: p.id, via: u.via }
   },
   'yard.comment': async (p, o) => addComment('yards', String(p.id || ''), p.content, o, p),
 
@@ -290,11 +326,8 @@ const HANDLERS = {
 
   /* 消息已读 */
   'notify.read': async (p, o) => {
-    await db
-      .collection('notifications')
-      .where({ _id: String(p.id || ''), openid: o })
-      .update({ data: { isRead: true, readAt: now() } })
-    return { ok: true, id: p.id }
+    const u = await updateDoc('notifications', String(p.id || ''), { isRead: true, readAt: now() }, 'openid', o)
+    return { ok: true, id: p.id, updated: u.updated, via: u.via }
   },
   'notify.readAll': async (p, o) => {
     await db
@@ -341,13 +374,12 @@ const HANDLERS = {
     if (role !== 'admin' && role !== 'owner') {
       return { ok: false, code: 403, message: '无权处理举报' }
     }
-    await db
-      .collection('reports')
-      .doc(id)
-      .update({
-        data: { status: p.result, handleNote: p.note || '', handledBy: o, handledAt: now() },
-      })
-    return { ok: true, id }
+    const settle = await updateDoc(
+      'reports',
+      id,
+      { status: p.result, handleNote: p.note || '', handledBy: o, handledAt: now() }
+    )
+    return { ok: true, id, via: settle.via }
   },
 
   /* 屏蔽 / 取消屏蔽 */

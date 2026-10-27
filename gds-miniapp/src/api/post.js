@@ -17,13 +17,13 @@ const CONTENT_CLOUD = !USE_MOCK || USE_CLOUD_CONTENT
  * @param {object} params { sort: 'hot'|'new', topic, keyword, plaza: boolean, authorId, page, pageSize }
  */
 export const getPosts = (params) =>
-  USE_MOCK
-    ? request({ url: '/posts', data: params })
-    : cloudQuery('posts', params, () => mockList({ url: '/posts', data: params }))
+  CONTENT_CLOUD
+    ? cloudQuery('posts', params, () => mockList({ url: '/posts', data: params }))
+    : request({ url: '/posts', data: params })
 
 /** 帖子详情 */
 export const getPostDetail = (id) => {
-  if (USE_MOCK) return request({ url: `/posts/${id}` })
+  if (!CONTENT_CLOUD) return request({ url: `/posts/${id}` })
   return cloudDetail('posts', { id }, () =>
     mockList({ url: '/posts' }).then((l) => l.find((p) => p.id === id) || null)
   )
@@ -51,11 +51,11 @@ export const toggleLike = (id) =>
 
 /** 评论列表 */
 export const getComments = (id) =>
-  USE_MOCK
-    ? request({ url: `/posts/${id}/comments` })
-    : cloudQuery('post_comments', { where: { targetId: id }, limit: 100 }, () =>
+  CONTENT_CLOUD
+    ? cloudQuery('post_comments', { where: { targetId: id }, limit: 100 }, () =>
         mockList({ url: `/posts/${id}/comments` })
       ).then((r) => r.list || [])
+    : request({ url: `/posts/${id}/comments` })
 
 /** 发表评论 */
 export const addComment = (id, content) =>
@@ -114,7 +114,7 @@ function aggregateRankings(posts = [], yards = []) {
 
 /** 耕读榜单（帖子 / 作者 / 院子 TOP 排行） */
 export const getRankings = () => {
-  if (USE_MOCK) return request({ url: '/rankings' })
+  if (!CONTENT_CLOUD) return request({ url: '/rankings' })
   // 真实云模式：拉全量后客户端聚合（对齐 mock 返回结构）
   return Promise.all([
     cloudQuery('posts', { limit: 100 }, () => mockList({ url: '/posts' })),

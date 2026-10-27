@@ -140,5 +140,44 @@ ACTIONS.forEach((a) => {
 ok('contentWrite 强制校验 OPENID', /OPENID[\s\S]{0,400}401/.test(cf))
 ok('dataQuery 私有集合强制 openid 过滤', /PRIVATE_COLLECTIONS[\s\S]{0,800}cond\s*=\s*\{\s*\.\.\.cond,\s*openid:\s*OPENID\s*\}/.test(read('backend/cloudfunctions/dataQuery/index.js')))
 
+/* ---------------- 第 7 组：读写同源 + 云库主键约定 ---------------- */
+
+/**
+ * 规则：内容域的「读」和「写」必须看同一个开关。
+ * 历史上出现过读看 USE_MOCK、写看 USE_CLOUD_CONTENT 的情况 ——
+ * 一翻开关就变成「发帖成功但列表看不到」，且极难排查。
+ */
+;['post', 'yard', 'favorite', 'message', 'report'].forEach((mod) => {
+  const s = read(`src/api/${mod}.js`)
+  const stray = s
+    .split('\n')
+    .map((l, i) => [i + 1, l])
+    .filter(([, l]) => l.includes('USE_MOCK') && !l.includes('CONTENT_CLOUD'))
+    // 合法豁免：① import 行；② 交易域（院子预定）整体还没切云，但它读写配对一致
+    .filter(([, l]) => !l.trimStart().startsWith('import ') && !/bookings|myData|createBooking/.test(l))
+  ok(`${mod}.js 读写同源（无游离的 USE_MOCK 分支）`, stray.length === 0, stray.map(([i]) => `行${i}`).join(','))
+})
+
+// 云库主键约定：业务 id 存在 id 字段，_id 是自动主键，不能用 doc(业务id) 更新
+const docCalls = (cf.match(/\.doc\(/g) || []).length
+ok('contentWrite 仅在自定义 _id 场景用 doc()（<=3 处）', docCalls <= 3, `实际 ${docCalls} 处`)
+ok('contentWrite 不再按业务 id 更新', !/\.doc\(id\)|\.doc\(String\(p\.id/.test(cf))
+ok('contentWrite 提供 updateDoc 兜底 id/_id', /async function updateDoc\(/.test(cf))
+ok(
+  'contentWrite 计数更新均走 updateDoc',
+  (cf.match(/await updateDoc\(/g) || []).length >= 5,
+  `${(cf.match(/await updateDoc\(/g) || []).length} 处`
+)
+ok('post.create 返回业务 id 而非 _id', /id:\s*bizId/.test(cf))
+
+// 灌库链路
+const seed = read('backend/cloudfunctions/seedTestData/index.js')
+ok('seedTestData 支持批量写入', /add\(\{\s*data:\s*chunk\s*\}\)/.test(seed))
+ok('seedTestData 支持 force 与 only', /event\.force/.test(seed) && /event\.only/.test(seed))
+const has = (p) => fs.existsSync(path.join(ROOT, p))
+ok('seed-cloud 一键脚本存在', has('backend/scripts/seed-cloud.cjs'))
+ok('check-seed-data 体检脚本存在', has('scripts/check-seed-data.cjs'))
+ok('cloud-scf 调用工具存在', has('backend/scripts/cloud-scf.cjs'))
+
 console.log(`\n---- 断言 ${pass + fail} 条，通过 ${pass}，失败 ${fail} ----\n`)
 process.exit(fail ? 1 : 0)

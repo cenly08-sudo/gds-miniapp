@@ -10,13 +10,13 @@ const CONTENT_CLOUD = !USE_MOCK || USE_CLOUD_CONTENT
 
 /** 小院列表 @param {object} params { type, keyword, sort, page, pageSize } */
 export const getYards = (params) =>
-  USE_MOCK
-    ? request({ url: '/yards', data: params })
-    : cloudQuery('yards', params, () => mockList({ url: '/yards', data: params }))
+  CONTENT_CLOUD
+    ? cloudQuery('yards', params, () => mockList({ url: '/yards', data: params }))
+    : request({ url: '/yards', data: params })
 
 /** 小院详情 */
 export const getYardDetail = (id) => {
-  if (USE_MOCK) return request({ url: `/yards/${id}` })
+  if (!CONTENT_CLOUD) return request({ url: `/yards/${id}` })
   return cloudDetail('yards', { id }, () =>
     mockList({ url: '/yards' }).then((l) => l.find((y) => y.id === id) || null)
   )
@@ -33,11 +33,11 @@ export const checkAvailability = (id, data) =>
 
 /** 房态日历：返回某院子未来 N 天的可预定状态 */
 export const getYardCalendar = (id, days = 60) =>
-  USE_MOCK
-    ? request({ url: `/yards/${id}/calendar`, data: { days } })
-    : cloudQuery('yard_calendar', { where: { yardId: id }, limit: 1 }, () =>
+  CONTENT_CLOUD
+    ? cloudQuery('yard_calendar', { where: { yardId: id }, limit: 1 }, () =>
         mockList({ url: `/yards/${id}/calendar`, data: { days } })
       ).then((r) => (r.list && r.list[0]) || { yardId: id, days: [] })
+    : request({ url: `/yards/${id}/calendar`, data: { days } })
 
 /** 提交预定（一期：线下收款，后台人工确认） */
 export const createBooking = (data) =>
@@ -64,11 +64,11 @@ export const shareYard = (id) =>
 
 /** 评论列表 */
 export const getYardComments = (id) =>
-  USE_MOCK
-    ? request({ url: `/yards/${id}/comments` })
-    : cloudQuery('yard_comments', { where: { targetId: id }, limit: 100 }, () =>
+  CONTENT_CLOUD
+    ? cloudQuery('yard_comments', { where: { targetId: id }, limit: 100 }, () =>
         mockList({ url: `/yards/${id}/comments` })
       ).then((r) => r.list || [])
+    : request({ url: `/yards/${id}/comments` })
 
 /** 发表评论 @returns 新评论对象 */
 export const addYardComment = (id, content) =>

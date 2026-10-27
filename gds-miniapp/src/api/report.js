@@ -22,9 +22,9 @@ export const submitReport = (data) =>
 
 /** 举报列表（admin） */
 export const getReports = (params) =>
-  USE_MOCK
-    ? request({ url: '/reports', data: params })
-    : cloudQuery('reports', params, () => mockDirect({ url: '/reports', data: params }))
+  CONTENT_CLOUD
+    ? cloudQuery('reports', params, () => mockDirect({ url: '/reports', data: params }))
+    : request({ url: '/reports', data: params })
 
 /** 处理举报（admin） */
 export const handleReport = (id, data) =>
@@ -46,8 +46,8 @@ export const unblockUser = (userId) =>
 
 /** 我的屏蔽名单 */
 export const getMyBlocks = () =>
-  USE_MOCK
-    ? request({ url: '/users/me/blocks' })
-    : cloudQuery('user_blocks', { where: {}, limit: 200 }, () =>
+  CONTENT_CLOUD
+    ? cloudQuery('user_blocks', { where: {}, limit: 200 }, () =>
       mockDirect({ url: '/users/me/blocks' })
     ).then((r) => r.list || [])
+    : request({ url: '/users/me/blocks' })

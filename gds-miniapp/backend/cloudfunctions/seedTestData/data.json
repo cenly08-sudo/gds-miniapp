@@ -2,22 +2,22 @@
   "foods": [
     {
       "id": "f3001",
-      "name": "供港蔬菜礼盒 · 时令六品",
+      "name": "共港蔬菜礼盒 · 时令六品",
       "category": "gonggang",
       "price": 12800,
       "originPrice": 16800,
       "unit": "箱",
       "sales": 1286,
       "stock": 200,
-      "origin": "广东·增城供港基地",
+      "origin": "广东·增城共港基地",
       "spec": "6 品 / 箱 · 约 3kg",
       "images": [
-        "https://picsum.photos/seed/food-gg1/640/640",
-        "https://picsum.photos/seed/food-gg2/640/640",
-        "https://picsum.photos/seed/food-gg3/640/640"
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-05.jpg"
       ],
       "tags": [
-        "供港标准",
+        "共港标准",
         "当日现采",
         "冷链直发"
       ],
@@ -62,209 +62,8 @@
       "groupPrice": 11800,
       "groupMin": 3,
       "shareRebateRate": 0.1,
-      "desc": "执行供港蔬菜标准，采摘后 6 小时内进入冷链。每一批次留样备检，可追溯至地块。"
-    },
-    {
-      "id": "f3002",
-      "name": "亳州黄菊（胎菊）",
-      "category": "yaoshi",
-      "price": 3800,
-      "originPrice": 4900,
-      "unit": "罐",
-      "sales": 892,
-      "stock": 500,
-      "origin": "安徽·亳州",
-      "spec": "80g / 罐",
-      "images": [
-        "https://picsum.photos/seed/food-juhua1/640/640",
-        "https://picsum.photos/seed/food-juhua2/640/640"
-      ],
-      "tags": [
-        "道地产区",
-        "初级农产品",
-        "无硫熏"
-      ],
-      "cert": {
-        "org": "勤邦检测",
-        "reportNo": "KB-2026-0722",
-        "items": "二氧化硫 / 重金属"
-      },
-      "reports": [
-        {
-          "title": "二氧化硫与重金属",
-          "org": "勤邦检测",
-          "reportNo": "KB-2026-0722",
-          "date": "2026-07-22",
-          "result": "合格",
-          "items": "二氧化硫/铅/镉/砷/汞"
-        }
-      ],
-      "skus": [
-        {
-          "id": "f3002-s1",
-          "name": "80g 罐装",
-          "price": 3800,
-          "stock": 500
-        },
-        {
-          "id": "f3002-s2",
-          "name": "160g 礼罐",
-          "price": 7200,
-          "stock": 300
-        }
-      ],
-      "isGroup": false,
-      "desc": "亳州道地胎菊，朵形完整、汤色清亮。传统食养品种，日常代茶饮。"
-    },
-    {
-      "id": "f3003",
-      "name": "亳州白芍片",
-      "category": "yaoshi",
-      "price": 5600,
-      "originPrice": 6800,
-      "unit": "袋",
-      "sales": 431,
-      "stock": 300,
-      "origin": "安徽·亳州",
-      "spec": "250g / 袋",
-      "images": [
-        "https://picsum.photos/seed/food-baishao1/640/640",
-        "https://picsum.photos/seed/food-baishao2/640/640"
-      ],
-      "tags": [
-        "道地产区",
-        "初级农产品"
-      ],
-      "cert": {
-        "org": "勤邦检测",
-        "reportNo": "KB-2026-0715",
-        "items": "水分 / 浸出物 / 二氧化硫"
-      },
-      "reports": [
-        {
-          "title": "水分/浸出物/二氧化硫",
-          "org": "勤邦检测",
-          "reportNo": "KB-2026-0715",
-          "date": "2026-07-15",
-          "result": "合格",
-          "items": "水分/水溶性浸出物/二氧化硫残留"
-        }
-      ],
-      "skus": [
-        {
-          "id": "f3003-s1",
-          "name": "250g 袋装",
-          "price": 5600,
-          "stock": 300
-        },
-        {
-          "id": "f3003-s2",
-          "name": "500g 家庭装",
-          "price": 10800,
-          "stock": 180
-        }
-      ],
-      "isGroup": false,
-      "desc": "亳州白芍切片，粉性足。传统食养品种，煮水、炖汤皆可。"
-    },
-    {
-      "id": "f3004",
-      "name": "宁夏中宁枸杞",
-      "category": "yaoshi",
-      "price": 4200,
-      "originPrice": 5200,
-      "unit": "袋",
-      "sales": 2103,
-      "stock": 800,
-      "origin": "宁夏·中宁",
-      "spec": "250g / 袋",
-      "images": [
-        "https://picsum.photos/seed/food-gouqi1/640/640",
-        "https://picsum.photos/seed/food-gouqi2/640/640"
-      ],
-      "tags": [
-        "头茬果",
-        "初级农产品",
-        "无添加"
-      ],
-      "cert": {
-        "org": "勤邦检测",
-        "reportNo": "KB-2026-0688",
-        "items": "农残 / 二氧化硫"
-      },
-      "reports": [
-        {
-          "title": "农残与二氧化硫",
-          "org": "勤邦检测",
-          "reportNo": "KB-2026-0688",
-          "date": "2026-06-28",
-          "result": "合格",
-          "items": "有机磷农残/二氧化硫残留"
-        }
-      ],
-      "skus": [
-        {
-          "id": "f3004-s1",
-          "name": "250g 袋装",
-          "price": 4200,
-          "stock": 800
-        }
-      ],
-      "isGroup": true,
-      "groupPrice": 3900,
-      "groupMin": 5,
-      "shareRebateRate": 0.12,
-      "desc": "中宁头茬枸杞，颗粒饱满，干嚼微甜。传统食养品种。"
-    },
-    {
-      "id": "f3005",
-      "name": "道地食养 · 四季食养礼盒",
-      "category": "yaoshi",
-      "price": 19800,
-      "originPrice": 25800,
-      "unit": "盒",
-      "sales": 356,
-      "stock": 120,
-      "origin": "安徽·亳州 / 宁夏·中宁",
-      "spec": "8 品 / 盒",
-      "images": [
-        "https://picsum.photos/seed/food-box1/640/640",
-        "https://picsum.photos/seed/food-box2/640/640",
-        "https://picsum.photos/seed/food-box3/640/640"
-      ],
-      "tags": [
-        "送礼精选",
-        "全批次检测",
-        "附检测报告"
-      ],
-      "cert": {
-        "org": "勤邦检测",
-        "reportNo": "KB-2026-0801",
-        "items": "全项抽检"
-      },
-      "reports": [
-        {
-          "title": "全项抽检（8 品合并）",
-          "org": "勤邦检测",
-          "reportNo": "KB-2026-0801",
-          "date": "2026-08-01",
-          "result": "合格",
-          "items": "农残/重金属/二氧化硫/黄曲霉毒素"
-        }
-      ],
-      "skus": [
-        {
-          "id": "f3005-s1",
-          "name": "8 品礼盒",
-          "price": 19800,
-          "stock": 120
-        }
-      ],
-      "isGroup": true,
-      "groupPrice": 17800,
-      "groupMin": 2,
-      "shareRebateRate": 0.15,
-      "desc": "含山药、芡实、枸杞、黄菊、红枣、黑芝麻、陈皮、茯苓。每盒附本批次检测报告二维码。"
+      "desc": "执行共港蔬菜标准，采摘后 6 小时内进入冷链。每一批次留样备检，可追溯至地块。",
+      "onSale": true
     },
     {
       "id": "f3006",
@@ -278,8 +77,8 @@
       "origin": "内蒙古·赤峰",
       "spec": "1kg / 袋",
       "images": [
-        "https://picsum.photos/seed/food-millet1/640/640",
-        "https://picsum.photos/seed/food-millet2/640/640"
+        "/static/mock/ph-16.jpg",
+        "/static/mock/ph-17.jpg"
       ],
       "tags": [
         "有机认证",
@@ -315,52 +114,8 @@
         }
       ],
       "isGroup": false,
-      "desc": "赤峰有机小米，颗粒金黄。适合煮粥，米油厚。"
-    },
-    {
-      "id": "f3007",
-      "name": "山东铁棍山药",
-      "category": "fresh",
-      "price": 4800,
-      "originPrice": 5800,
-      "unit": "箱",
-      "sales": 721,
-      "stock": 260,
-      "origin": "山东·菏泽",
-      "spec": "5 斤 / 箱",
-      "images": [
-        "https://picsum.photos/seed/food-shanyao1/640/640",
-        "https://picsum.photos/seed/food-shanyao2/640/640"
-      ],
-      "tags": [
-        "初级农产品",
-        "垆土种植"
-      ],
-      "cert": {
-        "org": "勤邦检测",
-        "reportNo": "KB-2026-0790",
-        "items": "农残 / 重金属"
-      },
-      "reports": [
-        {
-          "title": "农残与重金属",
-          "org": "勤邦检测",
-          "reportNo": "KB-2026-0790",
-          "date": "2026-07-30",
-          "result": "合格",
-          "items": "有机磷农残/铅/镉"
-        }
-      ],
-      "skus": [
-        {
-          "id": "f3007-s1",
-          "name": "5 斤箱装",
-          "price": 4800,
-          "stock": 260
-        }
-      ],
-      "isGroup": false,
-      "desc": "垆土铁棍山药，粉糯拉丝。传统食养品种，蒸煮炖汤皆宜。"
+      "desc": "赤峰有机小米，颗粒金黄。适合煮粥，米油厚。",
+      "onSale": true
     },
     {
       "id": "f3008",
@@ -374,8 +129,8 @@
       "origin": "多产区",
       "spec": "5 品 / 箱",
       "images": [
-        "https://picsum.photos/seed/food-grain1/640/640",
-        "https://picsum.photos/seed/food-grain2/640/640"
+        "/static/mock/ph-22.jpg",
+        "/static/mock/ph-23.jpg"
       ],
       "tags": [
         "组合装",
@@ -408,7 +163,1431 @@
       "groupPrice": 8200,
       "groupMin": 4,
       "shareRebateRate": 0.08,
-      "desc": "红豆、薏米、黑米、燕麦、糙米，五种粗粮一次配齐。"
+      "desc": "红豆、薏米、黑米、燕麦、糙米，五种粗粮一次配齐。",
+      "onSale": true
+    },
+    {
+      "id": "f4104",
+      "name": "亳州小茴香",
+      "category": "yaoshi",
+      "price": 4600,
+      "originPrice": 5900,
+      "unit": "袋",
+      "sales": 963,
+      "stock": 1663,
+      "origin": "安徽·亳州",
+      "spec": "250g / 袋",
+      "images": [
+        "/static/mock/ph-13.jpg",
+        "/static/mock/ph-14.jpg"
+      ],
+      "tags": [
+        "道地产区",
+        "初级农产品",
+        "人工筛选"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4104",
+        "items": "农残 33 项/重金属"
+      },
+      "reports": [
+        {
+          "title": "农残与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4104",
+          "date": "2026-09-21",
+          "result": "合格",
+          "items": "农残 33 项/重金属"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4104-s1",
+          "name": "250g 袋装",
+          "price": 4600,
+          "stock": 1663
+        }
+      ],
+      "isGroup": false,
+      "desc": "小茴香，亳州道地选材，低温烘干锁鲜。泡水、煮粥两相宜。",
+      "onSale": true
+    },
+    {
+      "id": "f4123",
+      "name": "亳州花椒",
+      "category": "yaoshi",
+      "price": 2900,
+      "originPrice": 3800,
+      "unit": "罐",
+      "sales": 69,
+      "stock": 309,
+      "origin": "安徽·亳州",
+      "spec": "500g / 袋",
+      "images": [
+        "/static/mock/ph-24.jpg",
+        "/static/mock/ph-25.jpg"
+      ],
+      "tags": [
+        "头茬新货",
+        "初级农产品",
+        "基地直供"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4123",
+        "items": "二氧化硫/铅/镉/砷/汞"
+      },
+      "reports": [
+        {
+          "title": "农残与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4123",
+          "date": "2026-07-14",
+          "result": "合格",
+          "items": "二氧化硫/铅/镉/砷/汞"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4123-s1",
+          "name": "500g 罐装",
+          "price": 2900,
+          "stock": 309
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 2600,
+      "groupMin": 3,
+      "desc": "花椒，亳州道地选材，头茬采收。日常代茶饮，清润回甘。",
+      "onSale": true
+    },
+    {
+      "id": "f4129",
+      "name": "罗汉果",
+      "category": "yaoshi",
+      "price": 2600,
+      "originPrice": 3400,
+      "unit": "罐",
+      "sales": 1296,
+      "stock": 1445,
+      "origin": "安徽·亳州",
+      "spec": "500g / 袋",
+      "images": [
+        "/static/mock/ph-10.jpg",
+        "/static/mock/ph-11.jpg"
+      ],
+      "tags": [
+        "检测报告齐全",
+        "头茬新货",
+        "无硫熏"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4129",
+        "items": "二氧化硫/农残/黄曲霉毒素"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4129",
+          "date": "2026-07-14",
+          "result": "合格",
+          "items": "二氧化硫/农残/黄曲霉毒素"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4129-s1",
+          "name": "500g 罐装",
+          "price": 2600,
+          "stock": 1445
+        }
+      ],
+      "isGroup": false,
+      "desc": "罗汉果，亳州道地选材，片形均匀、色泽自然。打粉冲服或入膳均可。",
+      "onSale": true
+    },
+    {
+      "id": "f4131",
+      "name": "金银花",
+      "category": "yaoshi",
+      "price": 5800,
+      "originPrice": 7300,
+      "unit": "袋",
+      "sales": 377,
+      "stock": 661,
+      "origin": "安徽·亳州",
+      "spec": "500g / 袋",
+      "images": [
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-04.jpg"
+      ],
+      "tags": [
+        "头茬新货",
+        "基地直供",
+        "无硫熏"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4131",
+        "items": "二氧化硫/铅/镉/砷/汞"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4131",
+          "date": "2026-08-08",
+          "result": "合格",
+          "items": "二氧化硫/铅/镉/砷/汞"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4131-s1",
+          "name": "500g 袋装",
+          "price": 5800,
+          "stock": 661
+        }
+      ],
+      "isGroup": false,
+      "desc": "金银花，亳州道地选材，低温烘干锁鲜。日常代茶饮，清润回甘。",
+      "onSale": true
+    },
+    {
+      "id": "f4134",
+      "name": "生姜",
+      "category": "yaoshi",
+      "price": 6000,
+      "originPrice": 8100,
+      "unit": "罐",
+      "sales": 2539,
+      "stock": 1749,
+      "origin": "安徽·亳州",
+      "spec": "100g / 罐",
+      "images": [
+        "/static/mock/ph-16.jpg",
+        "/static/mock/ph-17.jpg"
+      ],
+      "tags": [
+        "基地直供",
+        "检测报告齐全",
+        "人工筛选"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4134",
+        "items": "农残 33 项/重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4134",
+          "date": "2026-09-15",
+          "result": "合格",
+          "items": "农残 33 项/重金属"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4134-s1",
+          "name": "100g 罐装",
+          "price": 6000,
+          "stock": 1749
+        }
+      ],
+      "isGroup": false,
+      "desc": "生姜，亳州道地选材，低温烘干锁鲜。打粉冲服或入膳均可。",
+      "onSale": true
+    },
+    {
+      "id": "f4150",
+      "name": "莲子",
+      "category": "yaoshi",
+      "price": 5600,
+      "originPrice": 6700,
+      "unit": "袋",
+      "sales": 641,
+      "stock": 1741,
+      "origin": "安徽·亳州",
+      "spec": "250g / 袋",
+      "images": [
+        "/static/mock/ph-14.jpg",
+        "/static/mock/ph-15.jpg"
+      ],
+      "tags": [
+        "无硫熏",
+        "道地产区",
+        "初级农产品"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4150",
+        "items": "二氧化硫/铅/镉/砷/汞"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与霉菌毒素",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4150",
+          "date": "2026-09-20",
+          "result": "合格",
+          "items": "二氧化硫/铅/镉/砷/汞"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4150-s1",
+          "name": "250g 袋装",
+          "price": 5600,
+          "stock": 1741
+        }
+      ],
+      "isGroup": false,
+      "desc": "莲子，亳州道地选材，GAP 基地直供。煲汤炖煮皆宜。",
+      "onSale": true
+    },
+    {
+      "id": "f4170",
+      "name": "薏苡仁",
+      "category": "yaoshi",
+      "price": 4600,
+      "originPrice": 6000,
+      "unit": "袋",
+      "sales": 1368,
+      "stock": 1610,
+      "origin": "安徽·亳州",
+      "spec": "100g / 罐",
+      "images": [
+        "/static/mock/ph-16.jpg",
+        "/static/mock/ph-17.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "人工筛选",
+        "基地直供"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4170",
+        "items": "农残 33 项/重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与霉菌毒素",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4170",
+          "date": "2026-08-27",
+          "result": "合格",
+          "items": "农残 33 项/重金属"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4170-s1",
+          "name": "100g 袋装",
+          "price": 4600,
+          "stock": 1610
+        }
+      ],
+      "isGroup": false,
+      "desc": "薏苡仁，亳州道地选材，片形均匀、色泽自然。泡水、煮粥两相宜。",
+      "onSale": true
+    },
+    {
+      "id": "f4174",
+      "name": "山楂",
+      "category": "yaoshi",
+      "price": 6000,
+      "originPrice": 7500,
+      "unit": "袋",
+      "sales": 435,
+      "stock": 1787,
+      "origin": "安徽·亳州",
+      "spec": "100g / 罐",
+      "images": [
+        "/static/mock/ph-20.jpg",
+        "/static/mock/ph-21.jpg"
+      ],
+      "tags": [
+        "检测报告齐全",
+        "无硫熏",
+        "道地产区"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4174",
+        "items": "二氧化硫/农残/黄曲霉毒素"
+      },
+      "reports": [
+        {
+          "title": "农残与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4174",
+          "date": "2026-07-15",
+          "result": "合格",
+          "items": "二氧化硫/农残/黄曲霉毒素"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4174-s1",
+          "name": "100g 袋装",
+          "price": 6000,
+          "stock": 1787
+        }
+      ],
+      "isGroup": false,
+      "desc": "山楂，亳州道地选材，低温烘干锁鲜。泡水、煮粥两相宜。",
+      "onSale": true
+    },
+    {
+      "id": "f4177",
+      "name": "亳州粉葛",
+      "category": "yaoshi",
+      "price": 2700,
+      "originPrice": 3400,
+      "unit": "袋",
+      "sales": 135,
+      "stock": 349,
+      "origin": "安徽·亳州",
+      "spec": "250g / 袋",
+      "images": [
+        "/static/mock/ph-33.jpg",
+        "/static/mock/ph-34.jpg"
+      ],
+      "tags": [
+        "人工筛选",
+        "初级农产品",
+        "基地直供"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-4177",
+        "items": "农残 33 项/重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-4177",
+          "date": "2026-07-09",
+          "result": "合格",
+          "items": "农残 33 项/重金属"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f4177-s1",
+          "name": "250g 袋装",
+          "price": 2700,
+          "stock": 349
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 2400,
+      "groupMin": 3,
+      "desc": "粉葛，亳州道地选材，GAP 基地直供。日常代茶饮，清润回甘。",
+      "onSale": true
+    },
+    {
+      "id": "f5003",
+      "name": "亳州茯苓丁",
+      "category": "yaoshi",
+      "price": 3200,
+      "originPrice": 4000,
+      "unit": "袋",
+      "sales": 2094,
+      "stock": 1200,
+      "origin": "安徽·亳州",
+      "spec": "300g / 袋",
+      "images": [
+        "/static/mock/ph-20.jpg",
+        "/static/mock/ph-21.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "手工切丁",
+        "洁白无硫"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5003",
+        "items": "二氧化硫/重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5003",
+          "date": "2026-09-14",
+          "result": "合格",
+          "items": "二氧化硫、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5003-s1",
+          "name": "300g 袋装",
+          "price": 3200,
+          "stock": 1200
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 2900,
+      "groupMin": 2,
+      "shareRebateRate": 0.1,
+      "desc": "云南茯苓运至亳州加工，手工切丁、自然阴干。煮粥、煲汤、做茯苓饼都合适，口感粉糯。",
+      "onSale": true
+    },
+    {
+      "id": "f5004",
+      "name": "亳州芡实（鸡头米）",
+      "category": "yaoshi",
+      "price": 6600,
+      "originPrice": 8200,
+      "unit": "罐",
+      "sales": 876,
+      "stock": 520,
+      "origin": "安徽·亳州",
+      "spec": "500g / 罐",
+      "images": [
+        "/static/mock/ph-11.jpg",
+        "/static/mock/ph-12.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "整粒",
+        "秋采"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5004",
+        "items": "黄曲霉毒素/重金属"
+      },
+      "reports": [
+        {
+          "title": "黄曲霉毒素与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5004",
+          "date": "2026-09-16",
+          "result": "合格",
+          "items": "黄曲霉毒素 B1、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5004-s1",
+          "name": "500g 罐装",
+          "price": 6600,
+          "stock": 520
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.12,
+      "desc": "当年秋采芡实，整粒饱满、色泽米白。煮前泡 2 小时，与山药、小米同煮，软糯清香。",
+      "onSale": true
+    },
+    {
+      "id": "f5005",
+      "name": "宁夏中宁枸杞（头茬特级）",
+      "category": "yaoshi",
+      "price": 5200,
+      "originPrice": 6800,
+      "unit": "袋",
+      "sales": 3268,
+      "stock": 1500,
+      "origin": "宁夏·中宁",
+      "spec": "250g / 袋",
+      "images": [
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "头茬果",
+        "免洗即食"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5005",
+        "items": "二氧化硫/农残/重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫、农残与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5005",
+          "date": "2026-09-18",
+          "result": "合格",
+          "items": "二氧化硫、农残 20 项、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5005-s1",
+          "name": "250g 袋装",
+          "price": 5200,
+          "stock": 900
+        },
+        {
+          "id": "f5005-s2",
+          "name": "500g 家庭装",
+          "price": 9600,
+          "stock": 600
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 4800,
+      "groupMin": 3,
+      "shareRebateRate": 0.1,
+      "desc": "中宁头茬果，颗粒饱满、干嚼微甜。80℃ 左右温水冲泡，泡两遍后连果一起吃掉。一天 10–15 克即可，多吃无益。",
+      "onSale": true
+    },
+    {
+      "id": "f5006",
+      "name": "新疆若羌灰枣",
+      "category": "yaoshi",
+      "price": 3800,
+      "originPrice": 4800,
+      "unit": "袋",
+      "sales": 2417,
+      "stock": 1100,
+      "origin": "新疆·若羌",
+      "spec": "500g / 袋",
+      "images": [
+        "/static/mock/ph-33.jpg",
+        "/static/mock/ph-34.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "自然吊干",
+        "皮薄核小"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5006",
+        "items": "农残/重金属"
+      },
+      "reports": [
+        {
+          "title": "农残与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5006",
+          "date": "2026-09-19",
+          "result": "合格",
+          "items": "农残 12 项、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5006-s1",
+          "name": "500g 袋装",
+          "price": 3800,
+          "stock": 1100
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.1,
+      "desc": "若羌灰枣，树上自然吊干，皮薄核小、肉厚。煮粥、蒸糕、配茶都行，含糖量高，一天三五颗足够。",
+      "onSale": true
+    },
+    {
+      "id": "f5007",
+      "name": "新会陈皮（三年陈）",
+      "category": "yaoshi",
+      "price": 8800,
+      "originPrice": 10800,
+      "unit": "罐",
+      "sales": 1103,
+      "stock": 420,
+      "origin": "广东·江门新会",
+      "spec": "200g / 罐",
+      "images": [
+        "/static/mock/ph-24.jpg",
+        "/static/mock/ph-25.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "三年陈",
+        "干仓储存"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5007",
+        "items": "黄曲霉毒素/二氧化硫"
+      },
+      "reports": [
+        {
+          "title": "黄曲霉毒素与二氧化硫",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5007",
+          "date": "2026-09-20",
+          "result": "合格",
+          "items": "黄曲霉毒素 B1、二氧化硫"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5007-s1",
+          "name": "200g 罐装",
+          "price": 8800,
+          "stock": 420
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.12,
+      "desc": "新会柑皮三年陈，干仓避光储存。油室细密、气味醇香。泡茶、煲汤、炖肉各放一小瓣，去腥提香。存放注意防潮防虫。",
+      "onSale": true
+    },
+    {
+      "id": "f5008",
+      "name": "亳州贡菊",
+      "category": "yaoshi",
+      "price": 4200,
+      "originPrice": 5200,
+      "unit": "罐",
+      "sales": 1576,
+      "stock": 800,
+      "origin": "安徽·亳州",
+      "spec": "50g / 罐",
+      "images": [
+        "/static/mock/ph-15.jpg",
+        "/static/mock/ph-16.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "朵大瓣厚",
+        "无硫"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5008",
+        "items": "二氧化硫/重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5008",
+          "date": "2026-09-21",
+          "result": "合格",
+          "items": "二氧化硫、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5008-s1",
+          "name": "50g 罐装",
+          "price": 4200,
+          "stock": 800
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 3900,
+      "groupMin": 2,
+      "shareRebateRate": 0.1,
+      "desc": "亳州贡菊，朵大瓣厚、色白微黄。85℃ 冲泡，出汤清亮。泡茶选花蕾，煮梨汤选全开的花。菊花茶只是好喝的茶，别指望它治病。",
+      "onSale": true
+    },
+    {
+      "id": "f5009",
+      "name": "广西桂圆肉（无核）",
+      "category": "yaoshi",
+      "price": 5600,
+      "originPrice": 7000,
+      "unit": "罐",
+      "sales": 1892,
+      "stock": 660,
+      "origin": "广西·玉林",
+      "spec": "400g / 罐",
+      "images": [
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-07.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "无核",
+        "低温烘干"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5009",
+        "items": "二氧化硫/重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5009",
+          "date": "2026-09-22",
+          "result": "合格",
+          "items": "二氧化硫、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5009-s1",
+          "name": "400g 罐装",
+          "price": 5600,
+          "stock": 660
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.1,
+      "desc": "玉林石硖桂圆，去核低温烘干，色泽琥珀、肉厚。煮银耳羹、配红枣枸杞都好。含糖高，一次十来粒即可。",
+      "onSale": true
+    },
+    {
+      "id": "f5011",
+      "name": "亳州黑芝麻（熟）",
+      "category": "yaoshi",
+      "price": 2800,
+      "originPrice": 3600,
+      "unit": "袋",
+      "sales": 2731,
+      "stock": 1400,
+      "origin": "安徽·亳州",
+      "spec": "500g / 袋",
+      "images": [
+        "/static/mock/ph-39.jpg",
+        "/static/mock/ph-40.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "九蒸九晒",
+        "即食"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5011",
+        "items": "黄曲霉毒素/重金属"
+      },
+      "reports": [
+        {
+          "title": "黄曲霉毒素与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5011",
+          "date": "2026-09-24",
+          "result": "合格",
+          "items": "黄曲霉毒素 B1、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5011-s1",
+          "name": "500g 袋装",
+          "price": 2800,
+          "stock": 1400
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 2600,
+      "groupMin": 2,
+      "shareRebateRate": 0.08,
+      "desc": "黑芝麻蒸晒后炒熟，香而不苦、直接可食。撒在粥里、拌进糊里都行。芝麻油脂高，一天一到两勺足够。",
+      "onSale": true
+    },
+    {
+      "id": "f5012",
+      "name": "亳州桑葚干",
+      "category": "yaoshi",
+      "price": 3400,
+      "originPrice": 4400,
+      "unit": "袋",
+      "sales": 1655,
+      "stock": 880,
+      "origin": "安徽·亳州",
+      "spec": "250g / 袋",
+      "images": [
+        "/static/mock/ph-30.jpg",
+        "/static/mock/ph-31.jpg"
+      ],
+      "tags": [
+        "初级农产品",
+        "无添加糖",
+        "自然晾晒"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-5012",
+        "items": "二氧化硫/重金属"
+      },
+      "reports": [
+        {
+          "title": "二氧化硫与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-5012",
+          "date": "2026-09-25",
+          "result": "合格",
+          "items": "二氧化硫、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f5012-s1",
+          "name": "250g 袋装",
+          "price": 3400,
+          "stock": 880
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.1,
+      "desc": "亳州桑葚自然晾晒，不加糖不染色，果粒完整。泡水呈紫红色，配枸杞、菊花都好喝。开袋后密封防潮。",
+      "onSale": true
+    },
+    {
+      "id": "f6001",
+      "name": "共港菜心 · 增城基地",
+      "category": "gonggang",
+      "price": 3600,
+      "originPrice": 4600,
+      "unit": "箱",
+      "sales": 2194,
+      "stock": 600,
+      "origin": "广东·增城共港基地",
+      "spec": "2.5kg / 箱",
+      "images": [
+        "/static/mock/ph-08.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "tags": [
+        "共港标准",
+        "当日现采",
+        "冷链直发"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6001",
+        "items": "农残 68 项/重金属"
+      },
+      "reports": [
+        {
+          "title": "农药残留 68 项 + 重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6001",
+          "date": "2026-10-08",
+          "result": "合格",
+          "items": "有机磷/有机氯/拟除虫菊酯等 68 项 + 铅/镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6001-s1",
+          "name": "2.5kg 标准箱",
+          "price": 3600,
+          "stock": 400
+        },
+        {
+          "id": "f6001-s2",
+          "name": "5kg 家庭箱",
+          "price": 6800,
+          "stock": 200
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 3300,
+      "groupMin": 3,
+      "shareRebateRate": 0.1,
+      "desc": "增城备案地块种植，采后 6 小时内预冷至 0–4℃ 并进入冷链。每批留样备查，随货可查检测报告编号。",
+      "onSale": true
+    },
+    {
+      "id": "f6002",
+      "name": "共港芥兰",
+      "category": "gonggang",
+      "price": 4200,
+      "originPrice": 5200,
+      "unit": "箱",
+      "sales": 1432,
+      "stock": 480,
+      "origin": "广东·增城共港基地",
+      "spec": "2.5kg / 箱",
+      "images": [
+        "/static/mock/ph-39.jpg",
+        "/static/mock/ph-40.jpg"
+      ],
+      "tags": [
+        "共港标准",
+        "茎脆叶嫩",
+        "冷链直发"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6002",
+        "items": "农残 68 项"
+      },
+      "reports": [
+        {
+          "title": "农药残留 68 项",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6002",
+          "date": "2026-10-09",
+          "result": "合格",
+          "items": "有机磷/有机氯/拟除虫菊酯等 68 项"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6002-s1",
+          "name": "2.5kg 标准箱",
+          "price": 4200,
+          "stock": 480
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.1,
+      "desc": "执行共港蔬菜标准，茎粗脆、叶色深绿。采后 6 小时冷链锁鲜，适合白灼、清炒。",
+      "onSale": true
+    },
+    {
+      "id": "f6003",
+      "name": "同线同标同质 · 鲜鸡蛋",
+      "category": "gonggang",
+      "price": 5800,
+      "originPrice": 6800,
+      "unit": "盒",
+      "sales": 3102,
+      "stock": 900,
+      "origin": "广东·清远",
+      "spec": "30 枚 / 盒",
+      "images": [
+        "/static/mock/ph-30.jpg",
+        "/static/mock/ph-31.jpg"
+      ],
+      "tags": [
+        "共港标准",
+        "同线同标同质",
+        "可溯源"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6003",
+        "items": "沙门氏菌/抗生素残留"
+      },
+      "reports": [
+        {
+          "title": "沙门氏菌与抗生素残留",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6003",
+          "date": "2026-10-07",
+          "result": "合格",
+          "items": "沙门氏菌、恩诺沙星、氟苯尼考等"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6003-s1",
+          "name": "30 枚 / 盒",
+          "price": 5800,
+          "stock": 900
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 5400,
+      "groupMin": 2,
+      "shareRebateRate": 0.08,
+      "desc": "共港蛋鸡场同一条产线、同一标准生产。每枚蛋喷码可追溯到批次，冷藏 0–7℃ 保存。",
+      "onSale": true
+    },
+    {
+      "id": "f6004",
+      "name": "共港冰鲜清远鸡",
+      "category": "gonggang",
+      "price": 12800,
+      "originPrice": 14800,
+      "unit": "只",
+      "sales": 867,
+      "stock": 260,
+      "origin": "广东·清远",
+      "spec": "约 1.2kg / 只",
+      "images": [
+        "/static/mock/ph-21.jpg",
+        "/static/mock/ph-22.jpg"
+      ],
+      "tags": [
+        "共港标准",
+        "冰鲜不冷冻",
+        "检验检疫"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6004",
+        "items": "兽药残留/微生物"
+      },
+      "reports": [
+        {
+          "title": "兽药残留与微生物",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6004",
+          "date": "2026-10-06",
+          "result": "合格",
+          "items": "恩诺沙星、氯霉素、菌落总数、沙门氏菌"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6004-s1",
+          "name": "整只（约 1.2kg）",
+          "price": 12800,
+          "stock": 260
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.12,
+      "desc": "共港标准养殖，出栏检验检疫合格后冰鲜（0–4℃）配送，不冷冻。皮薄肉紧，白切、煲汤都合适。收后建议 3 天内食用。",
+      "onSale": true
+    },
+    {
+      "id": "f6005",
+      "name": "增城迟菜心（当季）",
+      "category": "fresh",
+      "price": 2600,
+      "originPrice": 3400,
+      "unit": "把",
+      "sales": 1876,
+      "stock": 700,
+      "origin": "广东·增城",
+      "spec": "1.5kg / 把",
+      "images": [
+        "/static/mock/ph-32.jpg",
+        "/static/mock/ph-33.jpg"
+      ],
+      "tags": [
+        "当季",
+        "带霜更甜",
+        "基地直发"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6005",
+        "items": "农残 20 项"
+      },
+      "reports": [
+        {
+          "title": "农药残留 20 项",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6005",
+          "date": "2026-10-10",
+          "result": "合格",
+          "items": "有机磷/拟除虫菊酯等 20 项"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6005-s1",
+          "name": "1.5kg / 把",
+          "price": 2600,
+          "stock": 700
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.08,
+      "desc": "冬至前后的迟菜心最甜，打过霜更好吃。清炒、白灼、滚汤都行，梗要削去老皮。",
+      "onSale": true
+    },
+    {
+      "id": "f6006",
+      "name": "云南露天番茄",
+      "category": "fresh",
+      "price": 2900,
+      "originPrice": 3800,
+      "unit": "箱",
+      "sales": 1355,
+      "stock": 560,
+      "origin": "云南·曲靖",
+      "spec": "2.5kg / 箱",
+      "images": [
+        "/static/mock/ph-23.jpg",
+        "/static/mock/ph-24.jpg"
+      ],
+      "tags": [
+        "露天种植",
+        "自然成熟",
+        "沙瓤"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6006",
+        "items": "农残 20 项/重金属"
+      },
+      "reports": [
+        {
+          "title": "农药残留与重金属",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6006",
+          "date": "2026-10-11",
+          "result": "合格",
+          "items": "农残 20 项、铅、镉"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6006-s1",
+          "name": "2.5kg / 箱",
+          "price": 2900,
+          "stock": 560
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 2600,
+      "groupMin": 3,
+      "shareRebateRate": 0.08,
+      "desc": "高原露天种植，日照足、昼夜温差大，糖度更高。自然挂红采摘，不是催熟。收到后阴凉通风处放两天更沙。",
+      "onSale": true
+    },
+    {
+      "id": "f6007",
+      "name": "山东章丘大葱",
+      "category": "fresh",
+      "price": 2200,
+      "originPrice": 2900,
+      "unit": "捆",
+      "sales": 968,
+      "stock": 620,
+      "origin": "山东·济南章丘",
+      "spec": "2.5kg / 捆",
+      "images": [
+        "/static/mock/ph-14.jpg",
+        "/static/mock/ph-15.jpg"
+      ],
+      "tags": [
+        "当季",
+        "葱白长",
+        "辛辣适中"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6007",
+        "items": "农残 20 项"
+      },
+      "reports": [
+        {
+          "title": "农药残留 20 项",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6007",
+          "date": "2026-10-12",
+          "result": "合格",
+          "items": "有机磷/拟除虫菊酯等 20 项"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6007-s1",
+          "name": "2.5kg / 捆",
+          "price": 2200,
+          "stock": 620
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.08,
+      "desc": "章丘大葱葱白长、口感脆。炒菜、卷饼、蘸酱都行。带泥保存更久，吃前再洗。",
+      "onSale": true
+    },
+    {
+      "id": "f6008",
+      "name": "海南小台农芒",
+      "category": "fresh",
+      "price": 3900,
+      "originPrice": 4900,
+      "unit": "箱",
+      "sales": 1721,
+      "stock": 430,
+      "origin": "海南·三亚",
+      "spec": "2.5kg / 箱",
+      "images": [
+        "/static/mock/ph-05.jpg",
+        "/static/mock/ph-06.jpg"
+      ],
+      "tags": [
+        "当季",
+        "树上熟",
+        "皮薄核小"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6008",
+        "items": "农残 20 项"
+      },
+      "reports": [
+        {
+          "title": "农药残留 20 项",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6008",
+          "date": "2026-10-12",
+          "result": "合格",
+          "items": "有机磷/拟除虫菊酯等 20 项"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6008-s1",
+          "name": "2.5kg / 箱",
+          "price": 3900,
+          "stock": 430
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 3600,
+      "groupMin": 3,
+      "shareRebateRate": 0.1,
+      "desc": "三亚小台农，皮薄核小、纤维少。收到后常温催熟至微香带软再吃，冷藏后风味更清甜。",
+      "onSale": true
+    },
+    {
+      "id": "f6009",
+      "name": "五常稻花香大米（当季新米）",
+      "category": "grain",
+      "price": 8900,
+      "originPrice": 10900,
+      "unit": "袋",
+      "sales": 2483,
+      "stock": 800,
+      "origin": "黑龙江·五常",
+      "spec": "5kg / 袋",
+      "images": [
+        "/static/mock/ph-37.jpg",
+        "/static/mock/ph-38.jpg"
+      ],
+      "tags": [
+        "当季新米",
+        "稻花香 2 号",
+        "真空包装"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6009",
+        "items": "重金属/黄曲霉毒素"
+      },
+      "reports": [
+        {
+          "title": "重金属与黄曲霉毒素",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6009",
+          "date": "2026-10-05",
+          "result": "合格",
+          "items": "铅、镉、无机砷、黄曲霉毒素 B1"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6009-s1",
+          "name": "5kg 真空装",
+          "price": 8900,
+          "stock": 500
+        },
+        {
+          "id": "f6009-s2",
+          "name": "10kg 家庭装",
+          "price": 16800,
+          "stock": 300
+        }
+      ],
+      "isGroup": true,
+      "groupPrice": 8400,
+      "groupMin": 2,
+      "shareRebateRate": 0.1,
+      "desc": "当年新米，五常稻花香 2 号，米粒细长、饭香明显。真空包装锁鲜，开袋后密封防潮、尽快吃完。",
+      "onSale": true
+    },
+    {
+      "id": "f6010",
+      "name": "河北蔚县小米",
+      "category": "grain",
+      "price": 3600,
+      "originPrice": 4600,
+      "unit": "袋",
+      "sales": 1928,
+      "stock": 900,
+      "origin": "河北·张家口蔚县",
+      "spec": "2.5kg / 袋",
+      "images": [
+        "/static/mock/ph-39.jpg",
+        "/static/mock/ph-40.jpg"
+      ],
+      "tags": [
+        "当季",
+        "颗粒金黄",
+        "易出油"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6010",
+        "items": "重金属/黄曲霉毒素"
+      },
+      "reports": [
+        {
+          "title": "重金属与黄曲霉毒素",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6010",
+          "date": "2026-10-05",
+          "result": "合格",
+          "items": "铅、镉、黄曲霉毒素 B1"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6010-s1",
+          "name": "2.5kg / 袋",
+          "price": 3600,
+          "stock": 900
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.08,
+      "desc": "蔚县贡米产区，颗粒金黄、熬煮易出米油。小米粥、二米饭都合适。小米好消化，适合作为杂粮入门。",
+      "onSale": true
+    },
+    {
+      "id": "f6011",
+      "name": "云南红河梯田红米",
+      "category": "grain",
+      "price": 4600,
+      "originPrice": 5800,
+      "unit": "袋",
+      "sales": 1104,
+      "stock": 520,
+      "origin": "云南·红河",
+      "spec": "2.5kg / 袋",
+      "images": [
+        "/static/mock/ph-30.jpg",
+        "/static/mock/ph-31.jpg"
+      ],
+      "tags": [
+        "当季",
+        "哈尼梯田",
+        "糙米口感"
+      ],
+      "cert": {
+        "org": "勤邦检测",
+        "reportNo": "KB-2026-6011",
+        "items": "重金属/农残"
+      },
+      "reports": [
+        {
+          "title": "重金属与农残",
+          "org": "勤邦检测",
+          "reportNo": "KB-2026-6011",
+          "date": "2026-10-06",
+          "result": "合格",
+          "items": "铅、镉、农残 12 项"
+        }
+      ],
+      "skus": [
+        {
+          "id": "f6011-s1",
+          "name": "2.5kg / 袋",
+          "price": 4600,
+          "stock": 520
+        }
+      ],
+      "isGroup": false,
+      "shareRebateRate": 0.1,
+      "desc": "哈尼梯田红米，保留部分皮层，口感偏糙、米香浓。建议先按 1:3 掺白米，适应肠胃后再逐步增加比例。",
+      "onSale": true
     }
   ],
   "yards": [
@@ -419,18 +1598,18 @@
       "city": "江西·上饶",
       "ownerType": "院主",
       "ownerName": "婺源院·阿元",
-      "ownerAvatar": "https://picsum.photos/seed/host-ayuan/100/100",
-      "cover": "https://picsum.photos/seed/yard-y4001-1/800/1000",
+      "ownerAvatar": "/static/mock/ph-22.jpg",
+      "cover": "/static/mock/ph-40.jpg",
       "images": [
-        "https://picsum.photos/seed/yard-y4001-1/900/1200",
-        "https://picsum.photos/seed/yard-y4001-2/900/1200",
-        "https://picsum.photos/seed/yard-y4001-3/900/1200",
-        "https://picsum.photos/seed/yard-y4001-4/900/1200",
-        "https://picsum.photos/seed/yard-y4001-5/900/1200",
-        "https://picsum.photos/seed/yard-y4001-6/900/1200",
-        "https://picsum.photos/seed/yard-y4001-7/900/1200",
-        "https://picsum.photos/seed/yard-y4001-8/900/1200",
-        "https://picsum.photos/seed/yard-y4001-9/900/1200"
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-01.jpg",
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-05.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-07.jpg",
+        "/static/mock/ph-08.jpg"
       ],
       "priceWeek": 280000,
       "priceMonth": 880000,
@@ -466,25 +1645,25 @@
       "commentCount": 3,
       "commentList": [
         {
-          "id": "yciu9y9t",
+          "id": "yc0pwar1",
           "userName": "林小满",
-          "avatar": "https://picsum.photos/seed/u林小满/100/100",
+          "avatar": "/static/mock/ph-29.jpg",
           "content": "云海那张图直接戳中我了，请问书房能长住写作吗？",
-          "createdAt": 1791783189306
+          "createdAt": 1793070506845
         },
         {
-          "id": "yco0jphl",
+          "id": "yckhkz0u",
           "userName": "老周",
-          "avatar": "https://picsum.photos/seed/u老周/100/100",
+          "avatar": "/static/mock/ph-05.jpg",
           "content": "菜园是自己种吗？想带娃来体验农耕",
-          "createdAt": 1791786549306
+          "createdAt": 1793073866845
         },
         {
-          "id": "yco5tscs",
+          "id": "yc7ymrb9",
           "userName": "阿元",
-          "avatar": "https://picsum.photos/seed/host-ayuan/100/100",
+          "avatar": "/static/mock/ph-22.jpg",
           "content": "书房常驻，菜园随季节，来了管够吃～",
-          "createdAt": 1791787989306
+          "createdAt": 1793075306845
         }
       ],
       "available": true,
@@ -497,18 +1676,18 @@
       "city": "浙江·湖州",
       "ownerType": "院主",
       "ownerName": "莫干院·竹隐",
-      "ownerAvatar": "https://picsum.photos/seed/host-zhuyin/100/100",
-      "cover": "https://picsum.photos/seed/yard-y4002-1/800/1000",
+      "ownerAvatar": "/static/mock/ph-29.jpg",
+      "cover": "/static/mock/ph-01.jpg",
       "images": [
-        "https://picsum.photos/seed/yard-y4002-1/900/1200",
-        "https://picsum.photos/seed/yard-y4002-2/900/1200",
-        "https://picsum.photos/seed/yard-y4002-3/900/1200",
-        "https://picsum.photos/seed/yard-y4002-4/900/1200",
-        "https://picsum.photos/seed/yard-y4002-5/900/1200",
-        "https://picsum.photos/seed/yard-y4002-6/900/1200",
-        "https://picsum.photos/seed/yard-y4002-7/900/1200",
-        "https://picsum.photos/seed/yard-y4002-8/900/1200",
-        "https://picsum.photos/seed/yard-y4002-9/900/1200"
+        "/static/mock/ph-01.jpg",
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-05.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-07.jpg",
+        "/static/mock/ph-08.jpg",
+        "/static/mock/ph-09.jpg"
       ],
       "priceWeek": 360000,
       "priceMonth": 1080000,
@@ -537,18 +1716,18 @@
       "commentCount": 2,
       "commentList": [
         {
-          "id": "ycejqrg7",
+          "id": "yctq0zl2",
           "userName": "市场部Vivian",
-          "avatar": "https://picsum.photos/seed/u市场部Vivian/100/100",
+          "avatar": "/static/mock/ph-31.jpg",
           "content": "求团建档期！20 人左右有推荐方案吗",
-          "createdAt": 1791778389306
+          "createdAt": 1793065706845
         },
         {
-          "id": "ycm21qqu",
+          "id": "yc7s3nsz",
           "userName": "竹隐",
-          "avatar": "https://picsum.photos/seed/host-zhuyin/100/100",
+          "avatar": "/static/mock/ph-29.jpg",
           "content": "20 人住得下，烧烤+泳池套餐可定制",
-          "createdAt": 1791781389306
+          "createdAt": 1793068706845
         }
       ],
       "available": true,
@@ -561,18 +1740,18 @@
       "city": "安徽·黄山",
       "ownerType": "书院",
       "ownerName": "紫阳书院·山长",
-      "ownerAvatar": "https://picsum.photos/seed/host-shanzhang/100/100",
-      "cover": "https://picsum.photos/seed/yard-y4003-1/800/1000",
+      "ownerAvatar": "/static/mock/ph-06.jpg",
+      "cover": "/static/mock/ph-02.jpg",
       "images": [
-        "https://picsum.photos/seed/yard-y4003-1/900/1200",
-        "https://picsum.photos/seed/yard-y4003-2/900/1200",
-        "https://picsum.photos/seed/yard-y4003-3/900/1200",
-        "https://picsum.photos/seed/yard-y4003-4/900/1200",
-        "https://picsum.photos/seed/yard-y4003-5/900/1200",
-        "https://picsum.photos/seed/yard-y4003-6/900/1200",
-        "https://picsum.photos/seed/yard-y4003-7/900/1200",
-        "https://picsum.photos/seed/yard-y4003-8/900/1200",
-        "https://picsum.photos/seed/yard-y4003-9/900/1200"
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-05.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-07.jpg",
+        "/static/mock/ph-08.jpg",
+        "/static/mock/ph-09.jpg",
+        "/static/mock/ph-10.jpg"
       ],
       "priceWeek": 420000,
       "priceMonth": 1280000,
@@ -607,18 +1786,18 @@
       "commentCount": 2,
       "commentList": [
         {
-          "id": "ycnh0ogl",
+          "id": "ycphmg6h",
           "userName": "国学爱好者",
-          "avatar": "https://picsum.photos/seed/u国学爱好者/100/100",
+          "avatar": "/static/mock/ph-20.jpg",
           "content": "有没有周末研学营？带孩子想的",
-          "createdAt": 1791772389306
+          "createdAt": 1793059706845
         },
         {
-          "id": "ycml5yjq",
+          "id": "ycz5yslc",
           "userName": "山长",
-          "avatar": "https://picsum.photos/seed/host-shanzhang/100/100",
+          "avatar": "/static/mock/ph-06.jpg",
           "content": "每月一期，详情看公众号「紫阳书院」",
-          "createdAt": 1791775989306
+          "createdAt": 1793063306845
         }
       ],
       "available": true,
@@ -631,18 +1810,18 @@
       "city": "广东·广州",
       "ownerType": "院主",
       "ownerName": "从化分院·小满",
-      "ownerAvatar": "https://picsum.photos/seed/host-xiaoman/100/100",
-      "cover": "https://picsum.photos/seed/yard-y4004-1/800/1000",
+      "ownerAvatar": "/static/mock/ph-23.jpg",
+      "cover": "/static/mock/ph-03.jpg",
       "images": [
-        "https://picsum.photos/seed/yard-y4004-1/900/1200",
-        "https://picsum.photos/seed/yard-y4004-2/900/1200",
-        "https://picsum.photos/seed/yard-y4004-3/900/1200",
-        "https://picsum.photos/seed/yard-y4004-4/900/1200",
-        "https://picsum.photos/seed/yard-y4004-5/900/1200",
-        "https://picsum.photos/seed/yard-y4004-6/900/1200",
-        "https://picsum.photos/seed/yard-y4004-7/900/1200",
-        "https://picsum.photos/seed/yard-y4004-8/900/1200",
-        "https://picsum.photos/seed/yard-y4004-9/900/1200"
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-05.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-07.jpg",
+        "/static/mock/ph-08.jpg",
+        "/static/mock/ph-09.jpg",
+        "/static/mock/ph-10.jpg",
+        "/static/mock/ph-11.jpg"
       ],
       "priceWeek": 220000,
       "priceMonth": 720000,
@@ -671,11 +1850,11 @@
       "commentCount": 1,
       "commentList": [
         {
-          "id": "ycpc09uh",
+          "id": "ycrutjrb",
           "userName": "宝妈Lily",
-          "avatar": "https://picsum.photos/seed/u宝妈Lily/100/100",
+          "avatar": "/static/mock/ph-11.jpg",
           "content": "亲子活动怎么报名呀？",
-          "createdAt": 1791784989306
+          "createdAt": 1793072306845
         }
       ],
       "available": true,
@@ -688,18 +1867,18 @@
       "city": "广东·广州",
       "ownerType": "房主",
       "ownerName": "房东·陈姐",
-      "ownerAvatar": "https://picsum.photos/seed/host-chenjie/100/100",
-      "cover": "https://picsum.photos/seed/yard-y4005-1/800/1000",
+      "ownerAvatar": "/static/mock/ph-04.jpg",
+      "cover": "/static/mock/ph-04.jpg",
       "images": [
-        "https://picsum.photos/seed/yard-y4005-1/900/1200",
-        "https://picsum.photos/seed/yard-y4005-2/900/1200",
-        "https://picsum.photos/seed/yard-y4005-3/900/1200",
-        "https://picsum.photos/seed/yard-y4005-4/900/1200",
-        "https://picsum.photos/seed/yard-y4005-5/900/1200",
-        "https://picsum.photos/seed/yard-y4005-6/900/1200",
-        "https://picsum.photos/seed/yard-y4005-7/900/1200",
-        "https://picsum.photos/seed/yard-y4005-8/900/1200",
-        "https://picsum.photos/seed/yard-y4005-9/900/1200"
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-05.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-07.jpg",
+        "/static/mock/ph-08.jpg",
+        "/static/mock/ph-09.jpg",
+        "/static/mock/ph-10.jpg",
+        "/static/mock/ph-11.jpg",
+        "/static/mock/ph-12.jpg"
       ],
       "priceWeek": 320000,
       "priceMonth": 980000,
@@ -728,11 +1907,11 @@
       "commentCount": 1,
       "commentList": [
         {
-          "id": "ycz6rvgs",
+          "id": "ycghg6io",
           "userName": "果果爸",
-          "avatar": "https://picsum.photos/seed/u果果爸/100/100",
+          "avatar": "/static/mock/ph-36.jpg",
           "content": "七月份还有房吗？想带娃摘荔枝",
-          "createdAt": 1791783789306
+          "createdAt": 1793071106845
         }
       ],
       "available": true,
@@ -745,18 +1924,18 @@
       "city": "云南·大理",
       "ownerType": "房主",
       "ownerName": "房东·老周",
-      "ownerAvatar": "https://picsum.photos/seed/host-laozhou/100/100",
-      "cover": "https://picsum.photos/seed/yard-y4006-1/800/1000",
+      "ownerAvatar": "/static/mock/ph-02.jpg",
+      "cover": "/static/mock/ph-05.jpg",
       "images": [
-        "https://picsum.photos/seed/yard-y4006-1/900/1200",
-        "https://picsum.photos/seed/yard-y4006-2/900/1200",
-        "https://picsum.photos/seed/yard-y4006-3/900/1200",
-        "https://picsum.photos/seed/yard-y4006-4/900/1200",
-        "https://picsum.photos/seed/yard-y4006-5/900/1200",
-        "https://picsum.photos/seed/yard-y4006-6/900/1200",
-        "https://picsum.photos/seed/yard-y4006-7/900/1200",
-        "https://picsum.photos/seed/yard-y4006-8/900/1200",
-        "https://picsum.photos/seed/yard-y4006-9/900/1200"
+        "/static/mock/ph-05.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-07.jpg",
+        "/static/mock/ph-08.jpg",
+        "/static/mock/ph-09.jpg",
+        "/static/mock/ph-10.jpg",
+        "/static/mock/ph-11.jpg",
+        "/static/mock/ph-12.jpg",
+        "/static/mock/ph-13.jpg"
       ],
       "priceWeek": 260000,
       "priceMonth": 820000,
@@ -784,18 +1963,18 @@
       "commentCount": 2,
       "commentList": [
         {
-          "id": "ycgu1dia",
+          "id": "ycueoqth",
           "userName": "写作者阿树",
-          "avatar": "https://picsum.photos/seed/u写作者阿树/100/100",
+          "avatar": "/static/mock/ph-40.jpg",
           "content": "长住写作可以申请月租吗？",
-          "createdAt": 1791780789306
+          "createdAt": 1793068106845
         },
         {
-          "id": "ycr4v465",
+          "id": "ycoqhjup",
           "userName": "老周",
-          "avatar": "https://picsum.photos/seed/host-laozhou/100/100",
+          "avatar": "/static/mock/ph-02.jpg",
           "content": "月租优惠，安静写作随便来",
-          "createdAt": 1791784389306
+          "createdAt": 1793071706845
         }
       ],
       "available": false,
@@ -808,18 +1987,18 @@
       "city": "云南·大理",
       "ownerType": "博主",
       "ownerName": "旅修博主·阿野",
-      "ownerAvatar": "https://picsum.photos/seed/host-aye/100/100",
-      "cover": "https://picsum.photos/seed/yard-y4007-1/800/1000",
+      "ownerAvatar": "/static/mock/ph-17.jpg",
+      "cover": "/static/mock/ph-06.jpg",
       "images": [
-        "https://picsum.photos/seed/yard-y4007-1/900/1200",
-        "https://picsum.photos/seed/yard-y4007-2/900/1200",
-        "https://picsum.photos/seed/yard-y4007-3/900/1200",
-        "https://picsum.photos/seed/yard-y4007-4/900/1200",
-        "https://picsum.photos/seed/yard-y4007-5/900/1200",
-        "https://picsum.photos/seed/yard-y4007-6/900/1200",
-        "https://picsum.photos/seed/yard-y4007-7/900/1200",
-        "https://picsum.photos/seed/yard-y4007-8/900/1200",
-        "https://picsum.photos/seed/yard-y4007-9/900/1200"
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-07.jpg",
+        "/static/mock/ph-08.jpg",
+        "/static/mock/ph-09.jpg",
+        "/static/mock/ph-10.jpg",
+        "/static/mock/ph-11.jpg",
+        "/static/mock/ph-12.jpg",
+        "/static/mock/ph-13.jpg",
+        "/static/mock/ph-14.jpg"
       ],
       "priceWeek": 300000,
       "priceMonth": 900000,
@@ -853,82 +2032,25 @@
       "commentCount": 3,
       "commentList": [
         {
-          "id": "ycmk4pj6",
+          "id": "yc5qcyps",
           "userName": "摄影师Mia",
-          "avatar": "https://picsum.photos/seed/u摄影师Mia/100/100",
+          "avatar": "/static/mock/ph-40.jpg",
           "content": "露台机位太绝了，求档期",
-          "createdAt": 1791777189306
+          "createdAt": 1793064506845
         },
         {
-          "id": "yc4l9b0h",
+          "id": "yczicqav",
           "userName": "阿野",
-          "avatar": "https://picsum.photos/seed/host-aye/100/100",
+          "avatar": "/static/mock/ph-17.jpg",
           "content": "十月最舒服，私信我定",
-          "createdAt": 1791779589306
+          "createdAt": 1793066906845
         },
         {
-          "id": "yc8ved83",
+          "id": "ycjl4kkt",
           "userName": "旅人小柯",
-          "avatar": "https://picsum.photos/seed/u旅人小柯/100/100",
+          "avatar": "/static/mock/ph-19.jpg",
           "content": "一个人来会不会尴尬？",
-          "createdAt": 1791786189306
-        }
-      ],
-      "available": true,
-      "owner": "房东入驻"
-    },
-    {
-      "id": "y4008",
-      "name": "亳州药圃小院",
-      "type": "country",
-      "city": "安徽·亳州",
-      "ownerType": "园主",
-      "ownerName": "药圃园主·本草君",
-      "ownerAvatar": "https://picsum.photos/seed/host-bencao/100/100",
-      "cover": "https://picsum.photos/seed/yard-y4008-1/800/1000",
-      "images": [
-        "https://picsum.photos/seed/yard-y4008-1/900/1200",
-        "https://picsum.photos/seed/yard-y4008-2/900/1200",
-        "https://picsum.photos/seed/yard-y4008-3/900/1200",
-        "https://picsum.photos/seed/yard-y4008-4/900/1200",
-        "https://picsum.photos/seed/yard-y4008-5/900/1200",
-        "https://picsum.photos/seed/yard-y4008-6/900/1200",
-        "https://picsum.photos/seed/yard-y4008-7/900/1200",
-        "https://picsum.photos/seed/yard-y4008-8/900/1200",
-        "https://picsum.photos/seed/yard-y4008-9/900/1200"
-      ],
-      "priceWeek": 240000,
-      "priceMonth": 760000,
-      "priceYear": 7600000,
-      "area": 170,
-      "beds": 3,
-      "capacity": 6,
-      "rating": 4.7,
-      "bookedCount": 29,
-      "tags": [
-        "初级农产品",
-        "药圃",
-        "养生"
-      ],
-      "facilities": [
-        "WiFi",
-        "厨房",
-        "药圃",
-        "晒台",
-        "停车"
-      ],
-      "desc": "园主自家药圃旁的小院，种着亳州道地药材，可认药、采药、跟着做节气养生餐。",
-      "copy": "我是种药的，院子紧挨着一畦畦亳州道地药材。来住的人，春天认柴胡，夏天采薄荷，秋天收菊花，我带你按节气做养生餐。不是度假村，是回到「应时食养」的中国人老日子。",
-      "likeCount": 156,
-      "shareCount": 38,
-      "commentCount": 1,
-      "commentList": [
-        {
-          "id": "ycp9kl2x",
-          "userName": "养生党",
-          "avatar": "https://picsum.photos/seed/u养生党/100/100",
-          "content": "菊花季什么时候最好？想来采",
-          "createdAt": 1791782589306
+          "createdAt": 1793073506845
         }
       ],
       "available": true,
@@ -940,15 +2062,15 @@
       "id": "p1001",
       "authorId": "u2001",
       "authorName": "阿禾",
-      "authorAvatar": "https://picsum.photos/seed/ahe/120/120",
+      "authorAvatar": "/static/mock/ph-30.jpg",
       "authorLevel": "会员",
       "topicKey": "tianyuan",
       "title": "山居的清晨，先扫院子再读书",
-      "content": "五点半醒了，天刚亮。先把院子扫一遍，落叶堆在柿子树下。煮一壶粗茶，就着晨光读了几页书。\n耕读的日子不赶，慢就是快。",
+      "content": "五点半自然醒，天蒙蒙亮，鸟先叫起来。\n\n先扫院子。竹扫帚从东墙根扫到柿子树下，落叶堆成一小堆，回头沤肥。扫完一层薄汗，正好。\n\n后山接一壶泉水，煮开泡粗茶。茶不讲究，一撮就够，喝的是等水开那段工夫。水响、壶盖一跳一跳，人跟着静下来。\n\n书是老书，《四时读书乐》翻烂了也不换。晨光斜照进来的时候，纸上的字是暖的。\n\n七点做早饭：小米粥、一枚水煮蛋、一碟腌萝卜。吃完下地，翻两垄土，把秋播的萝卜籽撒下去。\n\n耕读的日子不赶，慢就是快。",
       "images": [
-        "https://picsum.photos/seed/gds-a1/640/800",
-        "https://picsum.photos/seed/gds-a2/640/800",
-        "https://picsum.photos/seed/gds-a3/640/800"
+        "/static/posts/yard-village.jpg",
+        "/static/posts/yard-bamboo.jpg",
+        "/static/posts/garden-water.jpg"
       ],
       "audio": {
         "id": "bgm-001",
@@ -968,20 +2090,22 @@
         "price": 3800
       },
       "linkedYard": null,
-      "createdAt": 1791783189314
+      "createdAt": 1793070506859,
+      "auditStatus": "pass",
+      "visible": true
     },
     {
       "id": "p1002",
       "authorId": "u2002",
       "authorName": "老周种田",
-      "authorAvatar": "https://picsum.photos/seed/zhou/120/120",
+      "authorAvatar": "/static/mock/ph-12.jpg",
       "authorLevel": "管理员",
       "topicKey": "laodong",
       "title": "今年第一茬稻子开镰了",
-      "content": "晒了三天，谷粒咬起来嘎嘣脆。今年雨水足，亩产比去年高。\n说句实在话，种地这件事，AI 帮不上忙，得靠天、靠手、靠耐心。",
+      "content": "晒了三天，谷粒咬起来嘎嘣脆。今年雨水足，亩产比去年高。\n\n开镰那天天刚亮就下地，露水重，裤脚全湿。割、捆、脱粒，老式的打谷机一响，整个村子都知道谁家开镰了。\n\n晒谷最怕突来一场雨。三天里看了八百遍天色，云往西边走就赶紧收。\n\n今年收成好在哪里？插秧时水层控制得稳，分蘖期没遭虫，灌浆那阵子昼夜温差大——米粒实。\n\n说句实在话，种地这件事，AI 帮不上忙，得靠天、靠手、靠耐心。",
       "images": [
-        "https://picsum.photos/seed/gds-b1/640/800",
-        "https://picsum.photos/seed/gds-b2/640/800"
+        "/static/posts/field-rice.jpg",
+        "/static/posts/field-farm.jpg"
       ],
       "audio": null,
       "likes": 342,
@@ -994,22 +2118,23 @@
         "id": "y4001",
         "name": "婺源山居小院"
       },
-      "createdAt": 1791757989314
+      "createdAt": 1793045306859,
+      "auditStatus": "pass",
+      "visible": true
     },
     {
       "id": "p1003",
       "authorId": "u2003",
       "authorName": "沁园食记",
-      "authorAvatar": "https://picsum.photos/seed/qinyuan/120/120",
+      "authorAvatar": "/static/mock/ph-07.jpg",
       "authorLevel": "会员",
       "topicKey": "jiankang",
       "title": "107 种道地食材，普通人该怎么选？",
-      "content": "别一上来就买一堆。先看体质：怕冷的少碰凉性，容易上火的少碰温热。\n我自己常备的是山药、芡实、枸杞、陈皮这四样，煮粥炖汤都百搭。",
+      "content": "别一上来就买一堆。先看体质：怕冷的少碰凉性，容易上火的少碰温热。\n\n我自己常备的是山药、芡实、枸杞、陈皮这四样，煮粥炖汤都百搭。\n\n几点实操：\n一、从「食」入手，别从「药」入手。初级农产品的东西，先当食材用——煮粥、煲汤、蒸着吃，比天天泡水喝靠谱。\n二、注意重复。很多人同时喝枸杞水、吃山药粉、嚼阿胶糕，每天摄入量早就超了。\n三、留意信号。喝了两周觉得口干、上火、睡不着，先停两天再看，别硬扛。\n四、特殊人群先问医生。孕期、哺乳期、长期吃药的，别自己配。\n\n「初级农产品」四个字，重点是「食」。是饮食的一部分，不是救命稻草。",
       "images": [
-        "https://picsum.photos/seed/gds-c1/640/800",
-        "https://picsum.photos/seed/gds-c2/640/800",
-        "https://picsum.photos/seed/gds-c3/640/800",
-        "https://picsum.photos/seed/gds-c4/640/800"
+        "/static/posts/herb-herbs.jpg",
+        "/static/posts/herb-oriental.jpg",
+        "/static/posts/herb-yam-soup.jpg"
       ],
       "audio": null,
       "likes": 76,
@@ -1019,23 +2144,25 @@
       "isInPlaza": true,
       "linkedGoods": {
         "id": "f3005",
-        "name": "道地食养·四季食养礼盒",
+        "name": "初级农产品·四季食养礼盒",
         "price": 19800
       },
       "linkedYard": null,
-      "createdAt": 1791703989314
+      "createdAt": 1792991306859,
+      "auditStatus": "pass",
+      "visible": true
     },
     {
       "id": "p1004",
       "authorId": "u2004",
       "authorName": "检测员小林",
-      "authorAvatar": "https://picsum.photos/seed/lin/120/120",
+      "authorAvatar": "/static/mock/ph-01.jpg",
       "authorLevel": "会员",
       "topicKey": "shian",
       "title": "一张快检报告，重点看哪几行？",
-      "content": "很多人拿到报告只看\"合格\"两个字。其实要看三项：检测项目、检出值、限量值。\n检出值只要低于限量值，就是安全的。别被\"检出\"两个字吓到。",
+      "content": "很多人拿到报告只看「合格」两个字。其实要看三项：检测项目、检出值、限量值。\n\n怎么看：\n一、先看检测项目。列的是哪些农残、哪些项目，项目选得对不对，比结果更重要。\n二、看检出值。比如某农残检出 0.03 mg/kg。\n三、对照限量值。国标规定该项限量 0.05 mg/kg。检出值低于限量值，就是安全的。\n\n所以「检出」不等于「超标」。检出值是 0 说明没检出，检出值在限量值以内就是合格。别被「检出」两个字吓到。\n\n还有两点：\n看报告有没有 CMA/CNAS 资质章和报告编号——没有编号的，你不知道是不是原件。\n看检测日期。快检是当时的快照，不代表以后每一批都一样。\n\n一句话：合格不是「零检出」，是「低于限量」。",
       "images": [
-        "https://picsum.photos/seed/gds-d1/640/800"
+        "/static/posts/garden-lettuce.jpg"
       ],
       "audio": null,
       "likes": 210,
@@ -1045,20 +2172,22 @@
       "isInPlaza": true,
       "linkedGoods": null,
       "linkedYard": null,
-      "createdAt": 1791617589314
+      "createdAt": 1792904906859,
+      "auditStatus": "pass",
+      "visible": true
     },
     {
       "id": "p1005",
       "authorId": "u2005",
       "authorName": "小满",
-      "authorAvatar": "https://picsum.photos/seed/xiaoman/120/120",
+      "authorAvatar": "/static/mock/ph-27.jpg",
       "authorLevel": "普通用户",
       "topicKey": "tianyuan",
       "title": "阳台上的番茄结果了",
-      "content": "从种子到今天，整整 78 天。",
+      "content": "从种子到今天，整整 78 天。\n\n三月初育苗，用的是酸奶盒剪的育苗杯。出芽比想象中慢，第八天才顶土。\n\n长到四片真叶移栽，30 公分口径的深盆，一盆一棵。土是椰糠、蚯蚓粪、珍珠岩按 6:3:1 拌的，底下埋了两把腐熟羊粪。\n\n阳台朝南，一天晒得到六小时。品种是无限生长型，长到第五层花序打了顶，让它专心坐果。\n\n中间栽过跟头：开花期连着浇了两天大水，落了三朵花。后来改成「见干见湿」——手指插进土里两指节干了才浇。\n\n今天早上看见第一串转色，从青到橙，比想象中好看。\n\n78 天，就为了这一刻。",
       "images": [
-        "https://picsum.photos/seed/gds-e1/640/800",
-        "https://picsum.photos/seed/gds-e2/640/800"
+        "/static/posts/garden-lettuce.jpg",
+        "/static/posts/garden-onion.jpg"
       ],
       "audio": null,
       "likes": 6,
@@ -1068,19 +2197,21 @@
       "isInPlaza": false,
       "linkedGoods": null,
       "linkedYard": null,
-      "createdAt": 1791531189314
+      "createdAt": 1792818506859,
+      "auditStatus": "pass",
+      "visible": true
     },
     {
       "id": "p1006",
       "authorId": "u2006",
       "authorName": "临帖的人",
-      "authorAvatar": "https://picsum.photos/seed/tietie/120/120",
+      "authorAvatar": "/static/mock/ph-32.jpg",
       "authorLevel": "普通用户",
       "topicKey": "gengdu",
       "title": "抄《四时读书乐》",
-      "content": "春读书，兴味长，磨其砚，笔花香。",
+      "content": "春读书，兴味长，磨其砚，笔花香。\n\n翁森《四时读书乐》一共四首，春夏秋冬各一。我抄的是春、夏两首。\n\n抄书这件事，急不来。一开始总想着抄快点，抄完一张手酸就算了。后来放慢，一笔一笔走，反倒不累。\n\n抄到「读书之乐乐无穷，瑶琴一曲来薰风」，窗外的风正好吹过，那一瞬间觉得古人没骗人。\n一笔一画，是把自己按在当下的办法。\n\n今天抄了两页，明天接着。",
       "images": [
-        "https://picsum.photos/seed/gds-f1/640/800"
+        "/static/posts/yard-classic.jpg"
       ],
       "audio": null,
       "likes": 3,
@@ -1090,21 +2221,23 @@
       "isInPlaza": false,
       "linkedGoods": null,
       "linkedYard": null,
-      "createdAt": 1791444789314
+      "createdAt": 1792732106859,
+      "auditStatus": "pass",
+      "visible": true
     },
     {
       "id": "p1007",
       "authorId": "u1000",
       "authorName": "大卫哥哥",
-      "authorAvatar": "https://picsum.photos/seed/me/120/120",
+      "authorAvatar": "/static/mock/ph-08.jpg",
       "authorLevel": "会员",
       "topicKey": "tianyuan",
       "title": "增城小院的菜畦，翻第二遍了",
-      "content": "第一遍翻土没起垄，积水烂了两株。这次起了垄、掺了稻壳，透气多了。\n种地这事，书上写一万遍，不如自己烂两株苗。",
+      "content": "第一遍翻土没起垄，积水烂了两株。这次起了垄、掺了稻壳，透气多了。\n\n具体做法记一下，给同城的朋友参考：\n一、垄高 20 公分左右，宽度 60 公分，人蹲下去够得着两边。\n二、表层 15 公分的土过一遍筛，石块草根捡干净。\n三、稻壳先堆沤两周再用，生的直接掺会抢氮、苗发黄。\n四、底肥用腐熟羊粪，一垄大约两斤，埋到垄心，别贴根。\n\n种下去的是菜心、芥蓝、小白菜，行距 20 公分。播完浇一遍透水，之后三天不浇，逼根往下扎。\n\n种地这事，书上写一万遍，不如自己烂两株苗。",
       "images": [
-        "https://picsum.photos/seed/gds-g1/640/800",
-        "https://picsum.photos/seed/gds-g2/640/800",
-        "https://picsum.photos/seed/gds-g3/640/800"
+        "/static/posts/garden-beds.jpg",
+        "/static/posts/garden-water.jpg",
+        "/static/posts/garden-onion.jpg"
       ],
       "audio": {
         "id": "bgm-002",
@@ -1120,26 +2253,28 @@
       "isInPlaza": true,
       "linkedGoods": {
         "id": "f3001",
-        "name": "供港蔬菜礼盒 · 时令六品",
+        "name": "共港蔬菜礼盒 · 时令六品",
         "price": 12800
       },
       "linkedYard": {
         "id": "y4004",
         "name": "耕读社·从化分院"
       },
-      "createdAt": 1791718389314
+      "createdAt": 1793005706859,
+      "auditStatus": "pass",
+      "visible": true
     },
     {
       "id": "p1008",
       "authorId": "u1000",
       "authorName": "大卫哥哥",
-      "authorAvatar": "https://picsum.photos/seed/me/120/120",
+      "authorAvatar": "/static/mock/ph-08.jpg",
       "authorLevel": "会员",
       "topicKey": "shian",
       "title": "给自家阳台的菜做了次农残快检",
-      "content": "刚拿到结果，抑制率 3%，远低于 50% 的判定线。自己种自己检，心里踏实。",
+      "content": "刚拿到结果，抑制率 3%，远低于 50% 的判定线。自己种自己检，心里踏实。\n\n用的酶抑制率法快检，原理简单说：正常酶活性会被农残抑制，抑制率越高，说明农残越多。\n判定口径一般是抑制率 ≥ 50% 判为阳性，需要复检确认。3% 基本等于「没检出」。\n\n流程也分享一下：\n取样→剪碎→加提取液振荡→静置→取上清液→加酶和显色剂→上机读值。\n整个过程二十几分钟，出结果还挺快。\n\n但要说明白：快检是筛查，不是确证。它胜在快、便宜、能现场做；\n真要出报告、要打官司、要用来做品控，得用色谱质谱法在实验室做。\n\n家里种菜做快检，更多是给自己一个参照，不是给自己发合格证。",
       "images": [
-        "https://picsum.photos/seed/gds-h1/640/800"
+        "/static/posts/garden-lettuce.jpg"
       ],
       "audio": null,
       "likes": 3,
@@ -1149,7 +2284,3776 @@
       "isInPlaza": false,
       "linkedGoods": null,
       "linkedYard": null,
-      "createdAt": 1791788589314
+      "createdAt": 1793075906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1101",
+      "authorId": "u2007",
+      "authorName": "山月",
+      "authorAvatar": "/static/mock/ph-36.jpg",
+      "authorLevel": "会员",
+      "topicKey": "tianyuan",
+      "title": "在婺源山居小院住了一周，说说真实感受",
+      "content": "冲着油菜花尾巴去的，结果住下就不想走。\n\n院子在半山腰，推开木门是一方天井，青石板被踩得发亮。清晨推窗是山雾，晚上抬头是星星——在城里待久了，看见银河那一下有点想哭。\n\n房东阿元的菜园随摘随吃。孩子第一次知道黄瓜是有刺的，蹲在地里摸了半天。\n\n院里有口老井，井水冰镇西瓜，比冰箱里拿出来的好吃。\n\n住了一周，把《瓦尔登湖》看完了一半，剩下的一半没看完——因为大部分时间在发呆。\n\n要说缺点：山路窄，会车要靠边慢慢挪，新手司机慢点开。",
+      "images": [
+        "/static/posts/yard-village.jpg",
+        "/static/posts/yard-classic.jpg",
+        "/static/posts/yard-pond.jpg"
+      ],
+      "audio": {
+        "id": "bgm-010",
+        "name": "山雾",
+        "artist": "平台曲库",
+        "url": "https://music.163.com/song/media/outer/url?id=0.mp3",
+        "source": "library"
+      },
+      "likes": 137,
+      "comments": 20,
+      "shares": 15,
+      "views": 1644,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4001",
+        "name": "婺源山居小院"
+      },
+      "createdAt": 1792987706859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1102",
+      "authorId": "u2005",
+      "authorName": "小满",
+      "authorAvatar": "/static/mock/ph-27.jpg",
+      "authorLevel": "会员",
+      "topicKey": "tianyuan",
+      "title": "莫干山竹林院的清晨，是被鸟叫醒的",
+      "content": "五点半，竹林里一层薄雾，鸟叫得比闹钟准。\n\n泡一壶白茶坐在廊下，什么都不干，也不觉得浪费。风穿竹林的声音是「沙——沙——」，节奏比白噪音舒服。\n\n房子是两进的院子，二十个人住得下。我们十二个大人、五个孩子，烧烤架都用上了。孩子们在院子里追鸡，大人在灶台前手忙脚乱。\n\n院子后面就是竹山，早上沿着竹径走二十分钟到山顶，能看见整片山谷的雾在退。\n\n晚上点了灯笼，坐院子里喝酒聊天，蚊子比想象中少——房东说竹子多的地方蚊虫反而少，不知道有没有道理。\n\n走的时候把垃圾全带下山了。竹林很美，别留痕迹。",
+      "images": [
+        "/static/posts/yard-bamboo.jpg",
+        "/static/posts/yard-bamboo2.jpg",
+        "/static/posts/yard-lantern.jpg"
+      ],
+      "audio": {
+        "id": "bgm-010",
+        "name": "山雾",
+        "artist": "平台曲库",
+        "url": "https://music.163.com/song/media/outer/url?id=0.mp3",
+        "source": "library"
+      },
+      "likes": 106,
+      "comments": 18,
+      "shares": 12,
+      "views": 1060,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4002",
+        "name": "莫干山竹林院"
+      },
+      "createdAt": 1793020106859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1103",
+      "authorId": "u2004",
+      "authorName": "林一",
+      "authorAvatar": "/static/mock/ph-01.jpg",
+      "authorLevel": "社员",
+      "topicKey": "gengdu",
+      "title": "紫阳书院月度共读，这期读《齐民要术》",
+      "content": "每月一期的共读雷打不动。\n\n这期读《齐民要术》卷二，讲到古人怎么选种、怎么观土。讲到「凡谷成熟有早晚，苗秆有高下，收实有多少」，一屋子人听得入神。\n\n有两句被反复念：\n「顺天时，量地利，则用力少而成功多。」\n「耕而不劳，不如作暴。」\n\n朴素的道理，一千多年了还没过期。\n\n山长说：耕读不是复古，是把快丢掉的本事捡回来。\n\n散场后坐在廊下喝茶，聊到十点才散。下期读《农政全书》，报名已经满了。",
+      "images": [
+        "/static/posts/yard-classic.jpg",
+        "/static/posts/yard-lantern.jpg"
+      ],
+      "audio": null,
+      "likes": 49,
+      "comments": 7,
+      "shares": 11,
+      "views": 490,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4003",
+        "name": "紫阳书院"
+      },
+      "createdAt": 1792645706859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1104",
+      "authorId": "u2010",
+      "authorName": "半亩",
+      "authorAvatar": "/static/mock/ph-04.jpg",
+      "authorLevel": "社员",
+      "topicKey": "tianyuan",
+      "title": "带孩子在从化分院过了个周末",
+      "content": "周六摘菜、喂鸡、溯溪，周日睡到自然醒。\n\n孩子最记得的是摘菜——从地里拔出一根萝卜，抖掉泥，那种成就感比在超市推车强一百倍。\n\n分院有一小片稻田，站在田埂上看风吹稻浪，孩子问「米是不是从这里长出来的」。这个问题问得挺好。\n\n中午在院里的大灶吃的饭：柴火鸡、刚摘的空心菜、新米饭。城里电饭煲煮的饭，确实差那么一口气。\n\n周日什么也没安排，就是坐在院子里。孩子追鸡，大人晒太阳。\n\n回去路上孩子问：爸爸我们下次什么时候再来？\n\n这大概就是分院存在的意义。",
+      "images": [
+        "/static/posts/garden-beds.jpg",
+        "/static/posts/field-farm.jpg",
+        "/static/posts/garden-lettuce.jpg"
+      ],
+      "audio": null,
+      "likes": 20,
+      "comments": 3,
+      "shares": 5,
+      "views": 180,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4004",
+        "name": "从化分院"
+      },
+      "createdAt": 1792818506859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1105",
+      "authorId": "u2004",
+      "authorName": "林一",
+      "authorAvatar": "/static/mock/ph-01.jpg",
+      "authorLevel": "社员",
+      "topicKey": "laodong",
+      "title": "城市别墅院子也能种菜？我的 30 天实验",
+      "content": "搬进带院子的房子第一件事：翻了 20 平米土。\n\n30 天的记录：\n第 1 天：清杂草、翻土，把建筑垃圾捡干净（这块地交房时盖了三年土工布，板结得厉害）。\n第 3 天：掺了稻壳和腐熟羊粪，起垄。\n第 5 天：撒小白菜、萝卜籽、移栽番茄苗六棵。\n第 18 天：小白菜间苗，第一茬收了满满一篮。\n第 26 天：萝卜开始膨大，番茄挂了第一串果。\n第 30 天：第二茬小白菜上桌，番茄还在长。\n\n三个教训：\n一、别贪多，20 平米种五样就够了，密了招虫。\n二、浇水固定时间，早晚各看一次，中午别浇。\n三、番茄一定要搭架子，倒过两次，扶起来伤了根。\n\n物业来看了三次，最后问能不能也给他们划一块。",
+      "images": [
+        "/static/posts/garden-beds.jpg",
+        "/static/posts/garden-lettuce.jpg",
+        "/static/posts/garden-water.jpg"
+      ],
+      "audio": null,
+      "likes": 417,
+      "comments": 88,
+      "shares": 50,
+      "views": 3336,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4005",
+        "name": "城市别墅·禾风院"
+      },
+      "createdAt": 1792994906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1106",
+      "authorId": "u2004",
+      "authorName": "林一",
+      "authorAvatar": "/static/mock/ph-01.jpg",
+      "authorLevel": "社员",
+      "topicKey": "gengdu",
+      "title": "老周的书房院子，适合闭关写作",
+      "content": "三面书一面田，wifi 有但你会主动关掉。\n\n书房在院子的西厢，一张老榆木长案，抬头是窗。窗外的田刚收完，只剩茬子，反而看得远。\n\n在这住了五天，写完拖了半年的两章。作息被院子改掉了：六点自然醒，写两小时，吃早饭，再写到中午。\n\n下午不写，去田埂上走一圈，回来翻两页闲书。\n\n月租比市区一个工位还便宜。房东老周说，这里住过写论文的学生、画画的、准备考试的，走的时候都舍不得。\n\n安静是最大的奢侈品。",
+      "images": [
+        "/static/posts/yard-classic.jpg",
+        "/static/posts/yard-bamboo.jpg"
+      ],
+      "audio": {
+        "id": "bgm-010",
+        "name": "山雾",
+        "artist": "平台曲库",
+        "url": "https://music.163.com/song/media/outer/url?id=0.mp3",
+        "source": "library"
+      },
+      "likes": 74,
+      "comments": 11,
+      "shares": 25,
+      "views": 444,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4006",
+        "name": "老周的书房院子"
+      },
+      "createdAt": 1792818506859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1107",
+      "authorId": "u2003",
+      "authorName": "沁园食记",
+      "authorAvatar": "/static/mock/ph-07.jpg",
+      "authorLevel": "会员",
+      "topicKey": "tianyuan",
+      "title": "洱海边的院子，十月最舒服",
+      "content": "风停了，游客散了，洱海把安静还给本地人。\n\n阿野的院子在村子高处，看海不看人头。早起坐在露台上，水面像一块没睡醒的镜子。\n\n十月来的话，记得带件外套，早晚凉。中午风大，晒的被子要记得收。\n\n院子是白族的老房子，三坊一照壁，木头是旧的但收拾得干净。阿野说这房子是他太爷手上起的。\n\n晚饭是酸辣鱼配乳扇，还有一小杯自酿。吃完了坐在院里，能听见水声。\n\n旺季这院子要提前一个月抢，十月才好订——错峰的意义就在这儿。",
+      "images": [
+        "/static/posts/yard-pond.jpg",
+        "/static/posts/yard-classic.jpg"
+      ],
+      "audio": null,
+      "likes": 23,
+      "comments": 5,
+      "shares": 5,
+      "views": 253,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4007",
+        "name": "洱海听风院"
+      },
+      "createdAt": 1792991306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1109",
+      "authorId": "u2008",
+      "authorName": "禾下",
+      "authorAvatar": "/static/mock/ph-10.jpg",
+      "authorLevel": "社员",
+      "topicKey": "gengdu",
+      "title": "选院子三看：看水、看土、看邻居",
+      "content": "看了十几个院子，总结三条：\n\n一看水——有没有活水。夏天蚊子多不多，就看附近有没有死水塘。有活水的院子，蚊虫少一半，坐着舒服一半。\n\n二看土——能种东西的院子才有生命力。抓一把土，攥成团能散开是好的，板结成砖或者一捏就沙化的都不行。有土才能自己长菜，院子才活得起来。\n\n三看邻居——半夜狗叫和清晨鸡鸣，你总得接受一样。最怕的是隔壁住着养殖场或者麻将馆。\n\n其余的，都是锦上添花：院子大小、房子新旧、家具好不好，都可以将就。\n\n这三条筛下来，十个能剩两个。",
+      "images": [
+        "/static/posts/yard-village.jpg",
+        "/static/posts/yard-pond.jpg",
+        "/static/posts/yard-bamboo.jpg"
+      ],
+      "audio": null,
+      "likes": 62,
+      "comments": 14,
+      "shares": 13,
+      "views": 434,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4001",
+        "name": "婺源山居小院"
+      },
+      "createdAt": 1792732106859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1110",
+      "authorId": "u2006",
+      "authorName": "铁蛋",
+      "authorAvatar": "/static/mock/ph-32.jpg",
+      "authorLevel": "社员",
+      "topicKey": "tianyuan",
+      "title": "周租和月租哪个划算？算笔账",
+      "content": "以山居小院为例：周租 2800，月租 8800。\n\n算笔账：\n一周 2800 × 4 = 11200，月租 8800，一个月省 2400，另外送两次菜园采摘。\n住不满 3 周的，周租更划算；能住到第 4 周，月租反超。\n\n但我觉得真正的分界线不是钱，是心态：\n周租是试住，体验心态，行李都不用全部打开；\n月租是生活，会去买米买锅、会跟邻居打招呼、会真的钉一颗钉子。\n\n我的建议：第一次先周租试住，对眼了下个月再签月。\n\n另外提醒一句：签月租前一定问清水电网和押金怎么算，这两项最容易含糊。",
+      "images": [
+        "/static/posts/yard-classic.jpg",
+        "/static/posts/yard-village.jpg"
+      ],
+      "audio": null,
+      "likes": 13,
+      "comments": 1,
+      "shares": 2,
+      "views": 117,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4005",
+        "name": "城市别墅·禾风院"
+      },
+      "createdAt": 1793066906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1111",
+      "authorId": "u2005",
+      "authorName": "小满",
+      "authorAvatar": "/static/mock/ph-27.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "共港蔬菜到底好在哪？检测员朋友说了实话",
+      "content": "朋友在检测机构干了八年，原话：共港菜不是不打药，是每一次打药都有记录、每一批都留样。\n\n那到底好在哪？拆成四条：\n一、标准更严。共港的农残项目数量和限量值，普遍比国内普通标准更紧。\n二、全链条留痕。谁打的药、打的什么、什么时候打的、安全间隔期多久，都要有记录。\n三、批批检测。68 项农残筛查合格才放行，不合格直接就地处理，不进入流通。\n四、留样。每批留样备查，出了问题能倒查到具体田块和日期。\n\n所以那箱菜贵在哪？贵在可追溯。\n\n可追溯的意思是：出问题时，能查到是哪一垄、哪一天、用了什么。这才是食品安全的底气。\n\n当然，贵不等于绝对安全，只是把风险压得更低、把责任追得更清。",
+      "images": [
+        "/static/posts/garden-lettuce.jpg",
+        "/static/posts/garden-beds.jpg"
+      ],
+      "audio": null,
+      "likes": 397,
+      "comments": 47,
+      "shares": 87,
+      "views": 3970,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3001",
+        "name": "共港蔬菜礼盒",
+        "price": 12800
+      },
+      "linkedYard": null,
+      "createdAt": 1793012906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1112",
+      "authorId": "u2004",
+      "authorName": "林一",
+      "authorAvatar": "/static/mock/ph-01.jpg",
+      "authorLevel": "社员",
+      "topicKey": "laodong",
+      "title": "增城共港基地一日记：凌晨四点的采摘",
+      "content": "凌晨四点，头灯一亮，菜农就开始下棚了。\n\n菜要在太阳出来前采完，6 小时内进冷链，这是共港的硬规矩。日头一出来，菜叶温度上去，鲜度和货架期都会掉。\n\n跟着走了一趟流程：\n04:20 下棚采摘，手不停，割一丛码一丛；\n06:10 田间地头预冷，菜心先摊开吹；\n07:30 装筐上车，筐是带孔的标准周转筐；\n08:40 进冷链仓，中心温度打到 4℃ 左右；\n09:30 分选、称重、贴码，每批留样。\n\n我们中午吃到的那口脆甜，是别人摸黑抢出来的。\n\n菜农说了一句我记到现在：「菜是有脾气的，你对它急，它就对你不客气。」",
+      "images": [
+        "/static/posts/field-rice.jpg",
+        "/static/posts/field-farm.jpg"
+      ],
+      "audio": null,
+      "likes": 413,
+      "comments": 93,
+      "shares": 139,
+      "views": 4543,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3001",
+        "name": "共港蔬菜礼盒",
+        "price": 12800
+      },
+      "linkedYard": null,
+      "createdAt": 1792966106859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1113",
+      "authorId": "u2001",
+      "authorName": "阿禾",
+      "authorAvatar": "/static/mock/ph-30.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "时令六品开箱：这一箱够我家吃四天",
+      "content": "两大一小，一箱六品：菜心、芥蓝、奶白菜、秋葵、彩椒、菌菇。\n\n开箱先看三处：\n一看切口。菜梗切口是不是新鲜的，发白、发干、有褐变就说明放久了。\n二看温度。冷链箱到家应该还是凉的，手摸内壁有凉感。\n三看有没有压伤。绿叶菜最怕挤压，压过的叶子第二天就烂。\n\n四天吃法：\n第一天 白灼菜心，蒜蓉酱油淋一下，最见菜本身的味道。\n第二天 蒜蓉芥蓝，切段焯水后快炒，别炒久。\n第三天 奶白菜滚汤，配点瘦肉和姜片。\n第四天 彩椒炒蛋收尾，秋葵和菌菇中间穿插做了两顿。\n\n保鲜要点：绿叶菜不要洗！厨房纸包好装保鲜袋，冷藏能挺四天。\n\n一箱菜要吃五天不坏，靠的不是运气。",
+      "images": [
+        "/static/posts/garden-lettuce.jpg",
+        "/static/posts/garden-onion.jpg",
+        "/static/posts/food-dimsum.jpg"
+      ],
+      "audio": null,
+      "likes": 36,
+      "comments": 3,
+      "shares": 5,
+      "views": 252,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3001",
+        "name": "共港蔬菜礼盒",
+        "price": 12800
+      },
+      "linkedYard": null,
+      "createdAt": 1792818506859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1114",
+      "authorId": "u2010",
+      "authorName": "半亩",
+      "authorAvatar": "/static/mock/ph-04.jpg",
+      "authorLevel": "社员",
+      "topicKey": "shian",
+      "title": "给孩子选菜，我只看这三个指标",
+      "content": "给孩子选菜，我只看这三个指标。\n\n一看检测报告有没有编号。有 CMA/CNAS 资质章、有报告编号，能查到原件，才叫报告。只有一张看不出出处的表格，不算。\n二看产地能不能追溯。产地到田块、到批次，出了事能找到人。含糊写个「某某地区」的，不算。\n三看损耗。运输三天还水灵的，要么冷链做得好，要么泡过保鲜剂。这一条最难判断，只能靠长期观察。\n\n前两条耕读社的共港菜都满足，第三条我盯了半年，没踩过雷。\n\n补一句：给孩子吃绿叶菜之前，流动水多冲一会儿、把外层老叶去掉，比什么都实在。\n没必要迷信各种「洗菜神器」，清水+流水+时间，最有效。",
+      "images": [
+        "/static/posts/garden-beds.jpg",
+        "/static/posts/garden-lettuce.jpg"
+      ],
+      "audio": null,
+      "likes": 24,
+      "comments": 5,
+      "shares": 6,
+      "views": 144,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3001",
+        "name": "共港蔬菜礼盒",
+        "price": 12800
+      },
+      "linkedYard": null,
+      "createdAt": 1792645706859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1115",
+      "authorId": "u2009",
+      "authorName": "知耕",
+      "authorAvatar": "/static/mock/ph-37.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "活鱼到家还蹦跶：冷链不是玄学",
+      "content": "下单的鲈鱼，到家电解水充氧袋还冒着凉气。杀鱼的时候鱼尾巴还在动。\n\n讲一下为什么活鱼能活着到家：\n一、袋子里是充氧的（不是普通空气），鱼能呼吸；\n二、运输过程控温，温度越低鱼的新陈代谢越慢，耗氧越少；\n三、加电解质水，降低鱼的应激反应。\n三件事叠起来，鱼在路上就像「睡着」了。\n\n我的做法：收到后立刻拆袋，把鱼放进清水里缓 20 分钟让它回神，再处理。\n杀好后马上抹盐、姜片垫底，蒸八分钟。别过火，鲈鱼一老就柴。\n\n以前觉得「鲜活直达」是广告词，这次是真服了。\n\n提醒一句：活鱼到家如果已经翻肚发臭，直接拍照留证找平台，别将就。",
+      "images": [
+        "/static/posts/food-soup.jpg"
+      ],
+      "audio": null,
+      "likes": 27,
+      "comments": 2,
+      "shares": 5,
+      "views": 243,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3007",
+        "name": "鲜活鲈鱼·冷链直达",
+        "price": 8800
+      },
+      "linkedYard": null,
+      "createdAt": 1792732106859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1116",
+      "authorId": "u2002",
+      "authorName": "老周种田",
+      "authorAvatar": "/static/mock/ph-23.jpg",
+      "authorLevel": "管理员",
+      "topicKey": "jiankang",
+      "title": "杂粮怎么搭？五种粗粮的黄金比例",
+      "content": "营养师朋友给的配比：燕麦 3、糙米 3、黑米 2、红豆 1、薏米 1。\n\n关键不是配比，是泡。杂粮不泡透，煮出来内硬外烂，还伤胃。\n\n做法：\n一、前一晚泡两小时以上，糙米和燕麦最难泡软。\n二、电饭煲杂粮模式，水比平时多一成。\n三、出锅前焖十分钟，口感差一截。\n四、血糖高的长辈把白米减半掺着吃，不要全换杂粮，肠胃受不了。\n\n注意事项：\n薏米偏寒，脾胃虚寒的人炒到微黄再用；\n红豆一定要泡透煮透，没熟的红豆含皂苷，吃了容易胀气；\n刚开始吃杂粮别太猛，从四分之一主食开始，让肠胃适应两周。",
+      "images": [
+        "/static/posts/grain-mix.jpg",
+        "/static/posts/grain-millet.jpg",
+        "/static/posts/grain-seeds.jpg"
+      ],
+      "audio": null,
+      "likes": 45,
+      "comments": 7,
+      "shares": 12,
+      "views": 450,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3006",
+        "name": "五谷杂粮组合装",
+        "price": 9600
+      },
+      "linkedYard": null,
+      "createdAt": 1792904906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1117",
+      "authorId": "u2010",
+      "authorName": "半亩",
+      "authorAvatar": "/static/mock/ph-04.jpg",
+      "authorLevel": "社员",
+      "topicKey": "jiankang",
+      "title": "小米熬粥出油的关键，在水也在米",
+      "content": "新米、矿泉水、水开下米、小火四十分钟，米油厚得能挂勺。\n\n拆开说：\n米——新米最重要。去年的陈米怎么熬都清汤寡水，换当季新米，立刻不一样。挑的时候看米色是否均匀金黄、有没有哈喇味。\n水——开水下锅，冷水下米容易糊底。水和米大概 10:1，想稠一点就 8:1。\n火——大火烧开，转最小火，锅盖留一条缝，让蒸汽走。\n时间——四十分钟，中途只搅两次，搅多了不出油。\n关火别急着开盖，焖五分钟再盛。\n\n去年囤的陈米换了当季新米才明白：不是手艺问题，是米的问题。",
+      "images": [
+        "/static/posts/grain-millet2.jpg",
+        "/static/posts/grain-millet.jpg"
+      ],
+      "audio": null,
+      "likes": 6,
+      "comments": 1,
+      "shares": 1,
+      "views": 66,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3006",
+        "name": "五谷杂粮组合装",
+        "price": 9600
+      },
+      "linkedYard": null,
+      "createdAt": 1793045306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1118",
+      "authorId": "u2007",
+      "authorName": "山月",
+      "authorAvatar": "/static/mock/ph-36.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "收到菜先别急着洗，保存有讲究",
+      "content": "绿叶菜别洗！厨房纸包好装保鲜袋，冷藏能挺四天。\n\n原理很简单：洗了以后叶片表面有水，冷藏时水汽加速腐烂。要洗，就下锅前洗。\n\n分类说：\n绿叶菜——不洗，厨房纸包住吸掉多余水汽，装袋但别密封死，留个口透气。\n菌菇——纸袋装，别用塑料袋密封，不然一晚上就发黏。也别洗，用湿布擦。\n番茄——别进冰箱。低于 10℃ 会破坏风味，放阴凉处就好。已经切开的一定要冷藏。\n根茎类（萝卜、山药、洋葱）——阴凉干燥处放，别和苹果香蕉放一起。\n彩椒——冷藏可以，用厨房纸包一下。\n\n还有一个原则：先吃叶菜，后吃根茎。叶菜最不经放，根茎最耐放。\n\n一箱共港菜吃五天不坏的秘诀，全在这了。",
+      "images": [
+        "/static/posts/garden-lettuce.jpg",
+        "/static/posts/garden-onion.jpg"
+      ],
+      "audio": null,
+      "likes": 14,
+      "comments": 1,
+      "shares": 3,
+      "views": 140,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3001",
+        "name": "共港蔬菜礼盒",
+        "price": 12800
+      },
+      "linkedYard": null,
+      "createdAt": 1793038106859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1119",
+      "authorId": "u2005",
+      "authorName": "小满",
+      "authorAvatar": "/static/mock/ph-27.jpg",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "枸杞泡水，别再用 100 度开水了",
+      "content": "滚水一冲，枸杞里的甜菜碱和类胡萝卜素先死一半。\n\n怎么泡：\n水温 60–80℃，别用刚烧开的滚水。水温太高，枸杞多糖和维生素损失明显，泡出来的水发涩。\n量：干枸杞每天 5–15 克，一小撮，别当零食一把一把抓。\n时间：泡 5 分钟左右，水色微黄透亮才是正常。泡久了发酸就是坏了。\n重点：最后把枸杞嚼了。水溶性成分能泡出来，但类胡萝卜素、玉米黄质这些脂溶性成分，大半还在果肉里。\n\n两个提醒：\n一、别和绿茶同泡。绿茶里的鞣酸会和枸杞里的成分结合，影响吸收。\n二、正在吃华法林等抗凝药的人先问医生，枸杞有潜在的相互作用。\n三、感冒发热、脾胃虚寒、容易腹泻的时候先停一停。",
+      "images": [
+        "/static/posts/herb-goji.jpg",
+        "/static/posts/herb-goji-tea.jpg",
+        "/static/posts/herb-teapot.jpg"
+      ],
+      "audio": null,
+      "likes": 265,
+      "comments": 54,
+      "shares": 41,
+      "views": 2650,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f4191",
+        "name": "枸杞子",
+        "price": 8600
+      },
+      "linkedYard": null,
+      "createdAt": 1792991306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1121",
+      "authorId": "u2009",
+      "authorName": "知耕",
+      "authorAvatar": "/static/mock/ph-37.jpg",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "黄芪配枸杞，我喝了一个冬天的感受",
+      "content": "黄芪 5–10 克（大概 3–5 片）、枸杞 5–8 克，保温杯闷泡 10 分钟，当水喝。\n\n一个冬天的感受：往年必感冒两次的我，今年全勤。但个体差异很大，朋友喝一周就口干上火。\n\n几条实际经验：\n一、量要小，起步 5 克。黄芪是温性的，上火上得很快。\n二、容易上火的人加几朵菊花一起泡，中和一下。\n三、连喝不超过两周，中间停三五天，别当白开水天天灌。\n四、感冒发热的时候立刻停——中医叫「闭门留寇」，把邪气关在身体里，会更难受。\n五、湿热体质（舌苔黄腻、口苦、易长痘）、阴虚火旺的人不适合。\n\n保健是慢功夫，不是加量就能加速。",
+      "images": [
+        "/static/posts/herb-goji-tea.jpg",
+        "/static/posts/herb-teapot.jpg",
+        "/static/posts/herb-goji.jpg"
+      ],
+      "audio": null,
+      "likes": 394,
+      "comments": 54,
+      "shares": 102,
+      "views": 4728,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f4196",
+        "name": "黄芪",
+        "price": 9800
+      },
+      "linkedYard": null,
+      "createdAt": 1792984106859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1122",
+      "authorId": "u2009",
+      "authorName": "知耕",
+      "authorAvatar": "/static/mock/ph-37.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "胎菊和贡菊分不清？一文讲透",
+      "content": "胎菊和贡菊不是「好坏」关系，是用途不同。\n\n胎菊：杭白菊没开的花蕾，蒸制后烘干，颗粒状、米黄。黄酮类成分含量更高，偏清热解毒、平肝明目。适合用眼过度、熬夜、肝火旺的。\n贡菊：黄山盛开的花直接烘干，花瓣舒展、偏白。挥发油更丰富，偏疏散风热，适合感冒初期头痛咽痛、空调房干燥引起的喉咙不适。\n\n怎么泡：85℃左右热水，加盖焖 3–5 分钟。水温别太高，会破坏活性成分。可复泡 2–3 次。日常 5–8 朵，一天别超。\n\n挑货三看：\n一看朵形。胎菊要颗粒饱满、自然米黄；硫磺熏过的遇水会发绿。\n二闻气味。清香淡雅；有刺鼻酸味就是熏过。\n三看汤色。淡黄透亮；浑浊发暗就是陈货。\n\n一句话：泡茶选胎菊，煮梨汤选贡菊。别指望菊花茶治病，它就是杯好喝的茶。",
+      "images": [
+        "/static/posts/herb-juhua.jpg",
+        "/static/posts/herb-juhua-tea.jpg"
+      ],
+      "audio": null,
+      "likes": 63,
+      "comments": 13,
+      "shares": 7,
+      "views": 441,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3002",
+        "name": "亳州黄菊（胎菊）",
+        "price": 3800
+      },
+      "linkedYard": null,
+      "createdAt": 1792904906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1124",
+      "authorId": "u2005",
+      "authorName": "小满",
+      "authorAvatar": "/static/mock/ph-27.jpg",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "土蜂蜜和浓缩蜜，怎么一眼分辨",
+      "content": "不用开瓶闻，三招就够：\n\n一、滴白纸。真蜜是糖的过饱和溶液，滴下去成珠形、不渗开；掺了水的会慢慢洇成一片。\n二、挑蜜丝。筷子插进去提起来，真蜜能拉出细而透亮的丝，丝断后回缩成球。假蜜要么拉不起来，要么断得干脆。\n三、温水试。温水里放一勺，真蜜会沉底、不易化、要搅一会儿，水变浑浊；假蜜化得快，水还是清的。\n\n关于结晶：冬天结晶是正常的，不是变质。真蜜结晶细腻、手捻即化；掺白糖的结晶硬、颗粒感明显、融化慢。\n\n两个提醒：\n一、看标签。国标（GB14963）规定蜂蜜不得添加其他物质。配料表里写蔗糖、白糖、高果糖浆的，属于「蜂产品制品」，不是蜂蜜。\n二、野生土蜂蜜别迷信。蜜源不明，可能采到雷公藤、大茶药这类有毒蜜源，反而有风险，一定要从正规渠道买。\n\n喝法：成人每天 20–30 克，水温别超 50℃，否则活性酶就浪费了。1 岁以下婴儿绝对不能吃。",
+      "images": [
+        "/static/posts/herb-honey.jpg",
+        "/static/posts/herb-honey2.jpg"
+      ],
+      "audio": null,
+      "likes": 15,
+      "comments": 1,
+      "shares": 2,
+      "views": 105,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f4194",
+        "name": "蜂蜜",
+        "price": 8800
+      },
+      "linkedYard": null,
+      "createdAt": 1792818506859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1125",
+      "authorId": "u2009",
+      "authorName": "知耕",
+      "authorAvatar": "/static/mock/ph-37.jpg",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "阿胶糕自己熬，成本省一半",
+      "content": "阿胶块打粉，黄酒泡 48 小时（中间搅两次，泡到能挂筷子），加核桃、黑芝麻、红枣、枸杞，小火熬到挂旗。\n\n关键在「挂旗」：木勺舀起来往下倒，能挂成一片旗子状慢慢滴落，就到位了。早了切不成型，晚了发苦。\n\n模具铺油纸，趁热倒进去压实，晾一夜，切片装罐。算下来一罐成本不到成品价一半。\n\n三个提醒：\n一、阿胶本身偏滋腻，脾胃弱的人吃多了会腹胀、没胃口，配陈皮一起会好一点。\n二、感冒期间、经期、痰湿重的时候先停。\n三、市面上的即食阿胶糕含糖量普遍偏高，自己熬至少知道放了多少糖。\n\n就是费工夫，周末腾出半天刚刚好。",
+      "images": [
+        "/static/posts/herb-oriental.jpg",
+        "/static/posts/food-soup.jpg"
+      ],
+      "audio": null,
+      "likes": 12,
+      "comments": 2,
+      "shares": 3,
+      "views": 108,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f4201",
+        "name": "阿胶",
+        "price": 46800
+      },
+      "linkedYard": null,
+      "createdAt": 1793045306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1126",
+      "authorId": "u2001",
+      "authorName": "阿禾",
+      "authorAvatar": "/static/mock/ph-30.jpg",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "金银花加薄荷，夏天的救命茶",
+      "content": "暑气最盛那几天，金银花 3–5 克、薄荷 2–3 克，冷水下壶煮开就关火，或者沸水冲泡 5–10 分钟。\n\n薄荷要「后下」——它的有效成分是挥发油，煮久了就飞了，所以最后放。\n\n放温了喝，从喉咙凉到胃里。孩子户外回来喝一杯，比冰饮料强百倍。\n\n金银花性寒味甘，特点是不苦，所以很适合当夏天的代茶饮。配薄荷是经典组合，一清一散。\n\n但必须说清禁忌：\n一、脾胃虚寒的别喝——平时食欲差、容易腹胀腹泻、手脚凉的，喝了会更不舒服。\n二、风寒感冒（怕冷、流清涕、没嗓子痛）不适合，性寒的药会帮倒忙。\n三、气虚多汗、阴虚血燥的人忌。\n四、每天 1–2 次，连续饮用不超过 7 天。\n五、孕期、哺乳期、经期，以及正在吃药（降压、降糖、抗凝）的，先问医生。\n\n当水喝是不行的，它毕竟是初级农产品的「药」那一头。",
+      "images": [
+        "/static/posts/herb-honeysuckle.jpg",
+        "/static/posts/herb-juhua-tea.jpg"
+      ],
+      "audio": null,
+      "likes": 15,
+      "comments": 2,
+      "shares": 2,
+      "views": 90,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3002",
+        "name": "亳州黄菊（胎菊）",
+        "price": 3800
+      },
+      "linkedYard": null,
+      "createdAt": 1793066906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1129",
+      "authorId": "u2005",
+      "authorName": "小满",
+      "authorAvatar": "/static/mock/ph-27.jpg",
+      "authorLevel": "会员",
+      "topicKey": "gengdu",
+      "title": "回村三年，我的收入结构变了",
+      "content": "第一年吃老本，第二年靠接单，第三年：院子月租 + 食材团购 + 内容分成，三笔钱都活了。\n\n第一年最难，不是没钱，是心里没底。城里每月准点到账，回村以后收入是跳的。\n\n第二年靠接单撑住现金流，同时把院子收拾出来挂上去租。\n第三年开始有复利：院子有口碑了，食材有回头客了，内容有分成。\n\n收入总数没比城里高多少，但每一分钱都赚得踏实。不用通勤，不用开会，时间是自己排的。\n\n有人说这是降级，我觉得是换了一种算法：钱少了点，日子长了点。\n\n耕读这条路，慢，但它是条路。",
+      "images": [
+        "/static/posts/field-terrace.jpg",
+        "/static/posts/garden-beds.jpg"
+      ],
+      "audio": null,
+      "likes": 414,
+      "comments": 52,
+      "shares": 93,
+      "views": 4968,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1792955306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p1130",
+      "authorId": "u2004",
+      "authorName": "林一",
+      "authorAvatar": "/static/mock/ph-01.jpg",
+      "authorLevel": "社员",
+      "topicKey": "gengdu",
+      "title": "耕读社一周年，谢谢每一位同路人",
+      "content": "从 3 个人的小群，到今天 2000 多位社员。\n\n这一年做过的事：\n上线了广场，让大家的耕作日常有地方放；\n跑通了共港蔬菜和初级农产品食材，从产地到餐桌；\n签下第一批院子，婺源、莫干山、洱海、从化……有人在这里住下了。\n\n有人在这里找到了院子，有人找到了食材，更多人找到了一种不慌不忙的日子。\n\n一周年，没什么大活动，给大家鞠躬了。\n\n感谢每一位还愿意慢下来的人。路还长，一起慢慢走。",
+      "images": [
+        "/static/posts/yard-village.jpg",
+        "/static/posts/field-rice.jpg"
+      ],
+      "audio": {
+        "id": "bgm-010",
+        "name": "山雾",
+        "artist": "平台曲库",
+        "url": "https://music.163.com/song/media/outer/url?id=0.mp3",
+        "source": "library"
+      },
+      "likes": 273,
+      "comments": 27,
+      "shares": 57,
+      "views": 1638,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1792973306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2001",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "tianyuan",
+      "title": "增城小院翻第一遍地，手上磨出个茧",
+      "content": "院子荒了两年，草根缠成一坨。今天先把第一垄翻出来，深翻 25 厘米，草根过筛留着沤肥。\n土是黏黏的红壤，掺了两筐腐熟谷壳和一把石灰，透气多了。\n这一垄准备种芥菜和萝卜，冬至前能吃上。",
+      "images": [
+        "/static/posts/garden-beds.jpg",
+        "/static/posts/garden-onion.jpg",
+        "/static/posts/garden-water.jpg"
+      ],
+      "audio": null,
+      "likes": 86,
+      "comments": 14,
+      "shares": 6,
+      "views": 642,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4005",
+        "name": "增城荔枝园别墅"
+      },
+      "createdAt": 1793066906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2002",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "gengdu",
+      "title": "从化分院住了三晚，把手机放下了",
+      "content": "说是去分院，其实是去戒手机。信号一般，反而清净。\n早上六点起，扫院子、烧水、看书，一天只做三件事。\n第三晚躺下的时候，发现自己很久没这么早睡过了。",
+      "images": [
+        "/static/posts/yard-lantern.jpg",
+        "/static/posts/yard-pond.jpg",
+        "/static/posts/yard-classic.jpg"
+      ],
+      "audio": {
+        "id": "bgm-002",
+        "name": "溪山行旅",
+        "artist": "平台曲库",
+        "url": "https://music.163.com/song/media/outer/url?id=0.mp3",
+        "source": "library"
+      },
+      "likes": 132,
+      "comments": 21,
+      "shares": 11,
+      "views": 1180,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4004",
+        "name": "耕读社·从化分院"
+      },
+      "createdAt": 1793005706859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2003",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "gengdu",
+      "title": "紫阳书院的两天：上午讲学，下午种菜",
+      "content": "书院的节奏很妙——上午讲学，讲的是《四时读书乐》；下午下地，种的是冬天的白菜。\n讲完就干，干完就吃，吃完接着聊。学问没有悬在半空。\n临走带了一小袋书院自己晒的干菜，比什么伴手礼都实在。",
+      "images": [
+        "/static/posts/yard-classic.jpg",
+        "/static/posts/yard-bamboo.jpg",
+        "/static/posts/yard-lantern.jpg"
+      ],
+      "audio": null,
+      "likes": 108,
+      "comments": 17,
+      "shares": 9,
+      "views": 926,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4003",
+        "name": "徽州·紫阳书院"
+      },
+      "createdAt": 1792904906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2004",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "tianyuan",
+      "title": "苍山脚下的清晨，比闹钟好用",
+      "content": "六点不到，光先过来，从苍山顶上一路铺到院子里。\n不用定闹钟，鸟叫就够了。煮一壶水，坐着看云动。\n在这里住久了会明白，所谓\"慢生活\"不是躺平，是把注意力从屏幕搬回到天光上。",
+      "images": [
+        "/static/posts/yard-village.jpg",
+        "/static/posts/yard-pond.jpg"
+      ],
+      "audio": null,
+      "likes": 165,
+      "comments": 24,
+      "shares": 13,
+      "views": 1520,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4006",
+        "name": "大理苍山下老宅"
+      },
+      "createdAt": 1792818506859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2006",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "laodong",
+      "title": "莫干山竹林院，砍了半亩竹子的下午",
+      "content": "竹林要过密才长得直，砍下来的老竹正好做篱笆和菜架。\n一个下午砍、拖、码，腰是真酸，但院子通气了，走进去风都不一样。\n顺手把笋壳收了一筐，回去沤肥。山里没有废物。",
+      "images": [
+        "/static/posts/yard-bamboo.jpg",
+        "/static/posts/yard-bamboo2.jpg"
+      ],
+      "audio": null,
+      "likes": 76,
+      "comments": 11,
+      "shares": 5,
+      "views": 530,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4002",
+        "name": "莫干山竹林院"
+      },
+      "createdAt": 1792645706859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2007",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "一张快检报告，先看这三行",
+      "content": "很多人拿到检测报告只看\"合格\"两个字。其实先看三行更实用：\n一、样品名称和批次——对不对得上你买的这批；\n二、检测项目——农残 68 项和 5 项，不是一回事；\n三、结论栏的\"限量值\"——检出值低于限量值才叫合格，不是\"零检出\"。\n\"未检出\"和\"合格\"中间，差着整个检测方法。",
+      "images": [
+        "/static/posts/field-farm.jpg",
+        "/static/posts/grain-seeds.jpg",
+        "/static/posts/grain-millet.jpg"
+      ],
+      "audio": null,
+      "likes": 187,
+      "comments": 32,
+      "shares": 41,
+      "views": 2140,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3001",
+        "name": "共港蔬菜礼盒 · 时令六品",
+        "price": 12800
+      },
+      "linkedYard": null,
+      "createdAt": 1792984106859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2008",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "道地食材不是药，第一件事是把量吃对",
+      "content": "后台被问最多的问题：\"这个能治什么？\"\n我的回答一直是：初级农产品是食材，不是药，别指望它治病；能做的是把日常饮食调顺。\n第一件事是量。黄芪一天 5–10 克足够，起步 5 克；连着喝两周停三五天。\n第二件事是体质。怕冷和容易上火的人，同一样东西的吃法完全相反。\n有慢性病、在服药的，先问医生。",
+      "images": [
+        "/static/posts/herb-herbs.jpg",
+        "/static/posts/herb-goji.jpg"
+      ],
+      "audio": null,
+      "likes": 143,
+      "comments": 27,
+      "shares": 22,
+      "views": 1660,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3005",
+        "name": "初级农产品 · 四季食养礼盒",
+        "price": 19800
+      },
+      "linkedYard": null,
+      "createdAt": 1792969706859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2009",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "做食安这两年，我最怕的一句客套话",
+      "content": "最怕听到：\"我们这东西绝对没问题，不用检。\"\n九年义务教育教会我一件事：没有数据的话，都是情绪。\n合格的底气不是\"我保证\"，是\"这一批、这几项、这个机构、这个报告号\"。\n所以我们的东西每一批都留样，报告随货可查。麻烦，但踏实。",
+      "images": [
+        "/static/posts/field-rice.jpg"
+      ],
+      "audio": null,
+      "likes": 121,
+      "comments": 25,
+      "shares": 18,
+      "views": 1320,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1792955306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2010",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "laodong",
+      "title": "自己种的菜要不要检？我的答案是要",
+      "content": "自家阳台种的菜也要检？要的，图个心里有数。\n用的是酶抑制率快检卡，掐了三片叶子，剪碎、浸提、滴卡，15 分钟出结果。\n结果是阴性。不是为了证明什么，是想把\"检测\"这件事做得跟洗菜一样日常。",
+      "images": [
+        "/static/posts/garden-lettuce.jpg",
+        "/static/posts/garden-beds.jpg"
+      ],
+      "audio": null,
+      "likes": 98,
+      "comments": 16,
+      "shares": 7,
+      "views": 720,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1792886906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2011",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "共港标准严在哪？用两个数字说完",
+      "content": "同样是毒死蜱，共港执行香港《食物内除害剂残余规例》，不少项目限量比内地国标收紧 2–5 倍。\n举例：共港 ≤ 0.01mg/kg，国标 ≤ 0.05mg/kg。\n再加三条：备案地块先做土壤和水本底检测、批批检测留样、全程 0–4℃ 冷链不脱链。\n\"同线同标同质\"不是口号，是这几条堆出来的。",
+      "images": [
+        "/static/posts/field-terrace.jpg",
+        "/static/posts/field-farm.jpg",
+        "/static/posts/food-soup.jpg"
+      ],
+      "audio": null,
+      "likes": 176,
+      "comments": 29,
+      "shares": 36,
+      "views": 1980,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3001",
+        "name": "共港蔬菜礼盒 · 时令六品",
+        "price": 12800
+      },
+      "linkedYard": null,
+      "createdAt": 1792872506859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2012",
+      "authorId": "u1000",
+      "authorName": "大卫哥哥",
+      "authorAvatar": "/static/mock/ph-08.jpg",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "中宁枸杞我自己留了两袋，说说怎么吃",
+      "content": "头茬果颗粒饱满，干嚼微甜，不齁。\n我的吃法很朴素：早上泡水 10 粒左右，水温不要滚开，80℃ 就够，泡两遍后把枸杞一起吃掉。\n煲汤、煮粥也能放，但别久煮，最后五分钟下。\n一天 10–15 克比较合适，多吃也没用——枸杞不是糖，热量实打实。",
+      "images": [
+        "/static/posts/herb-goji.jpg",
+        "/static/posts/herb-goji-tea.jpg"
+      ],
+      "audio": null,
+      "likes": 134,
+      "comments": 23,
+      "shares": 15,
+      "views": 1420,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3004",
+        "name": "宁夏中宁枸杞",
+        "price": 4200
+      },
+      "linkedYard": null,
+      "createdAt": 1792559306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2013",
+      "authorId": "u2001",
+      "authorName": "阿禾",
+      "authorAvatar": "/static/mock/ph-30.jpg",
+      "authorLevel": "会员",
+      "topicKey": "tianyuan",
+      "title": "婺源小院的桂花开了，香得整条巷子都是",
+      "content": "今年开得晚，一场秋雨之后才全开。\n摘了小半篮做糖桂花，剩下的留着看。\n住在这里第四年，最舍不得的其实是这几棵树。",
+      "images": [
+        "/static/posts/yard-village.jpg",
+        "/static/posts/yard-bamboo.jpg",
+        "/static/posts/yard-pond.jpg"
+      ],
+      "audio": null,
+      "likes": 156,
+      "comments": 26,
+      "shares": 14,
+      "views": 1490,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4001",
+        "name": "婺源山居小院"
+      },
+      "createdAt": 1793048906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2014",
+      "authorId": "u2009",
+      "authorName": "知耕",
+      "authorAvatar": "/static/mock/ph-37.jpg",
+      "authorLevel": "会员",
+      "topicKey": "jiankang",
+      "title": "五谷杂粮怎么配才不会胀气",
+      "content": "很多人一上杂粮就胀，多半是比例和做法的问题。\n第一，别一次全换。白米里先掺三分之一杂粮，适应两周再加。\n第二，豆类必须泡够 6–8 小时，煮前换一次水。\n第三，小米、山药、南瓜这类好消化的先打底。\n杂粮是好东西，但肠胃需要台阶。",
+      "images": [
+        "/static/posts/grain-mix.jpg",
+        "/static/posts/grain-millet2.jpg"
+      ],
+      "audio": null,
+      "likes": 118,
+      "comments": 22,
+      "shares": 19,
+      "views": 1240,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f3008",
+        "name": "五谷杂粮组合装",
+        "price": 8800
+      },
+      "linkedYard": null,
+      "createdAt": 1793027306859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2015",
+      "authorId": "u2004",
+      "authorName": "检测员小林",
+      "authorAvatar": "/static/mock/ph-01.jpg",
+      "authorLevel": "会员",
+      "topicKey": "laodong",
+      "title": "霜降前把萝卜收了，最怕的是裂根",
+      "content": "萝卜最怕的是\"一干一湿\"，根就裂了。\n收之前浇一次透水，土松了再拔，不容易断。\n拔出来削顶留 2 厘米，埋沙里存，能吃到过年。\n今年种了 60 棵，裂了 7 根，还算可以。",
+      "images": [
+        "/static/posts/garden-beds.jpg",
+        "/static/posts/garden-onion.jpg"
+      ],
+      "audio": null,
+      "likes": 89,
+      "comments": 13,
+      "shares": 6,
+      "views": 660,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4004",
+        "name": "耕读社·从化分院"
+      },
+      "createdAt": 1792998506859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2016",
+      "authorId": "u2003",
+      "authorName": "沁园食记",
+      "authorAvatar": "/static/mock/ph-07.jpg",
+      "authorLevel": "会员",
+      "topicKey": "shian",
+      "title": "买菜看三样，比只比价格有用",
+      "content": "第一看标签：产地、生产日期、批次，三样齐不齐。\n第二看状态：叶菜断口是否新鲜、根茎有没有返潮发霉。\n第三看渠道：有没有可查的检测信息。\n价格便宜是好事，但便宜到不讲道理的时候，就要问一句为什么。",
+      "images": [
+        "/static/posts/garden-lettuce.jpg",
+        "/static/posts/field-farm.jpg",
+        "/static/posts/grain-seeds.jpg"
+      ],
+      "audio": null,
+      "likes": 141,
+      "comments": 24,
+      "shares": 27,
+      "views": 1580,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": null,
+      "createdAt": 1792976906859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2017",
+      "authorId": "u2005",
+      "authorName": "小满",
+      "authorAvatar": "/static/mock/ph-27.jpg",
+      "authorLevel": "普通用户",
+      "topicKey": "jiankang",
+      "title": "陈皮为什么越陈越贵？我拆了一罐看",
+      "content": "把家里放了五年的新会陈皮和一罐新的摆一起，差别肉眼可见：\n老的油室细密、颜色深褐，闻起来是醇香不是果香；新的偏橙黄，香气冲。\n老师说关键在储存：避光、防潮、防虫，每年翻晒一两次。\n放不好的陈皮，五年也是废的。",
+      "images": [
+        "/static/posts/herb-honey2.jpg",
+        "/static/posts/herb-juhua.jpg"
+      ],
+      "audio": null,
+      "likes": 127,
+      "comments": 20,
+      "shares": 16,
+      "views": 1380,
+      "isInPlaza": true,
+      "linkedGoods": {
+        "id": "f4107",
+        "name": "亳州乌梅",
+        "price": 5400
+      },
+      "linkedYard": null,
+      "createdAt": 1792948106859,
+      "auditStatus": "pass",
+      "visible": true
+    },
+    {
+      "id": "p2018",
+      "authorId": "u2010",
+      "authorName": "半亩",
+      "authorAvatar": "/static/mock/ph-04.jpg",
+      "authorLevel": "社员",
+      "topicKey": "gengdu",
+      "title": "在洱海边住了五天，把一本书读完了",
+      "content": "带了一本一直没读完的书，本来打算每天看一点，结果第二天就一口气读完了。\n旅修民宿的好处是，你不需要安排什么，时间自己会填满。\n回来之后我把手机上读书 App 的提醒关了——看书这件事，不该被提醒。",
+      "images": [
+        "/static/posts/yard-pond.jpg",
+        "/static/posts/yard-village.jpg"
+      ],
+      "audio": null,
+      "likes": 112,
+      "comments": 18,
+      "shares": 10,
+      "views": 1050,
+      "isInPlaza": true,
+      "linkedGoods": null,
+      "linkedYard": {
+        "id": "y4007",
+        "name": "洱海边·旅修民宿"
+      },
+      "createdAt": 1792933706859,
+      "auditStatus": "pass",
+      "visible": true
     }
-  ]
+  ],
+  "food_reviews": [
+    {
+      "id": "f3001-rv2",
+      "foodId": "f3001",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-16.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "尝鲜箱 3 品",
+      "isTop": true,
+      "createdAt": 1792523306868
+    },
+    {
+      "id": "f3001-rv1",
+      "foodId": "f3001",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-15.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "标准箱 6 品",
+      "isTop": false,
+      "createdAt": 1792699706868
+    },
+    {
+      "id": "f3001-rv3",
+      "foodId": "f3001",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-17.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [],
+      "skuName": "标准箱 6 品",
+      "isTop": false,
+      "createdAt": 1792346906868
+    },
+    {
+      "id": "f3001-rv4",
+      "foodId": "f3001",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-18.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "尝鲜箱 3 品",
+      "isTop": false,
+      "createdAt": 1792213706868
+    },
+    {
+      "id": "f3001-rv5",
+      "foodId": "f3001",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-19.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准箱 6 品",
+      "isTop": false,
+      "createdAt": 1792037306868
+    },
+    {
+      "id": "f3001-rv6",
+      "foodId": "f3001",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-20.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "尝鲜箱 3 品",
+      "isTop": false,
+      "createdAt": 1791860906868
+    },
+    {
+      "id": "f3006-rv1",
+      "foodId": "f3006",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-10.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792724906868
+    },
+    {
+      "id": "f3006-rv2",
+      "foodId": "f3006",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-11.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-09.jpg",
+        "/static/mock/ph-12.jpg",
+        "/static/mock/ph-15.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792548506868
+    },
+    {
+      "id": "f3006-rv3",
+      "foodId": "f3006",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-12.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792372106868
+    },
+    {
+      "id": "f3006-rv4",
+      "foodId": "f3006",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-13.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792195706868
+    },
+    {
+      "id": "f3006-rv5",
+      "foodId": "f3006",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-14.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-12.jpg",
+        "/static/mock/ph-15.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792019306868
+    },
+    {
+      "id": "f3006-rv6",
+      "foodId": "f3006",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-15.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791842906868
+    },
+    {
+      "id": "f3008-rv1",
+      "foodId": "f3008",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-32.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792976906868
+    },
+    {
+      "id": "f3008-rv2",
+      "foodId": "f3008",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-33.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792800506868
+    },
+    {
+      "id": "f3008-rv3",
+      "foodId": "f3008",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-34.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-12.jpg",
+        "/static/mock/ph-15.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792624106868
+    },
+    {
+      "id": "f3008-rv4",
+      "foodId": "f3008",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-35.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792447706868
+    },
+    {
+      "id": "f3008-rv5",
+      "foodId": "f3008",
+      "user": "小满",
+      "avatar": "/static/mock/ph-36.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792271306868
+    },
+    {
+      "id": "f3008-rv6",
+      "foodId": "f3008",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-37.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-15.jpg",
+        "/static/mock/ph-18.jpg",
+        "/static/mock/ph-21.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792094906868
+    },
+    {
+      "id": "f4104-rv1",
+      "foodId": "f4104",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-20.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792703306868
+    },
+    {
+      "id": "f4104-rv2",
+      "foodId": "f4104",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-21.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-23.jpg",
+        "/static/mock/ph-26.jpg",
+        "/static/mock/ph-29.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792526906868
+    },
+    {
+      "id": "f4104-rv3",
+      "foodId": "f4104",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-22.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792350506868
+    },
+    {
+      "id": "f4104-rv4",
+      "foodId": "f4104",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792174106868
+    },
+    {
+      "id": "f4104-rv5",
+      "foodId": "f4104",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-24.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-26.jpg",
+        "/static/mock/ph-29.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792040906868
+    },
+    {
+      "id": "f4104-rv6",
+      "foodId": "f4104",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-25.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791864506868
+    },
+    {
+      "id": "f4123-rv2",
+      "foodId": "f4123",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-32.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792436906868
+    },
+    {
+      "id": "f4123-rv1",
+      "foodId": "f4123",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-31.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792613306868
+    },
+    {
+      "id": "f4123-rv3",
+      "foodId": "f4123",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-33.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792260506868
+    },
+    {
+      "id": "f4123-rv4",
+      "foodId": "f4123",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-34.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792127306868
+    },
+    {
+      "id": "f4123-rv5",
+      "foodId": "f4123",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-35.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791950906868
+    },
+    {
+      "id": "f4123-rv6",
+      "foodId": "f4123",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-36.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791774506868
+    },
+    {
+      "id": "f4129-rv2",
+      "foodId": "f4129",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-18.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792804106868
+    },
+    {
+      "id": "f4129-rv1",
+      "foodId": "f4129",
+      "user": "简单的幸福",
+      "avatar": "/static/mock/ph-17.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-09.jpg",
+        "/static/mock/ph-12.jpg",
+        "/static/mock/ph-15.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792980506868
+    },
+    {
+      "id": "f4129-rv3",
+      "foodId": "f4129",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-19.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792627706868
+    },
+    {
+      "id": "f4129-rv4",
+      "foodId": "f4129",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-20.jpg",
+      "rating": 4,
+      "content": "东西不错，就是快递慢了一天，希望商家催一催。",
+      "images": [
+        "/static/mock/ph-12.jpg",
+        "/static/mock/ph-15.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792451306868
+    },
+    {
+      "id": "f4129-rv5",
+      "foodId": "f4129",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-21.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792274906868
+    },
+    {
+      "id": "f4129-rv6",
+      "foodId": "f4129",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-22.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792098506868
+    },
+    {
+      "id": "f4131-rv1",
+      "foodId": "f4131",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-10.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792724906868
+    },
+    {
+      "id": "f4131-rv2",
+      "foodId": "f4131",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-11.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-33.jpg",
+        "/static/mock/ph-36.jpg",
+        "/static/mock/ph-39.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792548506868
+    },
+    {
+      "id": "f4131-rv3",
+      "foodId": "f4131",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-12.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792372106868
+    },
+    {
+      "id": "f4131-rv4",
+      "foodId": "f4131",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-13.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792195706868
+    },
+    {
+      "id": "f4131-rv5",
+      "foodId": "f4131",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-14.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-36.jpg",
+        "/static/mock/ph-39.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792019306868
+    },
+    {
+      "id": "f4131-rv6",
+      "foodId": "f4131",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-15.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791842906868
+    },
+    {
+      "id": "f4134-rv2",
+      "foodId": "f4134",
+      "user": "老陈炖汤",
+      "avatar": "/static/mock/ph-24.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-36.jpg",
+        "/static/mock/ph-39.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792710506868
+    },
+    {
+      "id": "f4134-rv1",
+      "foodId": "f4134",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792886906868
+    },
+    {
+      "id": "f4134-rv3",
+      "foodId": "f4134",
+      "user": "简单的幸福",
+      "avatar": "/static/mock/ph-25.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792534106868
+    },
+    {
+      "id": "f4134-rv4",
+      "foodId": "f4134",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-26.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792357706868
+    },
+    {
+      "id": "f4134-rv5",
+      "foodId": "f4134",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-27.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-39.jpg",
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-05.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792181306868
+    },
+    {
+      "id": "f4134-rv6",
+      "foodId": "f4134",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-28.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792004906868
+    },
+    {
+      "id": "f4150-rv2",
+      "foodId": "f4150",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-22.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792458506868
+    },
+    {
+      "id": "f4150-rv1",
+      "foodId": "f4150",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-21.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-13.jpg",
+        "/static/mock/ph-16.jpg",
+        "/static/mock/ph-19.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792634906868
+    },
+    {
+      "id": "f4150-rv3",
+      "foodId": "f4150",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792282106868
+    },
+    {
+      "id": "f4150-rv4",
+      "foodId": "f4150",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-24.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-16.jpg",
+        "/static/mock/ph-19.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792105706868
+    },
+    {
+      "id": "f4150-rv5",
+      "foodId": "f4150",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-25.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791929306868
+    },
+    {
+      "id": "f4150-rv6",
+      "foodId": "f4150",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-26.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791752906868
+    },
+    {
+      "id": "f4170-rv2",
+      "foodId": "f4170",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-24.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-36.jpg",
+        "/static/mock/ph-39.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792710506868
+    },
+    {
+      "id": "f4170-rv1",
+      "foodId": "f4170",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792886906868
+    },
+    {
+      "id": "f4170-rv3",
+      "foodId": "f4170",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-25.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792534106868
+    },
+    {
+      "id": "f4170-rv4",
+      "foodId": "f4170",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-26.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792357706868
+    },
+    {
+      "id": "f4170-rv5",
+      "foodId": "f4170",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-27.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-39.jpg",
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-05.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792181306868
+    },
+    {
+      "id": "f4170-rv6",
+      "foodId": "f4170",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-28.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792004906868
+    },
+    {
+      "id": "f4174-rv2",
+      "foodId": "f4174",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-28.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792782506868
+    },
+    {
+      "id": "f4174-rv1",
+      "foodId": "f4174",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-27.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-39.jpg",
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-05.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792958906868
+    },
+    {
+      "id": "f4174-rv3",
+      "foodId": "f4174",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-29.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792606106868
+    },
+    {
+      "id": "f4174-rv4",
+      "foodId": "f4174",
+      "user": "小满",
+      "avatar": "/static/mock/ph-30.jpg",
+      "rating": 4,
+      "content": "东西不错，就是快递慢了一天，希望商家催一催。",
+      "images": [
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-05.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792472906868
+    },
+    {
+      "id": "f4174-rv5",
+      "foodId": "f4174",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-31.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792296506868
+    },
+    {
+      "id": "f4174-rv6",
+      "foodId": "f4174",
+      "user": "老陈炖汤",
+      "avatar": "/static/mock/ph-32.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792120106868
+    },
+    {
+      "id": "f4177-rv1",
+      "foodId": "f4177",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-40.jpg",
+      "rating": 4,
+      "content": "东西不错，就是快递慢了一天，希望商家催一催。",
+      "images": [
+        "/static/mock/ph-02.jpg",
+        "/static/mock/ph-05.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792732106868
+    },
+    {
+      "id": "f4177-rv2",
+      "foodId": "f4177",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-01.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792555706868
+    },
+    {
+      "id": "f4177-rv3",
+      "foodId": "f4177",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-02.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792379306868
+    },
+    {
+      "id": "f4177-rv4",
+      "foodId": "f4177",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-03.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [
+        "/static/mock/ph-05.jpg",
+        "/static/mock/ph-08.jpg",
+        "/static/mock/ph-11.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792202906868
+    },
+    {
+      "id": "f4177-rv5",
+      "foodId": "f4177",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-04.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792026506868
+    },
+    {
+      "id": "f4177-rv6",
+      "foodId": "f4177",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-05.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791850106868
+    },
+    {
+      "id": "f5003-rv2",
+      "foodId": "f5003",
+      "user": "小满",
+      "avatar": "/static/mock/ph-40.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792638506868
+    },
+    {
+      "id": "f5003-rv1",
+      "foodId": "f5003",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-39.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792814906868
+    },
+    {
+      "id": "f5003-rv3",
+      "foodId": "f5003",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-01.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-37.jpg",
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792462106868
+    },
+    {
+      "id": "f5003-rv4",
+      "foodId": "f5003",
+      "user": "老陈炖汤",
+      "avatar": "/static/mock/ph-02.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792285706868
+    },
+    {
+      "id": "f5003-rv5",
+      "foodId": "f5003",
+      "user": "简单的幸福",
+      "avatar": "/static/mock/ph-03.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792109306868
+    },
+    {
+      "id": "f5003-rv6",
+      "foodId": "f5003",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-04.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791932906868
+    },
+    {
+      "id": "f5004-rv1",
+      "foodId": "f5004",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-30.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792724906868
+    },
+    {
+      "id": "f5004-rv2",
+      "foodId": "f5004",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-31.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-37.jpg",
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792548506868
+    },
+    {
+      "id": "f5004-rv3",
+      "foodId": "f5004",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-32.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792372106868
+    },
+    {
+      "id": "f5004-rv4",
+      "foodId": "f5004",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-33.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792195706868
+    },
+    {
+      "id": "f5004-rv5",
+      "foodId": "f5004",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-34.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792019306868
+    },
+    {
+      "id": "f5004-rv6",
+      "foodId": "f5004",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-35.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791842906868
+    },
+    {
+      "id": "f5005-rv2",
+      "foodId": "f5005",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-22.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792458506868
+    },
+    {
+      "id": "f5005-rv1",
+      "foodId": "f5005",
+      "user": "简单的幸福",
+      "avatar": "/static/mock/ph-21.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-37.jpg",
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792634906868
+    },
+    {
+      "id": "f5005-rv3",
+      "foodId": "f5005",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792282106868
+    },
+    {
+      "id": "f5005-rv4",
+      "foodId": "f5005",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-24.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792105706868
+    },
+    {
+      "id": "f5005-rv5",
+      "foodId": "f5005",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-25.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791929306868
+    },
+    {
+      "id": "f5005-rv6",
+      "foodId": "f5005",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-26.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791752906868
+    },
+    {
+      "id": "f5006-rv1",
+      "foodId": "f5006",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-12.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792976906868
+    },
+    {
+      "id": "f5006-rv2",
+      "foodId": "f5006",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-13.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792800506868
+    },
+    {
+      "id": "f5006-rv3",
+      "foodId": "f5006",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-14.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792624106868
+    },
+    {
+      "id": "f5006-rv4",
+      "foodId": "f5006",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-15.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792447706868
+    },
+    {
+      "id": "f5006-rv5",
+      "foodId": "f5006",
+      "user": "小满",
+      "avatar": "/static/mock/ph-16.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792271306868
+    },
+    {
+      "id": "f5006-rv6",
+      "foodId": "f5006",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-17.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792094906868
+    },
+    {
+      "id": "f5007-rv2",
+      "foodId": "f5007",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-04.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792710506868
+    },
+    {
+      "id": "f5007-rv1",
+      "foodId": "f5007",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-03.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792886906868
+    },
+    {
+      "id": "f5007-rv3",
+      "foodId": "f5007",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-05.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792534106868
+    },
+    {
+      "id": "f5007-rv4",
+      "foodId": "f5007",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-06.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792357706868
+    },
+    {
+      "id": "f5007-rv5",
+      "foodId": "f5007",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-07.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792181306868
+    },
+    {
+      "id": "f5007-rv6",
+      "foodId": "f5007",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-08.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792004906868
+    },
+    {
+      "id": "f5008-rv1",
+      "foodId": "f5008",
+      "user": "小满",
+      "avatar": "/static/mock/ph-34.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-40.jpg",
+        "/static/mock/ph-03.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792796906868
+    },
+    {
+      "id": "f5008-rv2",
+      "foodId": "f5008",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-35.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792620506868
+    },
+    {
+      "id": "f5008-rv3",
+      "foodId": "f5008",
+      "user": "老陈炖汤",
+      "avatar": "/static/mock/ph-36.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792444106868
+    },
+    {
+      "id": "f5008-rv4",
+      "foodId": "f5008",
+      "user": "简单的幸福",
+      "avatar": "/static/mock/ph-37.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792267706868
+    },
+    {
+      "id": "f5008-rv5",
+      "foodId": "f5008",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-38.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792091306868
+    },
+    {
+      "id": "f5008-rv6",
+      "foodId": "f5008",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-39.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791914906868
+    },
+    {
+      "id": "f5009-rv2",
+      "foodId": "f5009",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-26.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792530506868
+    },
+    {
+      "id": "f5009-rv1",
+      "foodId": "f5009",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-25.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792706906868
+    },
+    {
+      "id": "f5009-rv3",
+      "foodId": "f5009",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-27.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-03.jpg",
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792354106868
+    },
+    {
+      "id": "f5009-rv4",
+      "foodId": "f5009",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-28.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792177706868
+    },
+    {
+      "id": "f5009-rv5",
+      "foodId": "f5009",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-29.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792001306868
+    },
+    {
+      "id": "f5009-rv6",
+      "foodId": "f5009",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-30.jpg",
+      "rating": 4,
+      "content": "东西不错，就是快递慢了一天，希望商家催一催。",
+      "images": [
+        "/static/mock/ph-06.jpg",
+        "/static/mock/ph-09.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791868106868
+    },
+    {
+      "id": "f5011-rv1",
+      "foodId": "f5011",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-18.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [
+        "/static/mock/ph-24.jpg",
+        "/static/mock/ph-27.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792883306868
+    },
+    {
+      "id": "f5011-rv2",
+      "foodId": "f5011",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-19.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792706906868
+    },
+    {
+      "id": "f5011-rv3",
+      "foodId": "f5011",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-20.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792530506868
+    },
+    {
+      "id": "f5011-rv4",
+      "foodId": "f5011",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-21.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-27.jpg",
+        "/static/mock/ph-30.jpg",
+        "/static/mock/ph-33.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792354106868
+    },
+    {
+      "id": "f5011-rv5",
+      "foodId": "f5011",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-22.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792177706868
+    },
+    {
+      "id": "f5011-rv6",
+      "foodId": "f5011",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792001306868
+    },
+    {
+      "id": "f5012-rv2",
+      "foodId": "f5012",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-10.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792616906868
+    },
+    {
+      "id": "f5012-rv1",
+      "foodId": "f5012",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-09.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792793306868
+    },
+    {
+      "id": "f5012-rv3",
+      "foodId": "f5012",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-11.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-27.jpg",
+        "/static/mock/ph-30.jpg",
+        "/static/mock/ph-33.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792440506868
+    },
+    {
+      "id": "f5012-rv4",
+      "foodId": "f5012",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-12.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792264106868
+    },
+    {
+      "id": "f5012-rv5",
+      "foodId": "f5012",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-13.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792087706868
+    },
+    {
+      "id": "f5012-rv6",
+      "foodId": "f5012",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-14.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-30.jpg",
+        "/static/mock/ph-33.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791954506868
+    },
+    {
+      "id": "f6001-rv1",
+      "foodId": "f6001",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-18.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [
+        "/static/mock/ph-32.jpg",
+        "/static/mock/ph-35.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792883306868
+    },
+    {
+      "id": "f6001-rv2",
+      "foodId": "f6001",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-19.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792706906868
+    },
+    {
+      "id": "f6001-rv3",
+      "foodId": "f6001",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-20.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792530506868
+    },
+    {
+      "id": "f6001-rv4",
+      "foodId": "f6001",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-21.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-35.jpg",
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792354106868
+    },
+    {
+      "id": "f6001-rv5",
+      "foodId": "f6001",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-22.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792177706868
+    },
+    {
+      "id": "f6001-rv6",
+      "foodId": "f6001",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792001306868
+    },
+    {
+      "id": "f6002-rv2",
+      "foodId": "f6002",
+      "user": "小满",
+      "avatar": "/static/mock/ph-10.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792616906868
+    },
+    {
+      "id": "f6002-rv1",
+      "foodId": "f6002",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-09.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792793306868
+    },
+    {
+      "id": "f6002-rv3",
+      "foodId": "f6002",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-11.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-35.jpg",
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792440506868
+    },
+    {
+      "id": "f6002-rv4",
+      "foodId": "f6002",
+      "user": "老陈炖汤",
+      "avatar": "/static/mock/ph-12.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792264106868
+    },
+    {
+      "id": "f6002-rv5",
+      "foodId": "f6002",
+      "user": "简单的幸福",
+      "avatar": "/static/mock/ph-13.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792087706868
+    },
+    {
+      "id": "f6002-rv6",
+      "foodId": "f6002",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-14.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791954506868
+    },
+    {
+      "id": "f6003-rv1",
+      "foodId": "f6003",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-40.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792703306868
+    },
+    {
+      "id": "f6003-rv2",
+      "foodId": "f6003",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-01.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-35.jpg",
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792526906868
+    },
+    {
+      "id": "f6003-rv3",
+      "foodId": "f6003",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-02.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792350506868
+    },
+    {
+      "id": "f6003-rv4",
+      "foodId": "f6003",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-03.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792174106868
+    },
+    {
+      "id": "f6003-rv5",
+      "foodId": "f6003",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-04.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792040906868
+    },
+    {
+      "id": "f6003-rv6",
+      "foodId": "f6003",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-05.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791864506868
+    },
+    {
+      "id": "f6004-rv2",
+      "foodId": "f6004",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-32.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792436906868
+    },
+    {
+      "id": "f6004-rv1",
+      "foodId": "f6004",
+      "user": "简单的幸福",
+      "avatar": "/static/mock/ph-31.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-35.jpg",
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792613306868
+    },
+    {
+      "id": "f6004-rv3",
+      "foodId": "f6004",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-33.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792260506868
+    },
+    {
+      "id": "f6004-rv4",
+      "foodId": "f6004",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-34.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792127306868
+    },
+    {
+      "id": "f6004-rv5",
+      "foodId": "f6004",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-35.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791950906868
+    },
+    {
+      "id": "f6004-rv6",
+      "foodId": "f6004",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-36.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791774506868
+    },
+    {
+      "id": "f6005-rv1",
+      "foodId": "f6005",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-22.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792955306868
+    },
+    {
+      "id": "f6005-rv2",
+      "foodId": "f6005",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792778906868
+    },
+    {
+      "id": "f6005-rv3",
+      "foodId": "f6005",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-24.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792645706868
+    },
+    {
+      "id": "f6005-rv4",
+      "foodId": "f6005",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-25.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792469306868
+    },
+    {
+      "id": "f6005-rv5",
+      "foodId": "f6005",
+      "user": "小满",
+      "avatar": "/static/mock/ph-26.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792292906868
+    },
+    {
+      "id": "f6005-rv6",
+      "foodId": "f6005",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-27.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-01.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-07.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792116506868
+    },
+    {
+      "id": "f6006-rv2",
+      "foodId": "f6006",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-14.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792732106868
+    },
+    {
+      "id": "f6006-rv1",
+      "foodId": "f6006",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-13.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792865306868
+    },
+    {
+      "id": "f6006-rv3",
+      "foodId": "f6006",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-15.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792555706868
+    },
+    {
+      "id": "f6006-rv4",
+      "foodId": "f6006",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-16.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792379306868
+    },
+    {
+      "id": "f6006-rv5",
+      "foodId": "f6006",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-17.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-01.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-07.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792202906868
+    },
+    {
+      "id": "f6006-rv6",
+      "foodId": "f6006",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-18.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792026506868
+    },
+    {
+      "id": "f6007-rv1",
+      "foodId": "f6007",
+      "user": "小满",
+      "avatar": "/static/mock/ph-04.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-38.jpg",
+        "/static/mock/ph-01.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792818506868
+    },
+    {
+      "id": "f6007-rv2",
+      "foodId": "f6007",
+      "user": "南岭老李",
+      "avatar": "/static/mock/ph-05.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792642106868
+    },
+    {
+      "id": "f6007-rv3",
+      "foodId": "f6007",
+      "user": "老陈炖汤",
+      "avatar": "/static/mock/ph-06.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792465706868
+    },
+    {
+      "id": "f6007-rv4",
+      "foodId": "f6007",
+      "user": "简单的幸福",
+      "avatar": "/static/mock/ph-07.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-01.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-07.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792289306868
+    },
+    {
+      "id": "f6007-rv5",
+      "foodId": "f6007",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-08.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792112906868
+    },
+    {
+      "id": "f6007-rv6",
+      "foodId": "f6007",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-09.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791936506868
+    },
+    {
+      "id": "f6008-rv2",
+      "foodId": "f6008",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-36.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792552106868
+    },
+    {
+      "id": "f6008-rv1",
+      "foodId": "f6008",
+      "user": "山间清风",
+      "avatar": "/static/mock/ph-35.jpg",
+      "rating": 5,
+      "content": "收到就能看出是当天采摘的，切口很新鲜。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792728506868
+    },
+    {
+      "id": "f6008-rv3",
+      "foodId": "f6008",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-37.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-01.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-07.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792375706868
+    },
+    {
+      "id": "f6008-rv4",
+      "foodId": "f6008",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-38.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792199306868
+    },
+    {
+      "id": "f6008-rv5",
+      "foodId": "f6008",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-39.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792022906868
+    },
+    {
+      "id": "f6008-rv6",
+      "foodId": "f6008",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-40.jpg",
+      "rating": 4,
+      "content": "东西不错，就是快递慢了一天，希望商家催一催。",
+      "images": [
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-07.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791846506868
+    },
+    {
+      "id": "f6009-rv1",
+      "foodId": "f6009",
+      "user": "耕读小白",
+      "avatar": "/static/mock/ph-26.jpg",
+      "rating": 5,
+      "content": "扫码能查到留样批号，这个透明度我服气。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792638506868
+    },
+    {
+      "id": "f6009-rv2",
+      "foodId": "f6009",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-27.jpg",
+      "rating": 5,
+      "content": "份量足，价格比同类实惠，会继续买。",
+      "images": [
+        "/static/mock/ph-01.jpg",
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-07.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792462106868
+    },
+    {
+      "id": "f6009-rv3",
+      "foodId": "f6009",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-28.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792285706868
+    },
+    {
+      "id": "f6009-rv4",
+      "foodId": "f6009",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-29.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792109306868
+    },
+    {
+      "id": "f6009-rv5",
+      "foodId": "f6009",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-30.jpg",
+      "rating": 4,
+      "content": "东西不错，就是快递慢了一天，希望商家催一催。",
+      "images": [
+        "/static/mock/ph-04.jpg",
+        "/static/mock/ph-07.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791932906868
+    },
+    {
+      "id": "f6009-rv6",
+      "foodId": "f6009",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-31.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791756506868
+    },
+    {
+      "id": "f6010-rv1",
+      "foodId": "f6010",
+      "user": "一碗汤",
+      "avatar": "/static/mock/ph-28.jpg",
+      "rating": 5,
+      "content": "给爸妈买的，说比超市的好太多，没有土腥味。",
+      "images": [
+        "/static/mock/ph-22.jpg",
+        "/static/mock/ph-25.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792904906868
+    },
+    {
+      "id": "f6010-rv2",
+      "foodId": "f6010",
+      "user": "禾下乘凉",
+      "avatar": "/static/mock/ph-29.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792728506868
+    },
+    {
+      "id": "f6010-rv3",
+      "foodId": "f6010",
+      "user": "稻香",
+      "avatar": "/static/mock/ph-30.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792552106868
+    },
+    {
+      "id": "f6010-rv4",
+      "foodId": "f6010",
+      "user": "院里的猫",
+      "avatar": "/static/mock/ph-31.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-25.jpg",
+        "/static/mock/ph-28.jpg",
+        "/static/mock/ph-31.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792375706868
+    },
+    {
+      "id": "f6010-rv5",
+      "foodId": "f6010",
+      "user": "食安小分队",
+      "avatar": "/static/mock/ph-32.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792199306868
+    },
+    {
+      "id": "f6010-rv6",
+      "foodId": "f6010",
+      "user": "春风十里",
+      "avatar": "/static/mock/ph-33.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792022906868
+    },
+    {
+      "id": "f6011-rv2",
+      "foodId": "f6011",
+      "user": "只买好的",
+      "avatar": "/static/mock/ph-20.jpg",
+      "rating": 4,
+      "content": "味道没得说，包装如果能再环保些就更好了。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": true,
+      "createdAt": 1792638506868
+    },
+    {
+      "id": "f6011-rv1",
+      "foodId": "f6011",
+      "user": "田园拾光",
+      "avatar": "/static/mock/ph-19.jpg",
+      "rating": 5,
+      "content": "炖汤特别香，孩子都多喝了一碗。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792814906868
+    },
+    {
+      "id": "f6011-rv3",
+      "foodId": "f6011",
+      "user": "阿元",
+      "avatar": "/static/mock/ph-21.jpg",
+      "rating": 5,
+      "content": "复购第三次了，家里老人小孩都爱吃，品相稳定。",
+      "images": [
+        "/static/mock/ph-25.jpg",
+        "/static/mock/ph-28.jpg",
+        "/static/mock/ph-31.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792462106868
+    },
+    {
+      "id": "f6011-rv4",
+      "foodId": "f6011",
+      "user": "菜篮子",
+      "avatar": "/static/mock/ph-22.jpg",
+      "rating": 5,
+      "content": "有检测报告可以扫，买着放心，比菜市场踏实。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792285706868
+    },
+    {
+      "id": "f6011-rv5",
+      "foodId": "f6011",
+      "user": "慢慢来",
+      "avatar": "/static/mock/ph-23.jpg",
+      "rating": 5,
+      "content": "煮出来汤色清亮，没有奇怪的药水味，真材实料。",
+      "images": [],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1792109306868
+    },
+    {
+      "id": "f6011-rv6",
+      "foodId": "f6011",
+      "user": "应季而食",
+      "avatar": "/static/mock/ph-24.jpg",
+      "rating": 5,
+      "content": "物流快，隔天就到了，闻起来就是自然的味道。",
+      "images": [
+        "/static/mock/ph-28.jpg",
+        "/static/mock/ph-31.jpg"
+      ],
+      "skuName": "标准装",
+      "isTop": false,
+      "createdAt": 1791932906868
+    }
+  ],
+  "_meta": {
+    "generatedAt": "2026-10-27T05:08:26.869Z",
+    "limit": null,
+    "only": null,
+    "counts": {
+      "foods": 32,
+      "yards": 7,
+      "posts": 50,
+      "food_reviews": 192
+    },
+    "source": "src/mock (compliance-filtered)"
+  }
 }
