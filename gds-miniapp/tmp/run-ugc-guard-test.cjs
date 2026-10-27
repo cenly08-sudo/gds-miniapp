@@ -113,5 +113,32 @@ const allSrc = ['src/App.vue']
   ok(`${path.basename(f)} 有分享配置`, s.includes('onShareAppMessage'))
 })
 
+console.log('\n=== 6. 读兜底与 UGC 写操作上云接线 ===')
+;[
+  ['src/api/food.js', ['mockFallback(params)', "cloudQuery('foods'"]],
+  ['src/api/post.js', ['cloudDetail(', "cloudQuery('posts', params,", 'contentWrite(']],
+  ['src/api/yard.js', ["cloudQuery('yards', params,", 'contentWrite(']],
+  ['src/api/favorite.js', ["cloudQuery('favorites'", 'contentWrite(']],
+  ['src/api/message.js', ["cloudQuery('notifications'", 'contentWrite(']],
+  ['src/api/report.js', ["cloudQuery('reports'", 'contentWrite(']],
+].forEach(([f, needles]) => {
+  const s = read(f)
+  ok(`${path.basename(f)} 已接云端兜底/写入`, needles.every((n) => s.includes(n)), needles.join(' | '))
+})
+
+// contentWrite 云函数必须覆盖的 action（与云函数 HANDLERS 一一对应）
+const cf = read('backend/cloudfunctions/contentWrite/index.js')
+const ACTIONS = [
+  'post.create', 'post.update', 'post.like', 'post.comment', 'post.share',
+  'yard.like', 'yard.share', 'yard.comment',
+  'favorite.toggle', 'notify.read', 'notify.readAll',
+  'report.submit', 'report.handle', 'user.block', 'user.unblock',
+]
+ACTIONS.forEach((a) => {
+  ok(`contentWrite 支持 ${a}`, cf.includes(`'${a}'`) || cf.includes(`"${a}"`) || cf.includes(`${a}`))
+})
+ok('contentWrite 强制校验 OPENID', /OPENID[\s\S]{0,400}401/.test(cf))
+ok('dataQuery 私有集合强制 openid 过滤', /PRIVATE_COLLECTIONS[\s\S]{0,800}cond\s*=\s*\{\s*\.\.\.cond,\s*openid:\s*OPENID\s*\}/.test(read('backend/cloudfunctions/dataQuery/index.js')))
+
 console.log(`\n---- 断言 ${pass + fail} 条，通过 ${pass}，失败 ${fail} ----\n`)
 process.exit(fail ? 1 : 0)
