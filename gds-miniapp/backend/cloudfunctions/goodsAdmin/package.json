@@ -1,0 +1,9 @@
+{
+  "name": "goodsAdmin",
+  "version": "1.0.0",
+  "description": "商品管理：店主对自己店铺商品的增删改查（服务端归属隔离）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

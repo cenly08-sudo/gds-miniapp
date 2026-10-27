@@ -1070,7 +1070,7 @@ const routes = [
   {
     method: 'GET',
     pattern: /^\/mgmt\/goods$/,
-    handler: () => foods.map((f) => ({ ...clone(f), onShelf: f.onShelf !== false })),
+    handler: () => foods.filter((f) => !f.deleted).map((f) => ({ ...clone(f), onShelf: f.onShelf !== false })),
   },
   {
     method: 'POST',
@@ -1088,7 +1088,7 @@ const routes = [
     method: 'GET',
     pattern: /^\/mgmt\/goods\/([^/]+)$/,
     handler: ({ params }) => {
-      const f = foods.find((x) => x.id === params[0])
+      const f = foods.find((x) => x.id === params[0] && !x.deleted)
       if (!f) return { __error: true, code: 404, message: '商品不存在' }
       return clone(f)
     },
@@ -1099,7 +1099,11 @@ const routes = [
     handler: ({ params, data = {} }) => {
       const f = foods.find((x) => x.id === params[0])
       if (!f) return { __error: true, code: 404, message: '商品不存在' }
-      const allow = ['name', 'category', 'price', 'originPrice', 'unit', 'stock', 'origin', 'spec', 'tags', 'desc', 'onShelf', 'isGroup', 'groupPrice', 'groupMin']
+      const allow = [
+        'name', 'category', 'price', 'originPrice', 'unit', 'stock', 'stockWarn',
+        'origin', 'spec', 'tags', 'desc', 'onShelf', 'isGroup', 'groupPrice', 'groupMin',
+        'images', 'skus', 'reports',
+      ]
       allow.forEach((k) => {
         if (data[k] !== undefined) f[k] = data[k]
       })
@@ -1107,6 +1111,20 @@ const routes = [
         f.images = [data.cover, ...((f.images || []).slice(1))]
       }
       return clone(f)
+    },
+  },
+  /* 删除：软删（真实云函数同口径），保留历史订单对商品的引用 */
+  {
+    method: 'DELETE',
+    pattern: /^\/mgmt\/goods\/([^/]+)$/,
+    handler: ({ params }) => {
+      const f = foods.find((x) => x.id === params[0])
+      if (!f) return { __error: true, code: 404, message: '商品不存在' }
+      f.deleted = true
+      f.onSale = false
+      f.onShelf = false
+      pushLog('删除商品', f.name)
+      return { ok: true, id: f.id, deleted: true }
     },
   },
   {
@@ -1122,13 +1140,28 @@ const routes = [
         originPrice: Number(data.originPrice) || 0,
         unit: data.unit || '份',
         stock: Number(data.stock) || 0,
+        stockWarn: data.stockWarn === undefined ? 10 : Number(data.stockWarn) || 0,
+        ownerId: data.ownerId || 'local',
         origin: data.origin || '',
         spec: data.spec || '',
-        images: data.cover ? [data.cover] : [mockImg(id)],
+        images: Array.isArray(data.images) && data.images.length
+          ? data.images.slice(0, 8)
+          : data.cover ? [data.cover] : [mockImg(id)],
         tags: data.tags || [],
         cert: { org: '勤邦检测', reportNo: '', items: '' },
-        reports: data.testReport ? [{ title: '勤邦检测', org: '勤邦检测', reportNo: '', date: '', result: '合格', items: data.testReport }] : [],
-        skus: [{ id: id + '-s1', name: '默认规格', price: Number(data.price) || 0, stock: Number(data.stock) || 0 }],
+        reports: Array.isArray(data.reports) && data.reports.length
+          ? data.reports.slice(0, 5)
+          : data.testReport
+            ? [{ title: '勤邦检测', org: '勤邦检测', reportNo: '', date: '', result: '合格', items: data.testReport }]
+            : [],
+        skus: Array.isArray(data.skus) && data.skus.length
+          ? data.skus.slice(0, 20).map((s, i) => ({
+              id: s.id || id + '-s' + (i + 1),
+              name: s.name || '默认规格',
+              price: Number(s.price) || 0,
+              stock: Number(s.stock) || 0,
+            }))
+          : [],
         isGroup: !!data.isGroup,
         groupPrice: Number(data.groupPrice) || 0,
         groupMin: Number(data.groupMin) || 0,

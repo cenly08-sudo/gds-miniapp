@@ -60,18 +60,18 @@
           <view class="card-title">时间</view>
           <view class="row">
             <text class="lab">截单日期</text>
-            <picker mode="date" :value="endDate" :start="today" @change="onEndChange">
+            <picker mode="date" :value="form.endDate" :start="today" @change="onEndChange">
               <view class="pick">
-                <text>{{ endDate }}</text>
+                <text>{{ form.endDate }}</text>
                 <text class="pick-arr">›</text>
               </view>
             </picker>
           </view>
           <view class="row">
             <text class="lab">自提日期</text>
-            <picker mode="date" :value="pickupDate" :start="today" @change="onPickupDateChange">
+            <picker mode="date" :value="form.pickupDate" :start="today" @change="onPickupDateChange">
               <view class="pick">
-                <text>{{ pickupDate }}</text>
+                <text>{{ form.pickupDate }}</text>
                 <text class="pick-arr">›</text>
               </view>
             </picker>

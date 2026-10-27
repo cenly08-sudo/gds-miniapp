@@ -19,6 +19,7 @@
     "backend:start": "cd backend && npm start",
     "dev:all": "concurrently -k -n backend,frontend -c yellow,cyan \"npm run backend:dev\" \"npm run dev:mp-weixin\"",
     "check": "node scripts/check-vue-esm.cjs",
+    "check:tpl": "node scripts/check-tpl-refs.cjs",
     "check:seed": "node scripts/check-seed-data.cjs",
     "seed:gen": "node scripts/gen-seed-data.cjs",
     "seed:cloud": "node backend/scripts/seed-cloud.cjs",

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """本次审计的人工核对结论（脚本只负责渲染，结论写在这里，改这里即可刷新看板）"""
 
-AUDIT_DATE = "2026-10-25"
-PACKAGE_KB = 1637.8
+AUDIT_DATE = "2026-10-27"
+PACKAGE_KB = 1645.3
 PACKAGE_LIMIT_KB = 2048
 
 # ✅ 经代码实测属实
 APPROVED = [
-    ("注册页面 53 个",
-     "app.json pages 数组实测 53 条，与审计一致"),
+    ("注册页面 52 个",
+     "app.json pages 数组实测 52 条（审计写 53，占位页 module-placeholder 已于 2026-10-27 删除）"),
     ("TabBar 5 个",
      "首页 / 耕读广场 / 健康食材 / 耕读小院 / 我的，与审计一致"),
     ("移动端管理后台成体系",
@@ -28,8 +28,9 @@ FIXES = [
     ("管理后台页面数：19 → 20",
      "审计漏计 mgmt-index（后台首页）与 mgmt-profile（管理员资料），实际 pages/mgmt/ 下共 20 页"),
     ("「占位页风险」的实际结论",
-     "module-placeholder 仍注册且被首页 goModule 的兜底 else 分支引用，但首页 5 个模块全部为 tab/page 且都配了 url，"
-     "当前无任何入口能命中占位页。建议送审前把兜底分支改成 toast 提示，零成本消掉这个驳回风险"),
+     "module-placeholder 原本仍注册且被首页 goModule 的兜底 else 分支引用，但首页 5 个模块全部配了 url，"
+     "当时无任何入口能命中。✅ 2026-10-27 已删除页面目录与 pages.json 注册，兜底分支改为 toast 提示，"
+     "这个驳回风险已彻底消除"),
     ("「严禁调用收银台」的准确表述",
      "真扣款需同时满足两个条件：① 云函数 PAY_GATE_MODE ≠ off；② 商户号配置齐全。"
      "⚠️ 云 API 实测：商户号 6 个环境变量已全部配齐（MCH_ID / API_V3_KEY / 证书序列号 / 商户私钥 / 平台公钥 / 回调地址），"
@@ -77,6 +78,16 @@ NEW_FEATURES = [
          note="mgmt-index.vue / mine.vue"),
     dict(module="工程与体验", name="模拟器基础库版本钉死（3.17.3）", status="已完成",
          note="scripts/pin-lib-version.cjs 接入 build:mp-weixin"),
+    dict(module="M5 通用底座", name="内容域 UGC 写操作上云（contentWrite 云函数）", status="已完成",
+         note="15 个显式 action 覆盖发帖/评论/点赞/收藏/分享/举报/屏蔽/消息已读；"
+              "服务端二次过 msgSecCheck + openid 强绑定，审核故障时降级 review"),
+    dict(module="云端基础设施", name="云库读取强制数据隔离", status="已完成",
+         note="dataQuery 对 users/orders/favorites/notifications/reports 等私有集合服务端注入 openid 过滤；"
+              "后台跨用户查单需 scope=all + admin/owner 角色校验"),
+    dict(module="云端基础设施", name="一键灌库（mock → data.json → 云库）", status="已完成",
+         note="npm run seed:cloud / seed:gen / check:seed；已灌 foods 32 / yards 7 / posts 50 / food_reviews 192"),
+    dict(module="工程与体验", name="全站体检（UGC 审核 / 登录守卫 / 防重提交 / 图片兜底）", status="已完成",
+         note="补 5 处 UGC 文本审核、2 处登录守卫、2 处防重提交锁、库存校验、6 处 image[0] 安全取值"),
 ]
 
 # 78 项基线中「非已完成」9 项的复核结果（id -> (当前状态, 说明)）
@@ -100,10 +111,11 @@ GAPS = [
                 "小程序类目选择与类目资质（选错直接被拒）",
                 "住宿相关合规：项目已定「不代收房费、不按比例抽佣」"],
          impact="影响：备案不下发，支付不能开、不能提审正式版"),
-    dict(tag="真实数据", title="业务数据仍是 mock 为主",
+    dict(tag="真实数据", title="业务数据已有云端真源，但素材仍是占位图",
          items=["首期 18 种商品的真实商品图（36–54 张，命名 food/{id}-1.jpg；现有为本地占位图，已加 @error 兜底）",
                 "房源实拍图 / 真实 CDN 图床（现有为本地占位图）",
-                "真实背景音乐（现有为占位曲库）"],
+                "真实背景音乐（现有为占位曲库）",
+                "✅ 云库已灌入与本地同源的种子数据：foods 32 / yards 7 / posts 50 / food_reviews 192（2026-10-27）"],
          impact="影响：演示能跑通，提审时内容真实性可能被质疑"),
     dict(tag="生产化", title="内容审核与对象存储尚未生产化",
          items=["审核任务现为内存 Map，进程重启即丢，需持久化",
@@ -122,7 +134,9 @@ GAPS = [
          items=["PAY_GATE_MODE：备案期间 off → 通过后 on（✅ 已核实 off，2026-10-25）",
                 "WX_PAY_ENABLED / 商户号 6 个环境变量（✅ 已配齐，闸门是唯一防线）",
                 "USE_UPLOAD：CDN 域名就绪后 true",
-                "微信 AI 自动模式：✅ 已开启（2026-10-25，总开关 + 自动模式）"],
+                "微信 AI 自动模式：✅ 已开启（2026-10-25，总开关 + 自动模式）",
+                "USE_CLOUD_SHOP：✅ 已 true（食材商品域走云）",
+                "USE_CLOUD_CONTENT：✅ 2026-10-27 起 true（内容域 UGC 读写均已上云；改回 false 即回滚且有本地兜底）"],
          impact="影响：都是改配置，代码不用动，但需要有人去点"),
 ]
 
@@ -132,8 +146,10 @@ TIMELINE = [
     ("上传体验版 0.9.13", "已上传，需在小程序后台「设为体验版」并添加体验成员", "now"),
     ("体验版 0.9.13 已设为体验版", "2026-10-25 用户确认；体验成员可在微信内直接打开", "done"),
     ("支付闸门核实为 off", "云 API 实测 PAY_GATE_MODE=off（显式设置）；商户号已配齐，闸门是唯一防线", "done"),
-    ("微信 AI 自动模式已开", "2026-10-25 mp 后台「微信 AI」总开关 + 自动模式均已打开，零开发接入微信 AI 生态", "done"),
     ("ICP 备案下发", "当前唯一阻断项，7–20 天，建议最早启动", "block"),
+    ("全站体检 + UGC 审核补漏", "2026-10-27：补 5 处文本审核、2 处登录守卫、2 处防重提交、库存校验、占位页清理", "done"),
+    ("云库灌种子 + 数据隔离加固", "2026-10-27：一键灌库 32 商品 / 50 帖 / 192 评价；私有集合强制 openid 过滤", "done"),
+    ("内容域读写全量上云", "2026-10-27：USE_CLOUD_CONTENT=true，修 contentWrite 业务 id 误用与读写开关分叉", "done"),
     ("解闸自测", "PAY_GATE_MODE=whitelist，用自己的 openid 跑 1 元单，确认回调 paid 到账再全量", "block"),
     ("代码提审", "补齐真实素材与内容审核生产化后再提，避免被打回", "block"),
     ("发布正式版并解闸", "先 whitelist 跑 1 元自测（回调 paid 到账），再 PAY_GATE_MODE=on 全量放开", "block"),
@@ -149,12 +165,14 @@ RISKS = [
      "云端已配置 MCH_ID 与 API_V3_KEY / 证书序列号 / 商户私钥 / 平台公钥 / 回调地址，"
      "不存在「商户号没配所以不会真扣款」的兜底。解闸前必须完成备案 + 1 元自测",
      "SCF 环境变量实测"),
-    ("占位页仍在注册列表",
-     "送审前建议下线 module-placeholder 或把兜底分支改为提示，避免审核以「功能未开发完备」驳回",
-     "src/pages/index/index.vue goModule()"),
-    ("全局 mock 未切后端",
-     "USE_MOCK=true 时业务数据全部来自本地 mock，真机演示没问题，但提审前需确认电商域（USE_CLOUD_SHOP=true）走的是真云",
-     "src/env.js"),
+    ("✅ 占位页已彻底下线（原风险已消除）",
+     "2026-10-27 已删除 src/pages/module-placeholder 目录与 pages.json 注册，"
+     "首页 goModule 兜底分支改为「功能开发中」toast。此项从风险列表移出",
+     "src/pages.json / src/pages/index/index.vue"),
+    ("内容域已上云，需真机验证读写一致性",
+     "USE_CLOUD_CONTENT 已于 2026-10-27 置 true。务必在开发者工具/真机跑一遍「发帖→列表可见→点赞→评论」，"
+     "确认 contentWrite 写入的字段能被列表读出来。回滚只需改回 false（读侧有本地兜底）",
+     "src/env.js / backend/cloudfunctions/contentWrite"),
     ("78 项基线已过期",
      "团购/审核/COS/浏览记录等 10 项不在基线内，清单应扩到 88 项再对外沟通进度",
      "data.json（2026-10-13）"),

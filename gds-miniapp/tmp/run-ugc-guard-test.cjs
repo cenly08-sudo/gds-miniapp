@@ -179,5 +179,46 @@ ok('seed-cloud 一键脚本存在', has('backend/scripts/seed-cloud.cjs'))
 ok('check-seed-data 体检脚本存在', has('scripts/check-seed-data.cjs'))
 ok('cloud-scf 调用工具存在', has('backend/scripts/cloud-scf.cjs'))
 
+console.log('\n【8】商品管理（商城后台）')
+
+const ga = read('backend/cloudfunctions/goodsAdmin/index.js')
+const ALLOWED_ACTIONS = ['list', 'detail', 'create', 'update', 'shelf', 'remove', 'claim']
+ALLOWED_ACTIONS.forEach((a) => {
+  ok(`goodsAdmin 支持 ${a}`, new RegExp(`^\\s{2}${a}:\\s*async`, 'm').test(ga))
+})
+// 归属隔离是这套后台的命脉：漏了就是「店主能改别人的商品」
+ok('list 强制按 ownerId 过滤', /cond\.ownerId\s*=\s*openid/.test(ga))
+ok('scope=all 需 admin 角色才放行', /op\.role\s*===\s*'admin'\s*&&\s*scopeAll/.test(ga))
+ok('写入走归属校验 updateOwn', /function updateOwn/.test(ga) && /await updateOwn\(/.test(ga))
+ok('claim 认领目标经有效性校验', /认领目标不是有效店主/.test(ga))
+ok('cloud-main 入口拒绝匿名', /if\s*\(!openid\)[\s\S]{0,80}401/.test(ga))
+ok('guest 角色被拦', /op\.role\s*===\s*'guest'/.test(ga))
+
+const mg = read('src/api/mgmt.js')
+;['getMgmtGoods', 'getMgmtGood', 'createMgmtGood', 'updateMgmtGood', 'toggleShelf', 'removeMgmtGood', 'claimMgmtGoods'].forEach(
+  (fn) => ok(`mgmt.js 导出 ${fn}`, new RegExp(`export (async function|const|function) ${fn}\\b`).test(mg))
+)
+ok('商品接口带本地兜底', /return localGoods\(params\)/.test(mg))
+
+const mock = read('src/mock/index.js')
+;['GET', 'PUT', 'DELETE', 'POST'].forEach((m) => {
+  ok(`mock 提供 /mgmt/goods 的 ${m}`, new RegExp(`method:\\s*'${m}'[\\s\\S]{0,120}mgmt\\\\/goods`).test(mock))
+})
+
+// 列表页：下拉刷新必须在 pages.json 里开，否则手势无反应
+const pj = read('src/pages.json')
+const goodsPage = pj.match(/"path":\s*"pages\/mgmt\/goods\/mgmt-goods"[\s\S]{0,220}/)
+ok('商品管理页开启下拉刷新', !!goodsPage && /enablePullDownRefresh":\s*true/.test(goodsPage[0]))
+
+const goodsVue = read('src/pages/mgmt/goods/mgmt-goods.vue')
+ok('列表页收尾 stopPullDownRefresh', /uni\.stopPullDownRefresh\(\)/.test(goodsVue))
+ok('认领入口仅管理员可见', /class="claim"/.test(goodsVue) && /&& isAdmin/.test(goodsVue))
+ok('删除为软删（提示不影响历史订单）', /已产生的订单不受影响/.test(goodsVue))
+
+const editVue = read('src/pages/mgmt/goods-edit/mgmt-goods-edit.vue')
+ok('编辑页保存有防重复锁', /const saving = ref\(false\)/.test(editVue) && /if \(saving\.value\) return/.test(editVue))
+ok('编辑页保存前过 checkText', /await checkText\(/.test(editVue))
+ok('编辑页锁定释放放 finally', /finally \{[\s\S]{0,80}saving\.value = false/.test(editVue))
+
 console.log(`\n---- 断言 ${pass + fail} 条，通过 ${pass}，失败 ${fail} ----\n`)
 process.exit(fail ? 1 : 0)

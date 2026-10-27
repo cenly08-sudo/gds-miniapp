@@ -229,7 +229,8 @@
     {
       "path": "pages/mgmt/goods/mgmt-goods",
       "style": {
-        "navigationBarTitleText": "商品管理"
+        "navigationBarTitleText": "商品管理",
+        "enablePullDownRefresh": true
       }
     },
     {
