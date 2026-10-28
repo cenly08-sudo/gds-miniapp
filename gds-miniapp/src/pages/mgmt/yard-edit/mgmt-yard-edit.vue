@@ -79,6 +79,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import request from '@/utils/request'
 import { pickImages, uploadSingle } from '@/api/upload'
 import { checkText } from '@/utils/security'
+import { auditYard } from '@/api/security'
 
 const isEdit = ref(false)
 const id = ref('')
@@ -170,11 +171,12 @@ async function save() {
       uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
       return
     }
-    if (isEdit.value) {
-      await request({ url: `/mgmt/yards/${id.value}`, method: 'PUT', data: form.value })
-    } else {
-      await request({ url: '/mgmt/yards', method: 'POST', data: form.value })
-    }
+    const saved = isEdit.value
+      ? await request({ url: `/mgmt/yards/${id.value}`, method: 'PUT', data: form.value })
+      : await request({ url: '/mgmt/yards', method: 'POST', data: form.value })
+    // 媒体送审（封面/图集/背景音乐）：故意不 await，异步回调，不阻断保存
+    const yid = (saved && saved.id) || id.value
+    if (yid) auditYard({ id: yid, images: form.value.images, bgm: form.value.bgm })
     uni.showToast({ title: '已保存', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 600)
   } catch (e) {

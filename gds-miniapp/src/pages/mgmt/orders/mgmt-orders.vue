@@ -161,6 +161,7 @@ import { useUserStore } from '@/store/user'
 const orderStatus = ORDER_STATUS
 const userStore = useUserStore()
 const isAdmin = computed(() => userStore.isAdmin)
+const isOwner = computed(() => userStore.isOwner)
 const tabs = [
   { key: '', name: '全部' },
   { key: 'unpaid', name: '待支付' },
@@ -185,8 +186,9 @@ async function load() {
   loading.value = true
   try {
     const params = { status: active.value }
-    // admin 看全部；owner/member 默认只看到自己店铺/院子的订单
-    if (!isAdmin.value) params.scope = 'self'
+    // 平台 admin 与社长(owner) 看全社订单（含买家下的单）；
+    // 普通社员/买家只看到自己买的单（dataQuery 默认按 openid 过滤）
+    if (isAdmin.value || isOwner.value) params.scope = 'all'
     list.value = await getMgmtOrders(params)
   } catch (e) {
     uni.showToast({ title: '加载失败', icon: 'none' })

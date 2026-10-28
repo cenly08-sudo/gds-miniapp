@@ -83,6 +83,7 @@ import { useUserStore } from '@/store/user'
 import { updateUserProfile } from '@/api/user'
 import { pickImages, uploadSingle, uploadEnabled } from '@/api/upload'
 import { checkText } from '@/utils/security'
+import { auditProfile } from '@/api/security'
 
 const userStore = useUserStore()
 const original = ref({})
@@ -166,6 +167,9 @@ async function save() {
       city: (saved && saved.city) || form.value.city,
       spaceBg: (saved && saved.spaceBg) || form.value.spaceBg,
     })
+    // 头像/空间背景图送审：故意不 await，异步回调，不阻断保存
+    const uid = (userStore.userInfo && (userStore.userInfo.openid || userStore.userInfo.id)) || ''
+    if (uid) auditProfile(uid, { avatar: form.value.avatar, spaceBg: form.value.spaceBg })
     uni.showToast({ title: '已保存', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 600)
   } catch (e) {

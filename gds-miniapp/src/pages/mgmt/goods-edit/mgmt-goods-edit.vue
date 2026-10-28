@@ -128,6 +128,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { getMgmtGood, createMgmtGood, updateMgmtGood } from '@/pages/mgmt/api'
 import { FOOD_CATEGORIES } from '@/constants'
 import { checkText } from '@/utils/security'
+import { auditGoods } from '@/api/security'
 import { pickImages, uploadImages } from '@/utils/upload'
 
 const MAX_IMAGES = 8
@@ -340,11 +341,13 @@ async function save() {
   saving.value = true
   uni.showLoading({ title: '保存中…' })
   try {
-    if (isEdit.value) {
-      await updateMgmtGood(id.value, payload)
-    } else {
-      await createMgmtGood(payload)
-    }
+    const saved = isEdit.value
+      ? await updateMgmtGood(id.value, payload)
+      : await createMgmtGood(payload)
+    // 媒体送审（主图/详情图）：故意不 await —— 图片是异步审核（微信 30 分钟内回调），
+    // 让用户卡在 loading 上等结果是最常见错法。内部已做全链路兜底，最差转人工。
+    const gid = (saved && saved.goods && saved.goods.id) || id.value
+    if (gid) auditGoods({ id: gid, images: payload.images })
     uni.hideLoading()
     uni.showToast({ title: isEdit.value ? '已保存' : '已新建', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 600)
