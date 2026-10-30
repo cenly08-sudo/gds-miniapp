@@ -14,6 +14,7 @@
  * 演示期持久化：写本地 storage，重进小程序还在，方便反复演示同一条链路。
  */
 import mockFoods from './foods'
+import { filterCompliant } from '../utils/compliance'
 
 const STORE_KEY = 'gds_mock_group'
 const ME = 'me' // mock 阶段的「当前用户」
@@ -122,7 +123,7 @@ const groups = [
     endAt: t + 2 * DAY,
     minAmount: 80000, // 800 元成团
     minQty: 0,
-    items: ensureItems([['f3001', 'f3001-s1', 5], ['f3005', 'f3005-s1', 3], ['f6011', 'f6011-s1', 5]], 3),
+    items: ensureItems([['f3001', 'f3001-s1', 5], ['f6011', 'f6011-s1', 5]], 2),
   }),
   mk('GD1002', {
     title: '亳州杂粮 · 社区拼箱',
@@ -136,7 +137,7 @@ const groups = [
     items: ensureItems([['f3003', 'f3003-s2', 3], ['f3004', 'f3004-s1', 5]], 2),
   }),
   mk('GD1003', {
-    title: '养生茶饮 · 秋冬拼团',
+    title: '秋冬暖饮 · 时令拼团',
     desc: '已截单，等总部配送到自提点，到货后群里通知大家来取。',
     pickupId: 'P1001',
     pickupName: '荔城街道中心自提点',
@@ -158,20 +159,25 @@ function orderItem(qty) {
 
 const orders = [
   {
-    id: 'GO1001', groupId: 'GD1003', groupTitle: '养生茶饮 · 秋冬拼团', openid: 'u2003',
+    id: 'GO1001', groupId: 'GD1003', groupTitle: '秋冬暖饮 · 时令拼团', openid: 'u2003',
     nickname: '小满', avatar: '', remark: '下班后来取',
     items: [orderItem(1)], qty: 1, amount: orderItem(1).subAmount, commission: Math.round(orderItem(1).subAmount * 0.05), status: 'paid',
     createdAt: t - 2 * DAY, updatedAt: t - 2 * DAY,
   },
   {
-    id: 'GO1002', groupId: 'GD1003', groupTitle: '养生茶饮 · 秋冬拼团', openid: 'u2004',
+    id: 'GO1002', groupId: 'GD1003', groupTitle: '秋冬暖饮 · 时令拼团', openid: 'u2004',
     nickname: '陈老师', avatar: '', remark: '',
     items: [orderItem(2)], qty: 2, amount: orderItem(2).subAmount, commission: Math.round(orderItem(2).subAmount * 0.05), status: 'paid',
     createdAt: t - 2 * DAY, updatedAt: t - 2 * DAY,
   },
 ]
 
-  return { leaders, pickups, groups, orders }
+  return {
+    leaders,
+    pickups,
+    groups: filterCompliant(groups, ['title', 'desc']),
+    orders: filterCompliant(orders, ['groupTitle', 'remark']),
+  }
 }
 
 /* ---------------- 状态容器（storage 持久化） ---------------- */
