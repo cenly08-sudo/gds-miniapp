@@ -31,8 +31,10 @@ loadEnvFile()
  *    命令行 --env=xxx 可覆盖。
  */
 const ENV_ID = process.env.WECHAT_CLOUD_ENV_ID || 'gengdushe166-d8go6gztgb6805c4f'
-const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || 'AKIDoW4fBYjkaDdq0yjGahaFwVuLrEPNBpSz'
-const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || 'Ojuscv5FIH5h9UfeP1Sk5JOIzcBamlot'
+// Never keep cloud credentials in source code. The deploy script already loads
+// backend/.env above; fail closed when the required variables are absent.
+const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || ''
+const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || ''
 const REGION = 'ap-shanghai'
 const HOST = 'scf.tencentcloudapi.com'
 const VERSION = '2018-04-16'  // SCF v20180416
@@ -42,6 +44,9 @@ function sha256(s) { return crypto.createHash('sha256').update(s).digest('hex') 
 function hmac(key, s) { return crypto.createHmac('sha256', key).update(s).digest() }
 
 async function callScf(action, payload) {
+  if (!SECRET_ID || !SECRET_KEY) {
+    throw new Error('Missing TENCENTCLOUD_SECRETID/TENCENTCLOUD_SECRETKEY in backend/.env')
+  }
   const now = Math.floor(Date.now() / 1000)
   const date = new Date(now * 1000).toISOString().slice(0, 10)
   const body = JSON.stringify(payload)

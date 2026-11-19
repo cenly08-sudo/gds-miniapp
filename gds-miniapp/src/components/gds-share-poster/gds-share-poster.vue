@@ -114,7 +114,19 @@ async function resolveQrCode(raw, foodId) {
   }
   if (!foodId) return ''
   try {
-    const r = await cloudCall('generateMiniProgramCode', { foodId, envVersion: 'trial' })
+    // 开发者工具运行的是 develop，预览是 trial，正式版是 release。
+    // 固定传 trial 会导致模拟器生成小程序码失败（微信返回 -604101）。
+    let envVersion = 'develop'
+    try {
+      const account = typeof wx !== 'undefined' && wx.getAccountInfoSync
+        ? wx.getAccountInfoSync()
+        : null
+      const current = account && account.miniProgram && account.miniProgram.envVersion
+      if (['develop', 'trial', 'release'].includes(current)) envVersion = current
+    } catch (e) {
+      /* 使用 develop 兜底 */
+    }
+    const r = await cloudCall('generateMiniProgramCode', { foodId, envVersion })
     const fileId = r && (r.fileID || (r.data && r.data.fileID))
     if (!fileId) return ''
     const temp = await uni.cloud.getTempFileURL({ fileList: [fileId] })
