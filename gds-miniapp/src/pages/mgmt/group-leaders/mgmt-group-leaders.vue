@@ -59,6 +59,7 @@ import { computed, ref } from 'vue'
 import { onLoad, onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import { listLeaders, auditLeader, setAdminMode } from '@/api/group'
 import { LEADER_STATUS } from '@/constants/group'
+import { copyText } from '@/utils/clipboard'
 
 const tabs = [
   { key: 'pending', name: '待审核', status: 'pending' },
@@ -165,8 +166,8 @@ function reject(l) {
   })
 }
 
-function copyPhone(l) {
-  uni.setClipboardData({ data: l.phone || '', success: () => uni.showToast({ title: '已复制手机号', icon: 'none' }) })
+async function copyPhone(l) {
+  await copyText(l.phone || '', '已复制手机号')
 }
 
 onLoad(load)

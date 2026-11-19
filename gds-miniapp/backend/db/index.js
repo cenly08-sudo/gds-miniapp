@@ -21,6 +21,12 @@ const schemaPath = path.join(__dirname, 'schema.sql')
 const schemaSql = fs.readFileSync(schemaPath, 'utf8')
 db.exec(schemaSql)
 
+// 增量迁移：早期 bookings 表没有 user_id，新版本必须从登录态写入并按用户过滤。
+const bookingCols = db.prepare("PRAGMA table_info(bookings)").all().map((c) => c.name)
+if (!bookingCols.includes('user_id')) {
+  db.exec("ALTER TABLE bookings ADD COLUMN user_id TEXT DEFAULT ''")
+}
+
 console.log(`[db] SQLite connected at ${absPath}`)
 
 module.exports = db

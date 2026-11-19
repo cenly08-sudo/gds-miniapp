@@ -29,8 +29,9 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, nextTick, getCurrentInstance } from 'vue'
 import { ensurePrivacyAuthorize } from '@/utils/privacy'
+import { cloudCall } from '@/utils/cloud'
 
 /**
  * 分享海报生成
@@ -53,6 +54,7 @@ const rendering = ref(false)
 const failed = ref(false)
 let canvasEl = null
 let ctx = null
+const instance = getCurrentInstance()
 
 /**
  * 画布按屏幕自适应，但绘制坐标恒按 375×560 设计稿，
@@ -84,7 +86,6 @@ async function resolveCover(raw) {
   const src = String(raw || '').trim()
   if (!src) return ''
   if (src.startsWith('cloud://')) {
-    // 云存储 fileID：canvas 不认，需换成临时 HTTPS 链接
     try {
       const r = await uni.cloud.getTempFileURL({ fileList: [src] })
       const item = r && r.fileList && r.fileList[0]
@@ -95,6 +96,34 @@ async function resolveCover(raw) {
   }
   if (/^(https?:\/\/|wxfile:\/\/|file:\/\/|\/)/.test(src)) return src
   return ''
+}
+
+async function resolveQrCode(raw, foodId) {
+  const src = String(raw || '').trim()
+  if (src) {
+    if (src.startsWith('cloud://')) {
+      try {
+        const r = await uni.cloud.getTempFileURL({ fileList: [src] })
+        const item = r && r.fileList && r.fileList[0]
+        return item && item.tempFileURL ? item.tempFileURL : ''
+      } catch (e) {
+        return ''
+      }
+    }
+    if (/^(https?:\/\/|wxfile:\/\/|file:\/\/|\/)/.test(src)) return src
+  }
+  if (!foodId) return ''
+  try {
+    const r = await cloudCall('generateMiniProgramCode', { foodId, envVersion: 'trial' })
+    const fileId = r && (r.fileID || (r.data && r.data.fileID))
+    if (!fileId) return ''
+    const temp = await uni.cloud.getTempFileURL({ fileList: [fileId] })
+    const item = temp && temp.fileList && temp.fileList[0]
+    return item && item.tempFileURL ? item.tempFileURL : ''
+  } catch (e) {
+    console.warn('[poster] 小程序码获取失败', e && (e.message || e))
+    return ''
+  }
 }
 
 /** 文案自动换行 */
@@ -128,22 +157,29 @@ function roundRect(context, x, y, w, h, r) {
   context.closePath()
 }
 
+async function getCanvasNode(retries = 6) {
+  for (let i = 0; i < retries; i++) {
+    await new Promise((resolve) => setTimeout(resolve, i === 0 ? 0 : 120))
+    const query = uni.createSelectorQuery().in(instance)
+    query.select('#gdsPosterCanvas').fields({ node: true, size: true })
+    const res = await new Promise((resolve) => {
+      query.exec((r) => resolve(r && r[0]))
+    })
+    if (res && res.node) return res.node
+  }
+  return null
+}
+
 async function render() {
+  if (rendering.value) return
   rendering.value = true
   failed.value = false
   fitSize()
   try {
     const dpr = uni.getSystemInfoSync().pixelRatio || 2
-    const query = uni.createSelectorQuery()
-    // 组件内查询需 in(this)
-    query.select('#gdsPosterCanvas').fields({ node: true, size: true })
-
-    const res = await new Promise((resolve) => {
-      query.exec((r) => resolve(r && r[0]))
-    })
-    if (!res || !res.node) throw new Error('canvas 节点未就绪')
-
-    const canvas = res.node
+    // 真机上弹层节点挂载存在时序差，重试查询，避免偶发「无法生成海报」。
+    const canvas = await getCanvasNode()
+    if (!canvas) throw new Error('canvas 节点未就绪，请重试')
     canvasEl = canvas
     const context = canvas.getContext('2d')
     ctx = context
@@ -198,6 +234,7 @@ async function render() {
     const imgW = W - 52
     let imgLoaded = false
     const coverSrc = await resolveCover(d.cover)
+    const qrSrc = await resolveQrCode(d.qrCode, d.foodId)
     if (coverSrc) {
       try {
         const img = canvas.createImage()
@@ -217,7 +254,8 @@ async function render() {
         context.restore()
         imgLoaded = true
       } catch (e) {
-        // 图片加载失败则跳过，用色块占位
+        console.warn('[poster] 商品图片加载失败', e && (e.message || e))
+        uni.showToast({ title: '商品图片加载失败，已生成无图海报', icon: 'none', duration: 2200 })
       }
     }
     if (!imgLoaded) {
@@ -248,7 +286,7 @@ async function render() {
       y += subLines * 21 + 18
       context.fillStyle = '#B5713C'
       context.font = 'bold 24px sans-serif'
-      context.fillText(`¥${d.price}`, 26, y)
+      context.fillText(`¥${String(d.price)}`, 26, y)
     }
 
     /* 标签 */
@@ -276,19 +314,33 @@ async function render() {
     roundRect(context, 0, footY, W, 96, 0)
     context.fill()
 
-    // 二维码占位框
+    // 真实小程序码：生成失败时明确显示“暂不可用”，不再伪装成可扫码二维码
     context.fillStyle = '#fff'
     roundRect(context, 26, footY + 18, 62, 62, 8)
     context.fill()
-    context.strokeStyle = '#BCD5C5'
-    context.lineWidth = 1
-    roundRect(context, 26, footY + 18, 62, 62, 8)
-    context.stroke()
-    context.fillStyle = '#9C968B'
-    context.font = '10px sans-serif'
-    context.textAlign = 'center'
-    context.fillText('长按识别', 57, footY + 54)
-    context.fillText('小程序码', 57, footY + 68)
+    if (qrSrc) {
+      try {
+        const qr = canvas.createImage()
+        await new Promise((resolve, reject) => {
+          qr.onload = resolve
+          qr.onerror = reject
+          qr.src = qrSrc
+        })
+        context.drawImage(qr, 28, footY + 20, 58, 58)
+      } catch (e) {
+        console.warn('[poster] 小程序码图片加载失败', e && (e.message || e))
+      }
+    }
+    if (!qrSrc) {
+      context.strokeStyle = '#D9C7A0'
+      context.lineWidth = 1
+      roundRect(context, 26, footY + 18, 62, 62, 8)
+      context.stroke()
+      context.fillStyle = '#9C968B'
+      context.font = '9px sans-serif'
+      context.textAlign = 'center'
+      context.fillText('小程序码暂不可用', 57, footY + 54)
+    }
 
     context.textAlign = 'left'
     context.fillStyle = '#2B2B26'
@@ -303,6 +355,7 @@ async function render() {
     console.error('[poster] 生成失败', e)
     rendering.value = false
     failed.value = true
+    uni.showToast({ title: e && e.message ? e.message : '海报生成失败，请重试', icon: 'none', duration: 2200 })
   }
 }
 
@@ -362,8 +415,8 @@ watch(
   () => props.show,
   (v) => {
     if (v) {
-      // 等 DOM 就绪
-      setTimeout(() => render(), 60)
+      // 等弹层完成挂载和布局；真机 selector 查询比开发者工具更慢
+      nextTick(() => setTimeout(() => render(), 120))
     }
   }
 )

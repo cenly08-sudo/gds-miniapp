@@ -29,7 +29,8 @@ function hydrate(f) {
 router.get('/foods', (req, res) => {
   const db = require('../db')
   const { category, keyword, page, pageSize, onShelf } = req.query
-  let list = db.prepare('SELECT * FROM foods WHERE 1=1' + (onShelf === '1' || onShelf === undefined ? ' AND on_shelf = 1' : '')).all()
+  // 公开商品只允许查询上架内容；onShelf=0 仅限后台接口，不在公开路由放行。
+  let list = db.prepare('SELECT * FROM foods WHERE on_shelf = 1').all()
   list = list.map(hydrate)
   if (category && category !== 'all') list = list.filter((f) => f.category === category)
   if (keyword) {
@@ -42,7 +43,7 @@ router.get('/foods', (req, res) => {
 /* GET /foods/:id */
 router.get('/foods/:id', (req, res) => {
   const db = require('../db')
-  const f = db.prepare('SELECT * FROM foods WHERE id = ?').get(req.params.id)
+  const f = db.prepare('SELECT * FROM foods WHERE id = ? AND on_shelf = 1').get(req.params.id)
   if (!f) return res.status(404).json({ __error: true, code: 404, message: '食材不存在或已下架' })
   res.json(hydrate(f))
 })

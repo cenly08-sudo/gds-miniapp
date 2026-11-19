@@ -7,10 +7,10 @@
         <view v-if="audioBadge" class="audio-badge">
           <text class="ico">♪</text>
         </view>
-        <view v-if="post.isInPlaza" class="plaza-badge">
+        <view v-if="safePost.isInPlaza" class="plaza-badge">
           <text>耕读广场</text>
         </view>
-        <view v-if="audit" class="audit-badge" :class="`is-${post.auditStatus}`">
+        <view v-if="audit" class="audit-badge" :class="`is-${safePost.auditStatus}`">
           <text>{{ audit.name }}</text>
         </view>
       </view>
@@ -18,13 +18,13 @@
         <view class="tag-row">
           <gds-tag :text="topic.name" :color="topic.color" size="sm" />
         </view>
-        <text class="title gds-clamp-2">{{ post.title }}</text>
+        <text class="title gds-clamp-2">{{ safePost.title }}</text>
         <view class="foot">
-          <image class="avatar" :src="post.authorAvatar" mode="aspectFill" />
-          <text class="name gds-ellipsis">{{ post.authorName }}</text>
-          <view class="like" :class="{ active: post.liked }" @tap.stop="onLike">
-            <text class="heart">{{ post.liked ? '♥' : '♡' }}</text>
-            <text class="num">{{ $fmt.formatCount(post.likes) }}</text>
+          <image class="avatar" :src="safePost.authorAvatar" mode="aspectFill" />
+          <text class="name gds-ellipsis">{{ safePost.authorName }}</text>
+          <view class="like" :class="{ active: safePost.liked }" @tap.stop="onLike">
+            <text class="heart">{{ safePost.liked ? '♥' : '♡' }}</text>
+            <text class="num">{{ formatCount(safePost.likes) }}</text>
           </view>
         </view>
       </view>
@@ -36,21 +36,21 @@
         <view class="tag-row">
           <gds-tag :text="topic.name" :color="topic.color" size="sm" />
           <gds-tag v-if="audit" :text="audit.name" :color="audit.color" size="sm" plain />
-          <gds-tag v-if="post.isInPlaza" text="广场" color="#c8a15a" size="sm" plain />
+          <gds-tag v-if="safePost.isInPlaza" text="广场" color="#c8a15a" size="sm" plain />
         </view>
-        <text class="title gds-clamp-2">{{ post.title }}</text>
-        <text class="desc gds-clamp-2">{{ post.content }}</text>
+        <text class="title gds-clamp-2">{{ safePost.title }}</text>
+        <text class="desc gds-clamp-2">{{ safePost.content }}</text>
         <view class="foot">
           <view class="author">
-            <image class="avatar" :src="post.authorAvatar" mode="aspectFill" />
-            <text class="name gds-ellipsis">{{ post.authorName }}</text>
+            <image class="avatar" :src="safePost.authorAvatar" mode="aspectFill" />
+            <text class="name gds-ellipsis">{{ safePost.authorName }}</text>
           </view>
           <view class="stats">
-            <text class="it">👁 {{ $fmt.formatCount(post.views) }}</text>
-            <text class="it" :class="{ active: post.liked }" @tap.stop="onLike">
-              {{ post.liked ? '♥' : '♡' }} {{ $fmt.formatCount(post.likes) }}
+            <text class="it">👁 {{ formatCount(safePost.views) }}</text>
+            <text class="it" :class="{ active: safePost.liked }" @tap.stop="onLike">
+              {{ safePost.liked ? '♥' : '♡' }} {{ formatCount(safePost.likes) }}
             </text>
-            <text class="it">💬 {{ $fmt.formatCount(post.comments) }}</text>
+            <text class="it">💬 {{ formatCount(safePost.comments) }}</text>
           </view>
         </view>
       </view>
@@ -65,6 +65,7 @@
 <script setup>
 import { computed } from 'vue'
 import { TOPIC_MAP, auditMeta } from '@/constants'
+import { formatCount } from '@/utils/format'
 
 const props = defineProps({
   post: { type: Object, required: true },
@@ -72,13 +73,14 @@ const props = defineProps({
 })
 const emit = defineEmits(['open', 'like'])
 
-const topic = computed(() => TOPIC_MAP[props.post.topicKey] || { name: '耕读', color: '#2e6b4f' })
-const cover = computed(() => (props.post.images && props.post.images[0]) || '')
-const audioBadge = computed(() => !!(props.post.audio && props.post.audio.url))
+const safePost = computed(() => props.post || {})
+const topic = computed(() => TOPIC_MAP[safePost.value.topicKey] || { name: '耕读', color: '#2e6b4f' })
+const cover = computed(() => (Array.isArray(safePost.value.images) && safePost.value.images[0]) || '')
+const audioBadge = computed(() => !!(safePost.value.audio && safePost.value.audio.url))
 
 /** 未过审的内容（只有作者本人能看到）打个角标，让他知道还没公开 */
 const audit = computed(() => {
-  const st = props.post.auditStatus
+  const st = safePost.value.auditStatus
   return st && st !== 'pass' ? auditMeta(st) : null
 })
 

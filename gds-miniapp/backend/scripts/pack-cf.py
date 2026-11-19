@@ -24,6 +24,8 @@ specs = {
     'getUploadToken': {'files': ['index.js', 'package.json'], 'shared': True},
     # 内容审核提交：config.json 声明 openapi 权限（security.mediaCheckAsync），必须一并打包
     'mediaCheck': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
+    # 商品分享海报真实小程序码
+    'generateMiniProgramCode': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
     # 临时验证函数：云函数通道混元调用（验证后可删）
     'cloudbase_auth': {'files': ['index.js', 'package.json'], 'shared': False},
     'aiTest': {'files': ['index.js', 'package.json'], 'shared': False},
@@ -32,6 +34,13 @@ specs = {
     # 内容域 UGC 写操作：config.json 声明 security.msgSecCheck 权限，必须一并打包
     'contentWrite': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
     'goodsAdmin': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
+    # Web 运营管理后台：网关 + 审核后台 + 店铺审核（补登记，此前从未打包导致云端搜不到）
+    # dataQuery / orderAdmin 已在上方登记，勿重复
+    'webAdmin': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
+    'auditAdmin': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
+    'shopApprove': {'files': ['index.js', 'package.json'], 'shared': False},
+    # 审核回调（路线 A：云函数 URL 化，配在消息推送；接收结果并回写业务对象）
+    'auditCallback': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
 }
 
 shared_dir = os.path.join(base, '_shared')

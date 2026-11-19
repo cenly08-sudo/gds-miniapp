@@ -14,7 +14,13 @@ const db = cloud.database()
 
 exports.main = async (event, context) => {
   const { orderId } = event || {}
-  if (!orderId) return { ok: false, message: '缺少 orderId' }
+  if (!orderId) return { ok: false, code: 400, message: '缺少 orderId' }
+  const { OPENID } = cloud.getWXContext()
+  if (!OPENID) return { ok: false, code: 401, message: '无法识别用户身份' }
+
+  const meRes = await db.collection('users').where({ openid: OPENID }).limit(1).get()
+  const me = (meRes.data || [])[0]
+  if (!me || me.role !== 'admin') return { ok: false, code: 403, message: '仅管理员可结算分享奖励' }
 
   const { data: orders } = await db.collection('orders').where({ _id: orderId }).limit(1).get()
   if (!orders.length) return { ok: false, message: '订单不存在' }
@@ -25,6 +31,9 @@ exports.main = async (event, context) => {
   const inviterId = order.inviter_id
   const amount = order.share_rebate_amount
   const now = Date.now()
+  const rewardId = `reward:${orderId}`
+  const existing = await db.collection('wallet_ledger').where({ _id: rewardId, ref_order_id: orderId }).limit(1).get()
+  if ((existing.data || []).length) return { ok: true, already: true, amount }
 
   const inviterRes = await db.collection('users').doc(inviterId).get()
   const before = inviterRes.data.wallet_pending || 0
@@ -32,7 +41,7 @@ exports.main = async (event, context) => {
 
   await db.collection('wallet_ledger').add({
     data: {
-      _id: 'wl' + now,
+      _id: rewardId,
       user_id: inviterId,
       type: 'reward',
       amount,

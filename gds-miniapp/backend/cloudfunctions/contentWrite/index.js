@@ -37,6 +37,53 @@ const MAX_TEXT_LEN = 2500
 /** 分页上限，防止一次拉穿集合 */
 const MAX_LIMIT = 100
 
+/* ------------------------------------------------------------------ *
+ * 媒体本地路径闸（云写入闸）
+ * ------------------------------------------------------------------ *
+ * 背景：USE_UPLOAD=false 时 uploadImage() 原样返回 wxfile:// / http://tmp/
+ * 本地临时路径。若把它当图片 URL 写进云库，公有云媒体审核服务根本访问不到，
+ * 必然降级 review；审核员真机测「发帖传图」会看到「发完就没 / 别人看不到」。
+ *
+ * 策略（MEDIA_GUARD_MODE，环境变量）：
+ *   - 'reject'（默认，提审口径）：带本地媒体直接拒绝写入，给出明确提示。
+ *   - 'review'（演示口径）：放行入库但强制 auditStatus='review'（仅作者可见），
+ *     脏数据绝不进入公开列表。
+ * 客户端身份/开关一律不信，判定时只看 URL 形态本身。
+ */
+const MEDIA_GUARD_MODE = process.env.MEDIA_GUARD_MODE === 'review' ? 'review' : 'reject'
+
+/** 明确的本地临时路径特征；公网 CDN/COS URL 不会命中 */
+const LOCAL_MEDIA_PATTERNS = [
+  /^wxfile:\/\//i,
+  /^file:\/\//i,
+  /^blob:/i,
+  /^data:/i,
+  /^https?:\/\/tmp\//i,
+  /^https?:\/\/localhost(:\d+)?\//i,
+  /^https?:\/\/127\.0\.0\.1(:\d+)?\//i,
+  /^\/tmp\//i,
+  /^\/private\/var\//i,
+  /^\/var\/mobile\//i,
+]
+
+/** 是否为"未上传到云端"的本地临时媒体地址 */
+function isLocalMediaUrl(url) {
+  if (typeof url !== 'string') return false
+  const s = url.trim()
+  if (!s) return false
+  if (LOCAL_MEDIA_PATTERNS.some((re) => re.test(s))) return true
+  // 单个 / 开头的绝对路径（排除 //domain 协议相对 URL）——本地文件系统路径
+  if (/^\/(?!\/)/.test(s)) return true
+  return false
+}
+
+/** 从 images[] + audio.url 里找出未上传的本地路径 */
+function findLocalMedia(images, audio) {
+  const urls = Array.isArray(images) ? images.slice() : []
+  if (audio && audio.url) urls.push(audio.url)
+  return urls.filter(isLocalMediaUrl)
+}
+
 /**
  * 服务端文本二次审核
  * @returns {Promise<{pass:boolean, risky:boolean, error:boolean, reason?:string}>}
@@ -173,6 +220,16 @@ async function postCreate(p, openid) {
   const images = Array.isArray(p.images) ? p.images.slice(0, 9) : []
   const hasMedia = images.length > 0 || !!(p.audio && p.audio.url)
 
+  // 云写入闸：本地临时路径不能当已上传媒体用
+  const localMedia = findLocalMedia(images, p.audio)
+  if (localMedia.length && MEDIA_GUARD_MODE === 'reject') {
+    return {
+      ok: false,
+      code: 400,
+      message: '图片/音频仍是本地临时文件，未上传到云端。请先开启真实对象存储（USE_UPLOAD），或改用纯文字发布。',
+    }
+  }
+
   const doc = Object.assign(await resolveAuthor(openid, p), {
     title,
     content,
@@ -186,8 +243,10 @@ async function postCreate(p, openid) {
     shares: 0,
     views: 0,
     isInPlaza: false,
-    // 无媒体且文本已过审 → 直接 pass；有媒体 → 等 mediaCheckAsync 回调
-    auditStatus: sec.error ? 'review' : hasMedia ? 'pending' : 'pass',
+    // 无媒体且文本已过审 → 直接 pass；有媒体 → 等 mediaCheckAsync 回调。
+    // 本地临时媒体（演示放行）一律 review：脏数据绝不进公开列表。
+    auditStatus:
+      sec.error || localMedia.length ? 'review' : hasMedia ? 'pending' : 'pass',
     createdAt: now(),
     updatedAt: now(),
   })
@@ -214,13 +273,26 @@ async function postUpdate(p, openid) {
   })
   if (!Object.keys(patch).length) return { ok: false, code: 400, message: '没有可更新的内容' }
 
+  // 云写入闸：编辑时若带入本地临时媒体，同样拦截
+  const localMedia = findLocalMedia(patch.images, patch.audio)
+  if (localMedia.length && MEDIA_GUARD_MODE === 'reject') {
+    return {
+      ok: false,
+      code: 400,
+      message: '图片/音频仍是本地临时文件，未上传到云端。请先开启真实对象存储（USE_UPLOAD）。',
+    }
+  }
+
   if (patch.title !== undefined || patch.content !== undefined) {
     const sec = await auditText(`${patch.title || ''}\n${patch.content || ''}`, openid)
     if (sec.risky) return { ok: false, code: 403, message: sec.reason }
     if (sec.error && FAIL_MODE === 'block') return { ok: false, code: 503, message: sec.reason }
   }
 
-  const res = await updateDoc('posts', id, Object.assign({}, patch, { updatedAt: now() }), 'authorId', openid)
+  const auditPatch = Object.assign({}, patch, { updatedAt: now() })
+  // 内容发生变更必须重新进入审核；审核服务异常时也不得沿用旧的 pass 状态。
+  auditPatch.auditStatus = 'review'
+  const res = await updateDoc('posts', id, auditPatch, 'authorId', openid)
   if (!res.updated) {
     return { ok: false, code: 403, message: '帖子不存在或无权修改' }
   }

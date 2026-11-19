@@ -28,6 +28,10 @@ const COLLECTIONS = [
   'wallet_ledger',
   'admin_logs',
   'diag',
+  // 内容安全审核 + Web 后台
+  'audit_tasks',         // mediaCheck 登记 traceId / auditCallback 回调写回
+  'audit_target_state',  // 业务对象聚合审核状态
+  'web_admins',          // Web 后台运营账号（webAdmin 网关读写）
 ]
 
 exports.main = async () => {

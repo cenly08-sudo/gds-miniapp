@@ -21,8 +21,10 @@
  * 返回：
  *   { ok: true, data: { tasks: [{ mediaUrl, traceId, ok, status }], submitted, failed } }
  *
- * ⚠️ 拿到 traceId 后记得告诉后端（POST /security/media/register），
- *    否则回调到达时后端不知道这个 trace_id 属于哪条内容。
+ * ⚠️ 提交成功后本函数【自己】把 trace_id 登记进 audit_tasks（带 targetType/targetId），
+ *    不再依赖公网 Node 后端的 /security/media/register —— 真机上那个地址指向
+ *    localhost，根本收不到。回调由 auditCallback 云函数接收，读同一张表回写。
+ *    前端调用时务必传 targetType / targetId，否则无法登记（降级 review）。
  *
  * ⚠️ 部署前置：本函数目录下的 config.json 声明了 openapi 权限，
  *    上传时一并带上；若云开发控制台里看不到权限，手动在「配置 → 权限」补
@@ -30,6 +32,7 @@
  */
 const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+const db = cloud.database()
 
 /** media_type：1 音频、2 图片 */
 const MEDIA_TYPE = { audio: 1, image: 2 }
@@ -37,8 +40,40 @@ const MEDIA_TYPE = { audio: 1, image: 2 }
 /** 并发数：太大会触发微信侧频率限制 */
 const CONCURRENCY = 3
 
+const TASK_COLLECTION = 'audit_tasks'
+
+/**
+ * 登记审核任务：_id = traceId，供 auditCallback 回调时按 trace_id 找回业务对象。
+ * 每个 traceId 一条；写失败只告警，不阻断发布（审核是兜底手段）。
+ */
+async function registerTask({ traceId, targetType, targetId, fileKey, mediaType, openid }) {
+  const now = Date.now()
+  try {
+    await db.collection(TASK_COLLECTION).doc(traceId).set({
+      data: {
+        traceId,
+        targetType,
+        targetId,
+        fileKey: fileKey || '',
+        mediaType: mediaType || 'image',
+        openid: openid || '',
+        status: 'pending',
+        label: '',
+        labelText: '',
+        source: 'machine',
+        createdAt: now,
+        updatedAt: now,
+      },
+    })
+    return true
+  } catch (e) {
+    console.warn('[mediaCheck] 登记 trace_id 失败:', traceId, (e && e.message) || e)
+    return false
+  }
+}
+
 exports.main = async (event) => {
-  const { items = [], scene = 3 } = event || {}
+  const { items = [], scene = 3, targetType = '', targetId = '' } = event || {}
   const { OPENID } = cloud.getWXContext()
 
   const list = Array.isArray(items) ? items.filter((it) => it && (it.mediaUrl || it.fileKey)) : []
@@ -86,6 +121,15 @@ exports.main = async (event) => {
           })
         } else {
           tasks.push({ mediaUrl, traceId, ok: true, status: 'pending' })
+          // 自己登记：回调时 auditCallback 靠这个 trace_id 找回业务对象
+          await registerTask({
+            traceId,
+            targetType,
+            targetId,
+            fileKey: it.fileKey || '',
+            mediaType: it.mediaType || 'image',
+            openid: OPENID || '',
+          })
         }
       } catch (e) {
         // 提交失败一律转人工，绝不阻断用户发布

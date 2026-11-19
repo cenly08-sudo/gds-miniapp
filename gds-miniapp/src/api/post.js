@@ -107,7 +107,7 @@ function aggregateRankings(posts = [], yards = []) {
   const yardRank = yards
     .slice()
     .sort((a, b) => yardHeat(b) - yardHeat(a))
-    .map((x, i) => ({ ...x, rank: i + 1, heat: yardHeat(y) }))
+    .map((x, i) => ({ ...x, rank: i + 1, heat: yardHeat(x) }))
 
   return { posts: postRank, authors: authorRank, yards: yardRank }
 }

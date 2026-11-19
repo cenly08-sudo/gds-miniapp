@@ -63,7 +63,7 @@ export async function auditGoods(goods) {
  */
 export async function auditYard(yard) {
   if (!yard || !yard.id) return { ok: false, auditStatus: AUDIT_STATUS.PASS, message: '缺少院子 id' }
-  const images = (yard.images && yard.images.length ? yard.images : [yard.cover]).filter(Boolean)
+  const images = [...new Set([yard.cover, ...(yard.images || [])].filter(Boolean))]
   return submitMediaAudit({
     targetType: 'yard',
     targetId: yard.id,

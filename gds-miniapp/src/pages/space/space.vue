@@ -95,6 +95,7 @@
                 <view class="ms-t-info">
                   <text class="ms-t-name">{{ t.name }}</text>
                   <text class="ms-t-artist">{{ t.artist }}</text>
+                  <text v-if="t.licensed" class="ms-t-license">已授权</text>
                 </view>
                 <text class="ms-t-mark">{{ bgm && bgm.id === t.id ? '使用中' : '›' }}</text>
               </view>
@@ -205,7 +206,7 @@ import { getMyPosts, getSpaceOwner, getUserPosts } from '@/api/user'
 import { toggleLike as apiToggleLike } from '@/api/post'
 import { submitReport, blockUser, unblockUser, getMyBlocks } from '@/api/report'
 import { REPORT_TARGET_TYPES } from '@/constants'
-import { DEFAULT_BGM, MUSIC_LIBRARY, MUSIC_COPYRIGHT_NOTICE, isValidMusicUrl } from '@/constants/music'
+import { DEFAULT_BGM, MUSIC_LIBRARY, MUSIC_COPYRIGHT_NOTICE, isValidMusicUrl, resolveMusic } from '@/constants/music'
 import { requireRole } from '@/utils/auth'
 import { openTab, consumeTabParam } from '@/utils/tab'
 import { getStorage, setStorage } from '@/utils/storage'
@@ -304,6 +305,8 @@ async function syncBlockState() {
 }
 
 onLoad((options) => {
+  // 诊断埋点：确认页面是否真的被打开（定位「点击没反应」用，排查完可删）
+  console.log('[gds] space onLoad', options || {})
   appStore.initSystemInfo()
   targetUserId.value = (options && options.userId) || null
   loadData()
@@ -406,7 +409,13 @@ const BGM_KEY = 'spaceBgm'
 
 function restoreMusic() {
   const saved = getStorage(BGM_KEY, null)
-  if (saved && saved.url) bgm.value = saved
+  if (!saved) {
+    bgm.value = { ...DEFAULT_BGM }
+    return
+  }
+  bgm.value = resolveMusic(saved) || { id: '', url: '', source: 'none' }
+  // 更新本机旧曲库缓存，下次进入不再拿到占位链接。
+  if (JSON.stringify(saved) !== JSON.stringify(bgm.value)) setStorage(BGM_KEY, bgm.value)
 }
 
 function saveMusic(next) {
@@ -831,6 +840,15 @@ onShareTimeline(() => ({
   .ms-t-artist {
     font-size: 22rpx;
     color: $gds-text-sub;
+  }
+
+  .ms-t-license {
+    align-self: flex-start;
+    font-size: 19rpx;
+    color: #2e6b4f;
+    background: #eaf3ee;
+    border-radius: 999rpx;
+    padding: 3rpx 10rpx;
   }
 
   .ms-t-mark {

@@ -4,7 +4,7 @@
 生成《耕读社小程序 · 代码级完成度审计看板》HTML（单文件，可直接发团队 / 企微打开）
 
 数据源（全部为真源，不手工编造）：
-  1. C:\\Users\\Lenovo\\WorkBuddy\\2026-10-13-09-33-42\\耕读社\\data.json   —— 78 项功能清单基线（2026-10-13）
+  1. C:\\Users\\Lenovo\\WorkBuddy\\2026-10-13-09-33-42\\耕读社\\data.json   —— 原始 78 项功能清单（与首轮新增 10 项合并为 88 项阶段基线）
   2. gds-miniapp/dist/build/mp-weixin/app.json                            —— 线上构建产物真实页面注册
   3. scripts/audit-constants.py                                           —— 本次人工核对结论（含对外部审计稿的更正）
 
@@ -42,7 +42,7 @@ from audit_constants import (  # noqa: E402
 # ---------------------------------------------------------------- 读真源
 with open(BASELINE_JSON, encoding="utf-8") as f:
     baseline = json.load(f)
-features = baseline["features"]          # 78 项
+features = baseline["features"]          # 原始 78 项，后续与首轮新增 10 项合并为 88 项阶段基线
 
 # 应用本次复核：把基线状态更新为实测状态，并保留原始状态供对照
 for x in features:
@@ -89,18 +89,21 @@ STAT_PAGE = {
 }
 mgmt_count = len([p for p in pages if p.startswith("pages/mgmt/")])
 
-# ---------------------------------------------------------------- 78 项统计
-mod_total = Counter(x["module"] for x in features)
-mod_done = Counter(x["module"] for x in features if x["status"] == "已完成")
-baseline_done = sum(1 for x in features if x["status"] == "已完成")
-total_items = len(features) + len(NEW_FEATURES)
-new_done = sum(1 for x in NEW_FEATURES if x["status"] == "已完成")
-new_part = len(NEW_FEATURES) - new_done
+# ---------------------------------------------------------------- 88 项阶段基线统计
+# 88 = 原始 78 项 + 首轮新增 10 项；其后的 14 项作为本轮增量单列。
+stage_baseline = features + NEW_FEATURES[:10]
+incremental_features = NEW_FEATURES[10:]
+mod_total = Counter(x["module"] for x in stage_baseline)
+mod_done = Counter(x["module"] for x in stage_baseline if x["status"] == "已完成")
+baseline_done = sum(1 for x in stage_baseline if x["status"] == "已完成")
+total_items = len(stage_baseline) + len(incremental_features)
+new_done = sum(1 for x in incremental_features if x["status"] == "已完成")
+new_part = len(incremental_features) - new_done
 done_items = baseline_done + new_done
 
 pct_checklist = round(done_items / total_items * 100, 1)
-baseline_now_done = sum(1 for x in features if x["status"] == "已完成")
-pct_baseline = round(baseline_now_done / len(features) * 100, 1)
+baseline_now_done = baseline_done
+pct_baseline = round(baseline_now_done / len(stage_baseline) * 100, 1)
 pct_skeleton = round((len(pages) - 1) / len(pages) * 100, 1)  # 占位页不可达，仍保守扣 1
 # 端到端可发布度：清单完成度 × 生产化折损（外部资质 + 数据/素材 + 内容审核生产化）
 PROD_PENALTY = 0.20
@@ -146,11 +149,11 @@ def bar(done, total):
 
 # 模块进度条
 mod_rows = ""
-for m in [x for x, _ in Counter(x["module"] for x in features).most_common()]:
+for m in [x for x, _ in Counter(x["module"] for x in stage_baseline).most_common()]:
     t, d = mod_total[m], mod_done[m]
     pct = round(d / t * 100)
     color = "#2e6b4f" if pct == 100 else ("#b8860b" if pct >= 60 else "#c0392b")
-    extra = len([x for x in NEW_FEATURES if x["module"] == m])
+    extra = len([x for x in incremental_features if x["module"] == m])
     mod_rows += f"""
       <tr>
         <td class="mono">{esc(m)}</td>
@@ -176,13 +179,13 @@ for g, pgs in grouped.items():
         <div class="chips">{chips}</div>
       </div>"""
 
-# 78 项明细
+# 阶段基线明细
 detail_rows = ""
 for x in features:
     st = x["status"]
     c, bg = STATUS_COLOR.get(st, ("#555", "#eee"))
-    base = x["baseline_status"]
-    changed = "" if base == st else f'<span class="dim">（基线 {esc(base)}）</span>'
+    base = x.get("baseline_status", "新增")
+    changed = "" if base == "新增" or base == st else f'<span class="dim">（基线 {esc(base)}）</span>'
     detail_rows += f"""
       <tr>
         <td class="mono dim">{esc(x['id'])}</td>
@@ -326,12 +329,12 @@ summary{{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}}
 
   <div class="card">
     <h1>耕读社小程序 · 代码级完成度审计看板</h1>
-    <div class="sub">审计日期 {AUDIT_DATE} ｜ 真源：构建产物 app.json（53 页）+ 78 项功能清单基线（2026-10-13）+ 本次代码实测</div>
+    <div class="sub">审计日期 {AUDIT_DATE} ｜ 88 项阶段基线（原始 78 项 + 首轮新增 10 项）+ 本轮生产运营增量实测</div>
     <div class="kpis">
       <div class="kpi"><b>{len(pages)}</b><span>注册页面</span></div>
       <div class="kpi"><b>{len(tabs)}</b><span>TabBar 主场景</span></div>
       <div class="kpi"><b>{mgmt_count}</b><span>移动端后台页</span></div>
-      <div class="kpi"><b>{total_items}</b><span>清单项（78 + {len(NEW_FEATURES)} 新增）</span></div>
+      <div class="kpi"><b>{total_items}</b><span>清单项（88 基线 + {len(incremental_features)} 新增）</span></div>
       <div class="kpi"><b>{PACKAGE_KB}KB</b><span>主包 / 上限 {PACKAGE_LIMIT_KB}KB</span></div>
       <div class="kpi"><b>15</b><span>已部署云函数</span></div>
     </div>
@@ -341,8 +344,8 @@ summary{{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}}
     <h2>三口径完成度（不要只用一个数字）</h2>
     <div class="rings">
       {ring(pct_skeleton, '#2e6b4f', '前端页面骨架', f'{len(pages)-1}/{len(pages)} 页有真实实现，占位页 0 入口命中')}
-      {ring(pct_baseline, '#2e6b4f', '基线 78 项完成度', f'{baseline_now_done}/78（10-13 基线为 69/78，本次复核 +3）')}
-      {ring(pct_checklist, '#2e6b4f', '含新增项完成度', f'{done_items}/{total_items}（78 基线 + {len(NEW_FEATURES)} 项新增）')}
+      {ring(pct_baseline, '#2e6b4f', '88 项阶段基线完成度', f'{baseline_now_done}/88（原始 78 项 + 首轮新增 10 项）')}
+      {ring(pct_checklist, '#2e6b4f', '含本轮增量完成度', f'{done_items}/{total_items}（88 基线 + {len(incremental_features)} 项新增）')}
       {ring(pct_shippable, '#b8860b', '端到端可发布度', '扣除外部资质 / 真实数据 / 生产化缺口后的保守值')}
     </div>
     <div class="sub" style="margin-top:12px">
@@ -367,7 +370,7 @@ summary{{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}}
   </div>
 
   <div class="card">
-    <h2>三、78 项基线模块进度</h2>
+    <h2>三、88 项阶段基线模块进度</h2>
     <table>
       <thead><tr><th>模块</th><th>进度</th><th>已完成</th><th>基线外新增</th></tr></thead>
       <tbody>{mod_rows}</tbody>
@@ -375,11 +378,11 @@ summary{{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}}
     <h3 style="font-size:14px;margin:14px 0 6px;color:#2e6b4f">基线未完成项复核（10-13 → 10-25）</h3>
     <table><thead><tr><th>#</th><th>功能项</th><th>状态变化</th><th>依据</th></tr></thead><tbody>{recheck_rows}</tbody></table>
     <details>
-      <summary>展开 78 项全文明细（含本次复核状态）</summary>
+      <summary>展开 88 项阶段基线明细（含本次复核状态）</summary>
       <table><thead><tr><th>#</th><th>功能项</th><th>模块</th><th>基线状态</th><th>落点</th></tr></thead><tbody>{detail_rows}</tbody></table>
     </details>
     <details>
-      <summary>展开 10-13 之后新增的 {len(NEW_FEATURES)} 项（不在 78 项基线内）</summary>
+      <summary>展开本轮新增的 {len(incremental_features)} 项（不在 88 项阶段基线内）</summary>
       <table><thead><tr><th>#</th><th>功能项</th><th>模块</th><th>当前状态</th><th>落点</th></tr></thead><tbody>{new_rows}</tbody></table>
     </details>
   </div>
@@ -399,7 +402,7 @@ summary{{cursor:pointer;color:#2e6b4f;font-size:13px;padding:6px 0}}
     <table><thead><tr><th>风险</th><th>说明</th><th>证据</th></tr></thead><tbody>{risk_rows}</tbody></table>
   </div>
 
-  <div class="foot">数据源：gds-miniapp/dist/build/mp-weixin/app.json ｜ 78 项基线 data.json ｜ 代码实测 grep 核对<br>
+  <div class="foot">数据源：gds-miniapp/dist/build/mp-weixin/app.json ｜ 88 项阶段基线（78 + 10）｜ 本轮增量能力 ｜ 代码实测核对<br>
   生成脚本：gds-miniapp/scripts/gen-audit-board.py（改数据后重跑即可刷新）</div>
 </div>
 </body>

@@ -40,8 +40,8 @@
           </view>
 
           <!-- 背景音乐控制（仅该院有 bgm 时显示） -->
-          <view v-if="y.bgm" class="bgm" @tap="toggleBgm(y)">
-            <text class="bgm-ico" :class="{ playing: bgmPlaying && currentIndex === i }">♪</text>
+          <view v-if="y.bgm && y.bgm.url" class="bgm" @tap="toggleBgm(y)">
+            <text class="bgm-ico" :class="{ playing: bgmPlaying && currentIndex === i }">{{ bgmPreparing && currentIndex === i ? '…' : '♪' }}</text>
           </view>
 
           <!-- 底部信息层 -->
@@ -121,7 +121,7 @@
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue'
-import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onLoad, onHide, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getYards, toggleLike, shareYard, getYardComments, addYardComment } from '@/api/yard'
 import { toggleFavorite } from '@/api/favorite'
 import { getStorage } from '@/utils/storage'
@@ -129,6 +129,8 @@ import { formatPrice, formatCount } from '@/utils/format'
 import { track } from '@/utils/track'
 import { pushHistory } from '@/utils/history'
 import { requireRole } from '@/utils/auth'
+import { cachedAudioUrl } from '@/api/upload'
+import { resolveMusic } from '@/constants/music'
 import gdsYardCommentSheet from '@/components/gds-yard-comment-sheet/gds-yard-comment-sheet.vue'
 import gdsSharePoster from '@/components/gds-share-poster/gds-share-poster.vue'
 
@@ -145,7 +147,10 @@ const commentYardId = ref('')
 
 // 背景音乐
 let audioCtx = null
+let audioUrl = ''
+let audioGeneration = 0
 const bgmPlaying = ref(false)
+const bgmPreparing = ref(false)
 
 // 分享海报
 const posterShow = ref(false)
@@ -184,7 +189,7 @@ function needFold(text) {
 async function load(id) {
   try {
     const res = await getYards({ pageSize: 50 })
-    const list = (res && res.list) || []
+    const list = ((res && res.list) || []).map((yard) => ({ ...yard, bgm: resolveMusic(yard.bgm) }))
     yards.value = list
     imgIndex.value = list.map(() => 0)
     if (id) {
@@ -311,48 +316,64 @@ function onBook(y) {
 }
 
 /* ---------------- 背景音乐 ---------------- */
-function ensureBgm(y) {
-  if (!y.bgm || !y.bgm.url) return null
-  if (!audioCtx) audioCtx = uni.createInnerAudioContext()
-  audioCtx.loop = true
-  audioCtx.src = y.bgm.url
-  audioCtx.onError(() => {
+async function ensureBgm(y, expected) {
+  if (audioCtx && audioUrl === y.bgm.url) return audioCtx
+  const src = await cachedAudioUrl(y.bgm.url)
+  if (expected !== audioGeneration || currentYard.value.id !== y.id) return null
+  const player = uni.createInnerAudioContext()
+  audioCtx = player
+  audioUrl = y.bgm.url
+  player.loop = true
+  player.src = src || audioUrl
+  player.onError(() => {
+    if (audioCtx !== player) return
     bgmPlaying.value = false
     uni.showToast({ title: '背景音乐暂不可用', icon: 'none' })
   })
-  audioCtx.onPlay(() => (bgmPlaying.value = true))
-  audioCtx.onPause(() => (bgmPlaying.value = false))
-  return audioCtx
+  player.onPlay(() => { if (audioCtx === player) bgmPlaying.value = true })
+  const stopped = () => { if (audioCtx === player) bgmPlaying.value = false }
+  player.onPause(stopped)
+  player.onStop(stopped)
+  player.onEnded(stopped)
+  return player
 }
 
-function toggleBgm(y) {
-  const ctx = ensureBgm(y)
-  if (!ctx) {
+async function toggleBgm(y) {
+  if (!y.bgm || !y.bgm.url) {
     uni.showToast({ title: '该院子暂无背景音乐', icon: 'none' })
     return
   }
-  if (bgmPlaying.value && currentIndex.value === yards.value.indexOf(y)) ctx.pause()
-  else {
-    ctx.stop()
-    ctx.src = y.bgm.url
-    ctx.play()
-    bgmPlaying.value = true
+  if (bgmPreparing.value) return
+  if (audioCtx && audioUrl !== y.bgm.url) stopBgm()
+  const expected = audioGeneration
+  bgmPreparing.value = true
+  try {
+    const player = await ensureBgm(y, expected)
+    if (!player || expected !== audioGeneration) return
+    if (bgmPlaying.value) player.pause()
+    else player.play()
+  } catch (e) {
+    if (expected === audioGeneration) uni.showToast({ title: '背景音乐暂不可用', icon: 'none' })
+  } finally {
+    if (expected === audioGeneration) bgmPreparing.value = false
   }
 }
 
 function stopBgm() {
-  if (audioCtx) {
-    audioCtx.stop()
-    bgmPlaying.value = false
+  audioGeneration++
+  const player = audioCtx
+  audioCtx = null
+  audioUrl = ''
+  if (player) {
+    player.stop()
+    player.destroy()
   }
+  bgmPlaying.value = false
+  bgmPreparing.value = false
 }
 
-onUnmounted(() => {
-  if (audioCtx) {
-    audioCtx.destroy()
-    audioCtx = null
-  }
-})
+onHide(stopBgm)
+onUnmounted(stopBgm)
 
 /* ---------------- 分享 ---------------- */
 onShareAppMessage(() => ({

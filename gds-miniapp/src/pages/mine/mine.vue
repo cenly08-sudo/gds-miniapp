@@ -131,14 +131,14 @@
         </view>
       </view>
 
-      <!-- 管理后台（登录用户均可进入，内部按角色渲染模块） -->
-      <view v-if="userStore.role !== 'guest'" class="card">
+      <!-- 管理后台：真实环境仅登录用户可见；mock 演示允许先进入，再切换角色测试权限 -->
+      <view v-if="USE_MOCK || userStore.role !== 'guest'" class="card">
         <view class="card-head">
           <text class="card-title">管理后台</text>
-          <text class="card-more">{{ roleLabel }}</text>
+          <text class="card-more">{{ userStore.role === 'guest' ? '演示入口' : roleLabel }}</text>
         </view>
         <view class="mgmt-enter" @tap="goMgmt">
-          <text>进入分角色管理后台</text>
+          <text>{{ userStore.role === 'guest' ? '进入演示管理后台（先切换角色）' : '进入分角色管理后台' }}</text>
           <text class="arr">›</text>
         </view>
       </view>
@@ -211,6 +211,7 @@ import { ROLES, ROLE_LABELS } from '@/constants'
 import { APP_VERSION, BUILD_CHANNEL } from '@/constants/app'
 import { getInviteInfo, withdraw as apiWithdraw } from '@/api/user'
 import { openTab } from '@/utils/tab'
+import { copyText } from '@/utils/clipboard'
 
 const userStore = useUserStore()
 const user = computed(() => userStore.userInfo || {})
@@ -266,16 +267,13 @@ onShow(() => {
   messageStore.load()
 })
 
-function copyInvite() {
+async function copyInvite() {
   const code = (inviteInfo.value && inviteInfo.value.inviteCode) || (user.value && user.value.inviteCode)
   if (!code) {
     uni.showToast({ title: '邀请码加载中', icon: 'none' })
     return
   }
-  uni.setClipboardData({
-    data: code,
-    success: () => uni.showToast({ title: '邀请码已复制', icon: 'success' }),
-  })
+  await copyText(code, '邀请码已复制', 'success')
 }
 
 function openWithdraw() {

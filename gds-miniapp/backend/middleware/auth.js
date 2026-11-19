@@ -14,7 +14,7 @@ const { verify } = require('../utils/jwt')
 const db = require('../db')
 
 /** 本地调试兜底开关（默认关闭；生产严禁开启） */
-const DEV_FALLBACK = process.env.AUTH_DEV_FALLBACK === '1'
+const DEV_FALLBACK = process.env.NODE_ENV !== 'production' && process.env.AUTH_DEV_FALLBACK === '1'
 const FALLBACK_OPENID = process.env.DEFAULT_OPENID || 'u1000'
 
 function unauthorized(res, message) {

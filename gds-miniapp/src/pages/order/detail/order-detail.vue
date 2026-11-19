@@ -96,6 +96,7 @@ import { onLoad, onPullDownRefresh } from '@dcloudio/uni-app'
 import { ORDER_STATUS } from '@/constants'
 import { getOrderDetail, payOrder, cancelOrder, confirmReceive as apiConfirmReceive, shipOrder } from '@/api/order'
 import { requestPayment } from '@/utils/pay'
+import { copyText } from '@/utils/clipboard'
 import { USE_MOCK } from '@/env'
 
 const id = ref('')
@@ -183,13 +184,10 @@ async function mockShip() {
   reload()
 }
 
-function copyExpressNo() {
+async function copyExpressNo() {
   const no = order.value && order.value.expressNo
   if (!no) return
-  uni.setClipboardData({
-    data: no,
-    success: () => uni.showToast({ title: '运单号已复制', icon: 'none' }),
-  })
+  await copyText(no, '运单号已复制')
 }
 </script>
 

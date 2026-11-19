@@ -1,6 +1,7 @@
 import request from '@/utils/request'
 import { USE_MOCK, USE_CLOUD_SHOP } from '@/env'
 import { cloudQuery, cloudDetail, getCloudQueryDiag } from '@/utils/cloud-query'
+import { LAUNCH_ONLY, LAUNCH_FOOD_IDS } from '@/constants/launch'
 import mockFoods from '@/mock/foods'
 import { buildReviews, summarizeReviews } from '@/mock/food-reviews'
 
@@ -23,6 +24,9 @@ export function getFoodQueryDiag() {
 function mockFallback(params = {}) {
   const { category, keyword, sort, limit } = params
   let arr = mockFoods.slice()
+  if (LAUNCH_ONLY && (!category || category === 'yaoshi' || category === 'all')) {
+    arr = arr.filter((f) => f.category !== 'yaoshi' || LAUNCH_FOOD_IDS.includes(f.id))
+  }
   if (category && category !== 'all') arr = arr.filter((f) => f.category === category)
   if (keyword) {
     const k = String(keyword).toLowerCase()
@@ -37,8 +41,12 @@ function mockFallback(params = {}) {
 /** 食材列表 @param {object} params { category, keyword, sort, page, pageSize } */
 export const getFoods = (params = {}) => {
   if (!SHOP_CLOUD) return request({ url: '/foods', data: params })
-  // 云端空 / 失败 → 本地演示数据（保底不白屏）
-  return cloudQuery('foods', params, () => mockFallback(params))
+  // 云端空 / 失败 → 本地演示数据（保底不白屏）；云端已有旧商品时也按白名单收口。
+  return cloudQuery('foods', params, () => mockFallback(params)).then((res) => {
+    if (!LAUNCH_ONLY || !res || !Array.isArray(res.list)) return res
+    const list = res.list.filter((f) => f.category !== 'yaoshi' || LAUNCH_FOOD_IDS.includes(f.id))
+    return { ...res, list, total: list.length, hasMore: false }
+  })
 }
 
 /** 食材详情 */

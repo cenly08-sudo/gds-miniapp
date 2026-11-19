@@ -158,13 +158,25 @@ function signPostPolicy(opts = {}) {
       { bucket: cfg.bucket },
       ['eq', '$key', key],
       ['content-length-range', 0, opts.size ? Math.max(Number(opts.size), 1024) : v.maxSize],
+      // ⚠️ 腾讯云 PostObject 强制要求：这三项必须出现在 policy.conditions 里，
+      //    否则报 InvalidPolicyDocument: policy condition q-sign-time is required。
+      //    注意 policy 里叫 q-sign-time，form-data 里叫 q-key-time，值都是 keyTime。
+      { 'q-sign-algorithm': 'sha1' },
+      { 'q-ak': cfg.secretId },
+      { 'q-sign-time': keyTime },
     ],
   }
-  const policy = Buffer.from(JSON.stringify(policyObj), 'utf8').toString('base64')
+  // PostObject 签名（与请求签名 V5 不同，别套 sha1\nkeytime\n... 那套多行格式）：
+  //   SignKey      = HexLower(HMAC-SHA1(SecretKey, KeyTime))
+  //   StringToSign = HexLower(SHA1(Policy JSON 原文))   ← 注意是 JSON 原文，不是 base64
+  //   Signature    = HexLower(HMAC-SHA1(SignKey, StringToSign))
+  // 2026-11-18 实测：COS 返回的期望 StringToSign 就是 SHA1(json)，
+  // 旧实现错用 base64 + 多行格式，一直报 SignatureDoesNotMatch（USE_UPLOAD=false 时没暴露）。
+  const policyJson = JSON.stringify(policyObj)
+  const policy = Buffer.from(policyJson, 'utf8').toString('base64')
 
   const signKey = crypto.createHmac('sha1', cfg.secretKey).update(keyTime).digest('hex')
-  const sha1Policy = crypto.createHash('sha1').update(policy).digest('hex')
-  const stringToSign = `sha1\n${keyTime}\n${sha1Policy}\n`
+  const stringToSign = crypto.createHash('sha1').update(policyJson).digest('hex')
   const signature = crypto.createHmac('sha1', signKey).update(stringToSign).digest('hex')
 
   return {

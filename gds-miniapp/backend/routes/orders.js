@@ -27,6 +27,7 @@ router.get('/orders', auth, (req, res) => {
   let sql = 'SELECT * FROM orders WHERE user_id = ?'
   const params = [req.user.id]
   if (scope === 'self') {
+    if (req.user.role !== 'admin' && req.user.role !== 'owner') return fail(res, 403, '无权查看店铺订单')
     sql = 'SELECT * FROM orders WHERE owner_id = ?'
     params.length = 0
     params.push(req.user.id)
@@ -36,6 +37,7 @@ router.get('/orders', auth, (req, res) => {
     params.push(status)
   }
   sql += ' ORDER BY created_at DESC'
+  if (scope === 'all' && req.user.role !== 'admin') return fail(res, 403, '无权查看全部订单')
   const rows = db.prepare(sql).all(...params)
   const list = rows.map((o) => {
     const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(o.id)
@@ -48,6 +50,7 @@ router.get('/orders', auth, (req, res) => {
 router.get('/orders/:id', auth, (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id)
   if (!o) return fail(res, 404, '订单不存在')
+  if (!canAccessOrder(req.user, o)) return fail(res, 403, '无权查看他人订单')
   const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(o.id)
   ok(res, toOrderDTO(o, items))
 })
@@ -122,6 +125,7 @@ router.post('/orders', auth, (req, res) => {
 router.post('/orders/:id/pay', auth, (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id)
   if (!o) return fail(res, 404, '订单不存在')
+  if (o.user_id !== req.user.id) return fail(res, 403, '只能支付自己的订单')
   if (o.status !== 'unpaid') return fail(res, 409, '订单状态异常，无法支付')
   const now = Date.now()
 
@@ -153,6 +157,7 @@ router.post('/orders/:id/pay', auth, (req, res) => {
 router.post('/orders/:id/cancel', auth, (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id)
   if (!o) return fail(res, 404, '订单不存在')
+  if (o.user_id !== req.user.id) return fail(res, 403, '只能取消自己的订单')
   if (o.status !== 'unpaid') return fail(res, 409, '该订单当前不可取消')
   const now = Date.now()
   db.prepare(`UPDATE orders SET status = 'closed', closed_at = ?, updated_at = ? WHERE id = ?`).run(now, now, o.id)
@@ -164,6 +169,7 @@ router.post('/orders/:id/cancel', auth, (req, res) => {
 router.post('/orders/:id/confirm-receive', auth, (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id)
   if (!o) return fail(res, 404, '订单不存在')
+  if (o.user_id !== req.user.id) return fail(res, 403, '只能确认自己的订单')
   if (o.status !== 'shipped') return fail(res, 409, '订单尚未发货')
   const now = Date.now()
   db.prepare(`UPDATE orders SET status = 'done', done_at = ?, updated_at = ? WHERE id = ?`).run(now, now, o.id)
@@ -209,6 +215,11 @@ function toOrderDTO(o, items) {
 
 function safeJSON(s, fallback) {
   try { return JSON.parse(s) } catch (e) { return fallback }
+}
+
+function canAccessOrder(user, order) {
+  if (!user || !order) return false
+  return user.role === 'admin' || order.user_id === user.id || (user.role === 'owner' && order.owner_id === user.id)
 }
 
 function pushLog(user, action, target) {

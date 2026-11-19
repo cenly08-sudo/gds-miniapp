@@ -240,6 +240,7 @@ CREATE TABLE IF NOT EXISTS yards (
 -- 院子预定
 CREATE TABLE IF NOT EXISTS bookings (
   id          TEXT PRIMARY KEY,
+  user_id     TEXT DEFAULT '',                         -- 预定人，服务端从登录态写入
   yard_id     TEXT NOT NULL,
   yard_name   TEXT NOT NULL,
   cover       TEXT DEFAULT '',

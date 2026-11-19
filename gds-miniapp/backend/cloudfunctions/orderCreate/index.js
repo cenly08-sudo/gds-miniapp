@@ -22,6 +22,7 @@ function genOrderNo() {
 
 async function handle(event) {
   const { OPENID } = cloud.getWXContext()
+  if (!OPENID) return { ok: false, code: 401, message: '无法识别用户身份' }
   // 兼容云接入（HTTP）调用：真实参数在 event.body；小程序 callFunction 则是裸对象
   let payload = event || {}
   if (payload.body && typeof payload.body === 'string') {

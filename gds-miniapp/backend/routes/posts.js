@@ -7,6 +7,7 @@ const router = express.Router()
 const { hydratePost } = require('../utils/post')
 const mediaCheck = require('../utils/media-check')
 const { verify } = require('../utils/jwt')
+const { auth } = require('../middleware/auth')
 
 const PLAZA_THRESHOLD = 10
 const heatOf = (p) => (p.views || 0) + (p.likes || 0) * 2 + (p.shares || 0) * 3
@@ -68,8 +69,12 @@ router.get('/posts', (req, res) => {
 router.get('/posts/:id', (req, res) => {
   const db = require('../db')
   const id = req.params.id
+  const viewerId = getViewerId(req)
   const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(id)
   if (!p) return res.status(404).json({ __error: true, code: 404, message: '帖子不存在' })
+  if (p.status !== 'approved' && p.user_id !== viewerId) {
+    return res.status(404).json({ __error: true, code: 404, message: '帖子不存在或尚未公开' })
+  }
   // 浏览 +1
   db.prepare('UPDATE posts SET views = views + 1 WHERE id = ?').run(id)
   const updated = db.prepare('SELECT * FROM posts WHERE id = ?').get(id)
@@ -80,9 +85,9 @@ router.get('/posts/:id', (req, res) => {
 })
 
 /* POST /posts */
-router.post('/posts', async (req, res) => {
+router.post('/posts', auth, async (req, res) => {
   const db = require('../db')
-  const userId = req.body.userId || 'u1000'
+  const userId = req.user.id
   const u = db.prepare('SELECT nickname, avatar, level_name FROM users WHERE id = ?').get(userId)
   if (!u) return res.status(400).json({ __error: true, code: 400, message: '用户不存在' })
 
@@ -107,7 +112,7 @@ router.post('/posts', async (req, res) => {
   const id = 'p' + now
   const images = JSON.stringify(req.body.images || [])
   db.prepare(`INSERT INTO posts (id, user_id, author_name, author_avatar, content, title, topic_key, images, music_url, music_source, music_copyright_promise, likes, shares, views, comments, status, linked_goods_id, linked_yard_id, is_top, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0, 'approved', ?, ?, 0, ?)`).run(
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0, 'pending', ?, ?, 0, ?)`).run(
     id, userId, u.nickname, u.avatar, req.body.content || '', req.body.title || '',
     req.body.topicKey || 'tianyuan', images,
     req.body.audio?.url || '', req.body.audio?.source || 'none', req.body.audio?.copyrightPromise ? 1 : 0,
@@ -118,7 +123,7 @@ router.post('/posts', async (req, res) => {
 })
 
 /* POST /posts/:id/like */
-router.post('/posts/:id/like', (req, res) => {
+router.post('/posts/:id/like', auth, (req, res) => {
   const db = require('../db')
   const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(req.params.id)
   if (!p) return res.status(404).json({ __error: true, code: 404, message: '帖子不存在' })
@@ -133,7 +138,7 @@ router.post('/posts/:id/like', (req, res) => {
 })
 
 /* POST /posts/:id/share */
-router.post('/posts/:id/share', (req, res) => {
+router.post('/posts/:id/share', auth, (req, res) => {
   const db = require('../db')
   db.prepare('UPDATE posts SET shares = shares + 1 WHERE id = ?').run(req.params.id)
   const p = db.prepare('SELECT * FROM posts WHERE id = ?').get(req.params.id)
@@ -149,9 +154,11 @@ router.get('/posts/:id/comments', (req, res) => {
 })
 
 /* POST /posts/:id/comments */
-router.post('/posts/:id/comments', async (req, res) => {
+router.post('/posts/:id/comments', auth, async (req, res) => {
   const db = require('../db')
-  const userId = req.body.userId || 'u1000'
+  const post = db.prepare("SELECT id, status FROM posts WHERE id = ?").get(req.params.id)
+  if (!post || post.status !== 'approved') return res.status(404).json({ __error: true, code: 404, message: '帖子不存在或尚未公开' })
+  const userId = req.user.id
   const u = db.prepare('SELECT nickname, avatar FROM users WHERE id = ?').get(userId)
   if (!u) return res.status(400).json({ __error: true, code: 400, message: '用户不存在' })
 

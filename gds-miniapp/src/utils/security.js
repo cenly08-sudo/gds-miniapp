@@ -242,40 +242,19 @@ async function tryCloudMediaCheck(payload) {
   try {
     const { cloudCall } = await import('@/utils/cloud')
     const { buildUrl } = await import('@/utils/upload')
+    // targetType / targetId / fileKey 一并传给云函数：
+    // mediaCheck 提交成功后自己把 trace_id 登记进 audit_tasks，
+    // 不再依赖公网 Node 后端 /security/media/register（真机上指向 localhost，必失败）。
     const r = await cloudCall('mediaCheck', {
+      targetType: payload.targetType,
+      targetId: payload.targetId,
       items: payload.items.map((it) => ({
         mediaUrl: it.mediaUrl || (it.fileKey ? buildUrl(it.fileKey) : ''),
         mediaType: it.mediaType,
+        fileKey: it.fileKey || '',
       })),
     })
     const tasks = (r && r.data && r.data.tasks) || []
-    const okTasks = tasks.filter((t) => t.ok && t.traceId)
-
-    // 关键一步：微信回调统一推给后端，后端必须知道 trace_id 对应哪条内容，
-    // 所以把云函数拿到的 traceId 回传登记一次。登记失败不影响发布。
-    if (okTasks.length) {
-      const byUrl = new Map(payload.items.map((it) => [it.mediaUrl, it]))
-      try {
-        await request({
-          url: '/security/media/register',
-          method: 'POST',
-          data: {
-            targetType: payload.targetType,
-            targetId: payload.targetId,
-            traces: okTasks.map((t) => {
-              const src = byUrl.get(t.mediaUrl) || {}
-              return {
-                traceId: t.traceId,
-                fileKey: src.fileKey || '',
-                mediaType: src.mediaType || 'image',
-              }
-            }),
-          },
-        })
-      } catch (e) {
-        console.warn('[gds-security] 审核任务登记失败（回调可能对不上号）：', e.message)
-      }
-    }
 
     return {
       ok: true,
@@ -291,18 +270,22 @@ async function tryCloudMediaCheck(payload) {
 
 /**
  * 查询某个业务对象的聚合审核状态
- * 查不到视为放行 —— 宁可漏拦一次，也不要因为接口抖动把正常内容藏了
+ *
+ * ⚠️ 未知一律按 review（人工复核）处理，绝不默认放行。
+ *    接口抖动 / 参数缺失时返回 pass，等于给未审核内容开了绿灯，
+ *    与 constants 里 auditMeta 的兜底口径也不一致。
+ *    纯文字内容没有媒体任务时，后端会明确返回 pass，这里不越权改写。
  * @param {string} targetType
  * @param {string} targetId
  * @returns {Promise<{status: string, labels?: string[]}>}
  */
 export async function queryAuditStatus(targetType, targetId) {
-  if (!targetType || !targetId) return { status: 'pass' }
+  if (!targetType || !targetId) return { status: 'review' }
   try {
     const r = await request({ url: `/security/target/${targetType}/${targetId}`, method: 'GET' })
-    return r && r.status ? r : { status: 'pass' }
+    return r && r.status ? r : { status: 'review' }
   } catch (e) {
-    return { status: 'pass' }
+    return { status: 'review' }
   }
 }
 

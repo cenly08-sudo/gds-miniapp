@@ -37,6 +37,11 @@ const COLLECTIONS = [
   'yards_likes',    // 院子点赞关系
   'reports',        // 举报记录
   'user_blocks',    // 用户屏蔽名单
+  // 内容安全审核（mediaCheck 登记 + auditCallback 回调 + auditAdmin 复核）
+  'audit_tasks',         // 单条媒体任务，_id = traceId
+  'audit_target_state',  // 业务对象聚合审核状态，_id = `${type}:${id}`
+  // Web 运营管理后台（webAdmin 网关）
+  'web_admins',          // 运营账号，scrypt 密码哈希 + 绑定的 admin openid
 ]
 
 ;(async () => {

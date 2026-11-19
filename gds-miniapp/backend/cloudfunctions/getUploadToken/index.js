@@ -26,6 +26,9 @@ const { isConfigured, readConfig, signPostPolicy, DEFAULT_EXPIRES } = require('.
 exports.main = async (event) => {
   const { biz, ext, size } = event || {}
   const { OPENID } = cloud.getWXContext()
+  // Web 后台通过 webAdmin 内部转发时，使用已验明的管理员绑定 openid。
+  // 小程序直调仍使用云函数上下文 OPENID。
+  const uploadUserId = (event && event.__openid) || OPENID || 'anon'
 
   if (!isConfigured()) {
     const cfg = readConfig()
@@ -43,7 +46,7 @@ exports.main = async (event) => {
       biz,
       ext,
       size,
-      userId: OPENID || 'anon',
+      userId: uploadUserId,
       config: readConfig(),
     })
     return {

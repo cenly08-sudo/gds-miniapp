@@ -1,0 +1,9 @@
+{
+  "name": "auditAdmin",
+  "version": "1.0.0",
+  "description": "Web 管理后台内容审核：审核队列、人工复核、业务状态回写",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

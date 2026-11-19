@@ -11,6 +11,8 @@
     "build:mp-alipay": "uni build -p mp-alipay",
     "dev:h5": "uni",
     "build:h5": "uni build",
+    "dev:web": "vite --config web-admin/vite.config.js",
+    "build:web": "vite build --config web-admin/vite.config.js",
     "dev:app": "uni -p app",
     "build:app": "uni build -p app",
     "backend:install": "cd backend && npm install",

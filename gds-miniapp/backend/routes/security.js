@@ -25,6 +25,7 @@ const express = require('express')
 const mc = require('../utils/media-check')
 const { auth, adminOnly } = require('../middleware/auth')
 const auditStore = require('../utils/cloud-db')
+const { applyAuditResult } = require('../utils/audit-apply')
 
 const router = express.Router()
 
@@ -53,7 +54,8 @@ async function recordSubmit({ traceId, targetType, targetId, fileKey, mediaType,
     updatedAt: now,
   }
   await auditStore.saveTask(task)
-  await recomputeTarget(targetType, targetId)
+  const state = await recomputeTarget(targetType, targetId)
+  if (state) await applyAuditResult(targetType, targetId, state.status)
   return task
 }
 
@@ -70,7 +72,9 @@ async function recordResult({ traceId, status, label, labelText, source }) {
   t.source = source || 'machine'
   t.updatedAt = Date.now()
   await auditStore.saveTask(t)
-  await recomputeTarget(t.targetType, t.targetId)
+  const state = await recomputeTarget(t.targetType, t.targetId)
+  // 关键：把结论落到真实业务对象，否则「判定违规」只停在审核表里，内容仍公开可见。
+  if (state) await applyAuditResult(t.targetType, t.targetId, state.status)
   return t
 }
 
@@ -299,8 +303,9 @@ router.post('/security/callback/wechat', xmlBody, async (req, res) => {
           `${r.labelText ? '(' + r.labelText + ')' : ''} ` +
           `[${t.targetType}:${t.targetId}]`
       )
-      // TODO(接 DB)：命中 risky 时把内容 status 改成 rejected / 下架商品 / 删除对象存储文件
-      // if (r.suggest === 'risky' && cfg.deleteOnRisky) { ... }
+      // 业务对象状态已由 recordResult → applyAuditResult 回写：
+      // risky 下架内容，review/pending 仅作者可见，pass 恢复公开。
+      // 对象存储文件删除仍需运营确认后再启用，避免误删证据。
     }
   } catch (e) {
     console.error('[gds-security] 回调处理异常:', e.message)

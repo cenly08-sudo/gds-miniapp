@@ -1,0 +1,9 @@
+{
+  "name": "webAdmin",
+  "version": "1.0.0",
+  "description": "Web 管理后台统一网关：账号密码登录 + HMAC token + 内部 callFunction 转发",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

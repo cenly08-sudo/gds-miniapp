@@ -1,53 +1,75 @@
 /**
  * 空间背景音乐
  *
- * ⚠️ 版权口径：这里只存「曲名 + 作者 + 可播放 URL」的元数据，
- *    不托管任何音频文件。用户自选音乐必须自行确认已获得授权，UI 上有明示。
+ * ⚠️ 版权口径：首批平台曲库仅收录已取得授权、并上传到生产 COS 的音频。
+ *    其他用户自选音乐仍需自行确认已获得授权，UI 上有明示。
  *
- * 平台曲库的 URL 指向公开演示音源；正式上线前需替换为已取得授权的自有资源，
- * 否则小程序提审会因「音频内容版权」被打回。
+ * 平台曲库 URL 指向生产 COS 对象，曲目元数据与授权状态随代码一并维护。
  */
 
-/** 平台曲库（按意境分组） */
+/** 首批平台曲库：已获授权并上传至生产 COS 的音乐 */
 export const MUSIC_LIBRARY = [
   {
-    group: '山水 · 古琴',
+    group: '院落 · 慢时光',
     tracks: [
-      { id: 'm-gq-01', name: '溪山行旅', artist: '平台曲库 · 古琴', url: 'https://music.163.com/song/media/outer/url?id=0.mp3' },
-      { id: 'm-gq-02', name: '平沙落雁', artist: '平台曲库 · 古琴', url: 'https://music.163.com/song/media/outer/url?id=0.mp3' },
-      { id: 'm-gq-03', name: '山居吟', artist: '平台曲库 · 古琴', url: 'https://music.163.com/song/media/outer/url?id=0.mp3' },
+      {
+        id: 'bgm-yard-03',
+        name: '院落慢时光',
+        artist: 'The Cynic Project',
+        originalTitle: 'Vaporware',
+        license: 'CC0-1.0',
+        licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        sourcePage: 'https://opengameart.org/content/calm-piano-1-vaporware',
+        url: 'https://gds-ugc2-1329086304.cos.ap-guangzhou.myqcloud.com/ugc/audio/2026/11/bgm_419d8d8ec069.mp3',
+        source: 'library',
+        licensed: true,
+      },
     ],
   },
   {
-    group: '田园 · 竹笛',
+    group: '田园 · 花园日常',
     tracks: [
-      { id: 'm-zd-01', name: '稻香时节', artist: '平台曲库 · 竹笛', url: 'https://music.163.com/song/media/outer/url?id=0.mp3' },
-      { id: 'm-zd-02', name: '牧歌晚唱', artist: '平台曲库 · 竹笛', url: 'https://music.163.com/song/media/outer/url?id=0.mp3' },
+      {
+        id: 'bgm-garden-01',
+        name: '花园日常',
+        artist: 'Kistol',
+        originalTitle: 'Bluebonnet',
+        license: 'CC0-1.0',
+        licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        sourcePage: 'https://opengameart.org/content/bluebonnet',
+        url: 'https://gds-ugc2-1329086304.cos.ap-guangzhou.myqcloud.com/ugc/audio/2026/11/bgm_d6190ad8fd37.mp3',
+        source: 'library',
+        licensed: true,
+      },
     ],
   },
   {
-    group: '读书 · 白噪音',
+    group: '读书 · 温柔时光',
     tracks: [
-      { id: 'm-bz-01', name: '雨打芭蕉', artist: '平台曲库 · 自然音', url: 'https://music.163.com/song/media/outer/url?id=0.mp3' },
-      { id: 'm-bz-02', name: '炉火闲读', artist: '平台曲库 · 自然音', url: 'https://music.163.com/song/media/outer/url?id=0.mp3' },
-      { id: 'm-bz-03', name: '春水流', artist: '平台曲库 · 自然音', url: 'https://music.163.com/song/media/outer/url?id=0.mp3' },
+      {
+        id: 'bgm-gentle-02',
+        name: '温柔时光',
+        artist: 'Kistol',
+        originalTitle: 'Forget Me Not',
+        license: 'CC0-1.0',
+        licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        sourcePage: 'https://opengameart.org/content/forget-me-not',
+        url: 'https://gds-ugc2-1329086304.cos.ap-guangzhou.myqcloud.com/ugc/audio/2026/11/bgm_607bdf834306.mp3',
+        source: 'library',
+        licensed: true,
+      },
     ],
   },
 ]
 
-/** 默认背景音乐 */
-export const DEFAULT_BGM = {
-  id: 'm-gq-01',
-  name: '溪山行旅',
-  artist: '平台曲库 · 古琴',
-  url: 'https://music.163.com/song/media/outer/url?id=0.mp3',
-  source: 'library',
-}
+/** 空间、发帖与小院共用同一份曲目和默认值。 */
+export const MUSIC_TRACKS = MUSIC_LIBRARY.flatMap((group) => group.tracks)
+export const DEFAULT_BGM = { ...MUSIC_TRACKS[0] }
 
 /** 版权提示（用户自选音乐前必须确认） */
 export const MUSIC_COPYRIGHT_NOTICE =
-  '你添加的音乐将由你本人承担版权责任。请确认该音频已获得合法授权，' +
-  '或为你的原创作品。耕读社仅提供播放工具，不托管音频文件。'
+  '平台曲库音乐已取得授权；你上传或添加的自有音乐，请确认已获得合法授权，' +
+  '或为你的原创作品，并自行承担相应版权责任。'
 
 /** 合法的外链音频 URL 校验（只放行 http/https，别把 javascript: 之类的塞进来） */
 export function isValidMusicUrl(url) {
@@ -62,9 +84,39 @@ export function isValidMusicUrl(url) {
 
 /** 按 id 从曲库里取完整曲目 */
 export function findTrack(id) {
-  for (const g of MUSIC_LIBRARY) {
-    const t = g.tracks.find((x) => x.id === id)
-    if (t) return { ...t, source: 'library' }
+  const track = MUSIC_TRACKS.find((item) => item.id === id)
+  return track ? { ...track } : null
+}
+
+// 仅替换旧版本明确使用过的演示音源，不改动用户自己的音频地址。
+const LEGACY_TRACK_IDS = {
+  'm-gq-01': 'bgm-yard-03', 'm-gq-02': 'bgm-yard-03', 'm-gq-03': 'bgm-yard-03',
+  'm-zd-01': 'bgm-garden-01', 'm-zd-02': 'bgm-garden-01',
+  'm-bz-01': 'bgm-gentle-02', 'm-bz-02': 'bgm-gentle-02', 'm-bz-03': 'bgm-gentle-02',
+  'bgm-001': 'bgm-yard-03', 'bgm-002': 'bgm-garden-01',
+  'bgm-003': 'bgm-gentle-02', 'bgm-004': 'bgm-garden-01', 'bgm-010': 'bgm-yard-03',
+}
+const LEGACY_TRACK_URLS = {
+  'https://cdn.gengdushe.com/bgm/shanwu.mp3': 'bgm-yard-03',
+  'https://cdn.gengdushe.com/bgm/fenxiang.mp3': 'bgm-gentle-02',
+  'https://cdn.gengdushe.com/bgm/ehai.mp3': 'bgm-garden-01',
+}
+
+/** 兼容历史音源、院子的 URL 字符串和完整曲目对象；关闭状态保持关闭。 */
+export function resolveMusic(value) {
+  if (!value) return null
+  const audio = typeof value === 'string' ? { url: value.trim() } : value
+  if (typeof audio !== 'object' || audio.source === 'none') return null
+  const url = typeof audio.url === 'string' ? audio.url.trim() : ''
+  const track = MUSIC_TRACKS.find((item) => item.url === url || item.id === audio.id)
+  if (track) return { ...track }
+
+  const legacyUrl = LEGACY_TRACK_URLS[url]
+  const placeholder = /^https?:\/\/music\.163\.com\/song\/media\/outer\/url\?id=[0-3]\.mp3$/i.test(url)
+  const legacyId = (!url || placeholder || audio.source === 'library') && LEGACY_TRACK_IDS[audio.id]
+  if (legacyUrl || legacyId || placeholder) {
+    return findTrack(legacyUrl || legacyId || DEFAULT_BGM.id)
   }
-  return null
+  if (!url) return null
+  return { ...audio, url, name: audio.name || '自选音乐', source: audio.source || 'custom' }
 }

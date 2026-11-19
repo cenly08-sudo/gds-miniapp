@@ -13,7 +13,7 @@
  *    主包不能 require 分包。这里只 import 主包的东西，方向正确。
  */
 import request from '@/utils/request'
-import { USE_MOCK, USE_CLOUD_SHOP } from '@/env'
+import { USE_MOCK, USE_CLOUD_SHOP, USE_CLOUD_CONTENT } from '@/env'
 import { cloudQuery, hasCloud } from '@/utils/cloud-query'
 import { cloudCall } from '@/utils/cloud'
 import { mockDirect } from '@/utils/mock-direct'
@@ -209,13 +209,25 @@ function normalizeGoodsPayload(data = {}) {
 /* ---------------- 院子管理（后台） ---------------- */
 
 /** 院子列表（scope=self 仅看自己名下） */
-export const getMgmtYards = (params) => request({ url: '/mgmt/yards', data: params })
+const useYardCloud = () => !USE_MOCK || USE_CLOUD_CONTENT
+export const getMgmtYards = (params = {}) => useYardCloud()
+  ? cloudCall('yardAdmin', { action: 'list', scope: params.scope }).then((result) => result.list || [])
+  : request({ url: '/mgmt/yards', data: params })
 
 /** 院子详情 */
-export const getMgmtYard = (id) => request({ url: `/mgmt/yards/${id}` })
+export const getMgmtYard = (id) => useYardCloud()
+  ? cloudCall('yardAdmin', { action: 'detail', id }).then((result) => result.yard)
+  : request({ url: `/mgmt/yards/${id}` })
+
+/** 院子与公开展示使用同一个云端集合，失败时不伪装成本地保存成功。 */
+export const saveMgmtYard = (id, data) => useYardCloud()
+  ? cloudCall('yardAdmin', { action: id ? 'update' : 'create', id, data }).then((result) => result.yard)
+  : request({ url: id ? `/mgmt/yards/${id}` : '/mgmt/yards', method: id ? 'PUT' : 'POST', data })
 
 /** 上下架院子 */
-export const toggleShelfYard = (id) => request({ url: `/mgmt/yards/${id}/toggle-shelf`, method: 'POST' })
+export const toggleShelfYard = (id, onShelf) => useYardCloud()
+  ? cloudCall('yardAdmin', { action: 'shelf', id, onShelf })
+  : request({ url: `/mgmt/yards/${id}/toggle-shelf`, method: 'POST' })
 
 /* ---------------- 店铺申请（普通用户提交） ---------------- */
 export const submitShopApply = (data) => request({ url: '/users/me/shop-apply', method: 'POST', data })

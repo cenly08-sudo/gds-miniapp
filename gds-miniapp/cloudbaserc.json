@@ -1,0 +1,6 @@
+{
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "envId": "gengdushe166-d8go6gztgb6805c4f",
+  "region": "ap-shanghai",
+  "functionRoot": "./backend/cloudfunctions"
+}

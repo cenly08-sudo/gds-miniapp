@@ -48,14 +48,31 @@ export const resetAll = () => {
  *   小程序后台 → 设置 → 服务内容声明 → 用户隐私保护指引
  * 里声明，否则接口被平台直接禁用，提审也会被以「未声明隐私接口」打回。
  *
- * 本项目实际用到的隐私接口（已全量扫过 src，就这两个）：
- *   1. uni.chooseImage            → 相册（读取）/ 摄像头（sourceType 含 camera）
- *   2. uni.saveImageToPhotosAlbum → 相册（写入），分享海报保存用
- * 没用到的别在后台乱勾：位置、手机号、通讯录、麦克风、用户信息。
+ * ⚠️ 两类信息要分清，都必须在后台指引里如实写明，别互相混淆：
+ *
+ * ① 微信隐私接口 —— 必须在后台勾选对应「使用用户信息类型」才解锁。
+ *    已全量扫过 src，实际调用的是下面 4 类（旧注释只列了 2 个，已更正）：
+ *    - uni.chooseImage (sourceType 含 camera) → 选中的照片或视频 / 摄像头
+ *    - uni.saveImageToPhotosAlbum            → 相册（仅写入）权限（分享海报）
+ *    - wx.chooseMessageFile（utils/upload.js 选 BGM 音频）→ 选中的文件
+ *    - uni.setClipboardData（客服/关于/我的/订单/团长页）→ 剪切板
+ *
+ * ② 业务处理的用户信息 —— 用户主动填写或登录后产生，**不走微信隐私接口**，
+ *    但仍属于「处理用户信息」，指引正文须逐项写明目的：
+ *    - 微信昵称头像、登录标识（当前 mock 为本地用户，真实环境 uni.login + code2session）
+ *    - 手机号、收货地址（订单确认页 / 院子预定 / 团长与店铺申请表单手填，
+ *      代码内无 getPhoneNumber / chooseAddress）
+ *    - 订单信息、发布内容（广场 UGC）
+ *
+ * 未用到的别乱勾：位置信息（src 内无 getLocation / chooseLocation / <map>）、
+ * 通讯录、麦克风、摄像头录像、设备信息、身份证、邮箱、各类传感器等。
+ * ⚠️ 后续若接入真实定位、手机号快捷授权或录音，须同步回来补勾并更新指引正文。
  *
  * 生效条件（缺一不可）：
  *   ① 后台填《用户隐私保护指引》并审核通过
- *   ② src/manifest.json → mp-weixin → "__usePrivacyCheck__": true
+ *   ② src/manifest.json → mp-weixin → "__usePrivacyCheck__": true（已开）
+ *
+ * 逐项用途与可直接粘贴的指引正文见 docs/用户隐私保护指引-正文.md
  * ================================================================== */
 
 /**

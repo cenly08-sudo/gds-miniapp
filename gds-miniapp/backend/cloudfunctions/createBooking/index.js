@@ -9,6 +9,7 @@ const _ = db.command
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext()
+  if (!OPENID) return { ok: false, code: 401, message: '无法识别用户身份' }
   const { yardId, period, startDate, months, guestName, guestPhone, remark } = event || {}
 
   // 校验院子可订

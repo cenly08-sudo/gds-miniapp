@@ -51,8 +51,17 @@
     <view class="block">
       <view class="b-title">背景音乐</view>
       <view class="row">
-        <text class="k">BGM URL</text>
-        <input class="v inp" v-model="form.bgm" placeholder="音频 URL（选填）" />
+        <text class="k">选择音乐</text>
+        <picker class="v inp" :value="musicIndex" :range="musicOptions" range-key="name" @change="onMusicChange">
+          {{ musicOptions[musicIndex].name }}
+        </picker>
+      </view>
+      <view v-if="musicOptions[musicIndex].custom" class="row">
+        <text class="k">音乐地址</text>
+        <input class="v inp" v-model="form.bgm" placeholder="已获授权的音频直链" />
+      </view>
+      <view v-if="selectedMusic" class="music-preview">
+        <gds-audio-bar :audio="selectedMusic" compact />
       </view>
     </view>
 
@@ -76,10 +85,11 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import request from '@/utils/request'
+import { getMgmtYard, saveMgmtYard } from '@/pages/mgmt/api'
 import { pickImages, uploadSingle } from '@/api/upload'
 import { checkText } from '@/utils/security'
 import { auditYard } from '@/api/security'
+import { MUSIC_TRACKS, resolveMusic, isValidMusicUrl } from '@/constants/music'
 
 const isEdit = ref(false)
 const id = ref('')
@@ -105,13 +115,26 @@ const ownerTypes = ['博主', '房主', '园主', '书院', '院主']
 const ownerIdx = ref(2)
 
 const canSubmit = computed(() => form.value.name && form.value.type && form.value.city)
+const musicOptions = [
+  { name: '不使用背景音乐', url: '' },
+  ...MUSIC_TRACKS,
+  { name: '自有音乐（外链）', custom: true },
+]
+const musicIndex = ref(0)
+const selectedMusic = computed(() => resolveMusic(form.value.bgm))
+
+function onMusicChange(e) {
+  musicIndex.value = Number(e.detail.value)
+  const item = musicOptions[musicIndex.value]
+  form.value.bgm = item.url || ''
+}
 
 onLoad(async (options) => {
   if (options.id) {
     isEdit.value = true
     id.value = options.id
     try {
-      const y = await request({ url: `/mgmt/yards/${id.value}` })
+      const y = await getMgmtYard(id.value)
       form.value = {
         name: y.name || '',
         type: y.type || 'villa',
@@ -123,11 +146,13 @@ onLoad(async (options) => {
         priceYear: y.priceYear || 0,
         cover: y.cover || '',
         copy: y.copy || '',
-        bgm: y.bgm || '',
+        bgm: (resolveMusic(y.bgm) || {}).url || '',
         onShelf: y.onShelf !== false,
       }
       typeIdx.value = Math.max(0, types.findIndex((t) => t.value === form.value.type))
       ownerIdx.value = Math.max(0, ownerTypes.indexOf(form.value.ownerType))
+      const matched = musicOptions.findIndex((item) => item.url === form.value.bgm)
+      musicIndex.value = matched >= 0 ? matched : musicOptions.length - 1
     } catch (e) {
       uni.showToast({ title: '加载失败', icon: 'none' })
     }
@@ -163,24 +188,26 @@ function goBack() {
 
 async function save() {
   if (!canSubmit.value || saving.value) return
+  if (form.value.bgm && !isValidMusicUrl(form.value.bgm)) {
+    uni.showToast({ title: '请填写有效的音乐地址', icon: 'none' })
+    return
+  }
   saving.value = true
   try {
     // 内容安全校验：院子名/描述公开展示
-    const sec = await checkText(`${form.value.name || ''}\n${form.value.desc || ''}\n${form.value.intro || ''}`)
+    const sec = await checkText(`${form.value.name || ''}\n${form.value.copy || ''}`)
     if (!sec.pass) {
       uni.showToast({ title: sec.reason || '内容不合规', icon: 'none' })
       return
     }
-    const saved = isEdit.value
-      ? await request({ url: `/mgmt/yards/${id.value}`, method: 'PUT', data: form.value })
-      : await request({ url: '/mgmt/yards', method: 'POST', data: form.value })
+    const saved = await saveMgmtYard(isEdit.value ? id.value : '', form.value)
     // 媒体送审（封面/图集/背景音乐）：故意不 await，异步回调，不阻断保存
     const yid = (saved && saved.id) || id.value
-    if (yid) auditYard({ id: yid, images: form.value.images, bgm: form.value.bgm })
+    if (yid) auditYard({ id: yid, cover: form.value.cover, images: saved.images, bgm: form.value.bgm })
     uni.showToast({ title: '已保存', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 600)
   } catch (e) {
-    uni.showToast({ title: '保存失败', icon: 'none' })
+    uni.showToast({ title: (e && (e.message || e.errMsg)) || '保存失败', icon: 'none' })
   } finally {
     saving.value = false
   }
@@ -225,6 +252,7 @@ async function save() {
   font-size: 26rpx; color: $gds-text;
 }
 .count { display: block; text-align: right; font-size: 20rpx; color: $gds-text-light; margin-top: 6rpx; }
+.music-preview { margin-top: 20rpx; }
 .footbar {
   position: fixed; left: 0; right: 0; bottom: 0;
   padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));

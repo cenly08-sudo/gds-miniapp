@@ -89,7 +89,7 @@ router.post('/upload/policy', auth, (req, res) => {
 })
 
 /* POST /upload/sign-url —— 由 key 反查可访问 URL（后台展示、老数据兼容用） */
-router.post('/upload/sign-url', (req, res) => {
+router.post('/upload/sign-url', auth, (req, res) => {
   const keys = req.body && req.body.keys
   const list = Array.isArray(keys) ? keys : [keys]
   res.json({

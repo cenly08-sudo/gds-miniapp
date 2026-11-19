@@ -153,6 +153,8 @@ async function count() {
 
 module.exports = {
   backend: () => backend,
+  /** 暴露底层云数据库句柄，供审核结果回写业务集合复用同一连接与回落策略 */
+  getDb: () => cloudDb,
   ensureInit,
   saveTask,
   getTask,

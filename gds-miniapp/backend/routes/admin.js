@@ -13,7 +13,7 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../db')
-const { auth, adminOnly } = require('../middleware/auth')
+const { auth, adminOnly, requireRole } = require('../middleware/auth')
 const { ok, fail } = require('../utils/response')
 
 // adminOnly 统一在 middleware/auth.js 定义，供后台路由与 /api/security 人工复核接口共用同一份口径
@@ -22,7 +22,7 @@ const { ok, fail } = require('../utils/response')
 // 所以不在这里写 router.use(auth, checkAdmin) 这种 fall-through 中间件
 // 而是把守卫分组挂到具体子路径前缀（router.use('/path', ...) 只影响 /path/*，不会 fall-through 吃其他）
 router.use('/admin', auth, adminOnly)
-router.use('/mgmt', auth, adminOnly)
+router.use('/mgmt', auth, requireRole('admin', 'owner'))
 
 /* ---------- 店铺申请列表 ---------- */
 router.get('/admin/shop-apps', (req, res) => {
@@ -126,7 +126,10 @@ router.get('/mgmt/orders', (req, res) => {
   const { status, scope } = req.query
   let sql = 'SELECT * FROM orders WHERE 1=1'
   const params = []
-  if (scope === 'self' && req.user.role !== 'admin') {
+  if (req.user.role !== 'admin') {
+    sql += ' AND owner_id = ?'
+    params.push(req.user.id)
+  } else if (scope === 'self') {
     sql += ' AND owner_id = ?'
     params.push(req.user.id)
   }
@@ -147,6 +150,7 @@ router.get('/mgmt/orders', (req, res) => {
 router.post('/mgmt/orders/:id/ship', (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id)
   if (!o) return fail(res, 404, '订单不存在')
+  if (req.user.role !== 'admin' && o.owner_id !== req.user.id) return fail(res, 403, '无权操作他人店铺订单')
   if (o.status !== 'paid') return fail(res, 409, '仅「待发货」订单可发货')
   const { expressCompany, expressNo } = req.body || {}
   const now = Date.now()
@@ -162,6 +166,7 @@ router.post('/mgmt/orders/:id/ship', (req, res) => {
 router.post('/mgmt/orders/:id/confirm-receive', (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id)
   if (!o) return fail(res, 404, '订单不存在')
+  if (req.user.role !== 'admin' && o.owner_id !== req.user.id) return fail(res, 403, '无权操作他人店铺订单')
   if (o.status !== 'shipped') return fail(res, 409, '订单尚未发货')
   const now = Date.now()
   db.prepare(`UPDATE orders SET status = 'done', done_at = ?, updated_at = ? WHERE id = ?`).run(now, now, o.id)
@@ -173,6 +178,7 @@ router.post('/mgmt/orders/:id/confirm-receive', (req, res) => {
 router.post('/mgmt/orders/:id/close', (req, res) => {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id)
   if (!o) return fail(res, 404, '订单不存在')
+  if (req.user.role !== 'admin' && o.owner_id !== req.user.id) return fail(res, 403, '无权操作他人店铺订单')
   if (o.status !== 'unpaid') return fail(res, 409, '仅「待支付」订单可关闭')
   const now = Date.now()
   db.prepare(`UPDATE orders SET status = 'closed', closed_at = ?, updated_at = ? WHERE id = ?`).run(now, now, o.id)

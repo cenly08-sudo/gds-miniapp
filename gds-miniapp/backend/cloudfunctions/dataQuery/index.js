@@ -54,6 +54,31 @@ const ALLOWED = [
 
 const escapeReg = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+/** 集合 → 审核任务里的 targetType 命名 */
+const AUDIT_TARGET_TYPE = { posts: 'post', foods: 'goods', yards: 'yard' }
+
+/**
+ * 双保险：从审核聚合表取出「未通过」的业务 id。
+ *
+ * 即使业务集合的 auditStatus 因回写延迟 / 云函数未重新部署而没有更新，
+ * 只要机审判定 risky/review/pending，内容也不会出现在公开列表里。
+ * 集合不存在或查询失败时返回空集，不阻断正常浏览。
+ */
+async function blockedAuditIds(collection) {
+  const targetType = AUDIT_TARGET_TYPE[collection]
+  if (!targetType) return []
+  try {
+    const r = await db
+      .collection('audit_target_state')
+      .where({ targetType, status: _.neq('pass') })
+      .limit(1000)
+      .get()
+    return ((r && r.data) || []).map((x) => x.targetId).filter(Boolean)
+  } catch (e) {
+    return []
+  }
+}
+
 /** 调用计数（失败不影响主流程） */
 async function logHit(collection, ctx, cond) {
   const payload = {
@@ -79,7 +104,10 @@ exports.main = async (event) => {
   if (event && typeof event.body === 'string' && !event.collection) {
     try { event = JSON.parse(event.body) } catch (e) { /* 保持原 event */ }
   }
-  const { OPENID } = cloud.getWXContext()
+  const wxCtx = cloud.getWXContext()
+  // __openid 仅由 webAdmin 网关内部调用时注入（可信）；小程序端传值会被 OPENID 覆盖。
+  // 网关本身是唯一开了 HTTP 访问的函数，且已做账号密码鉴权，故此处采信是安全的。
+  const OPENID = wxCtx.OPENID || (event && event.__openid) || ''
   const { collection, where, orderBy, keyword, limit = 50, scope = 'mine' } = event || {}
   if (!collection || !ALLOWED.includes(collection)) {
     return { ok: false, code: 400, message: '不允许的集合: ' + collection }
@@ -105,6 +133,11 @@ exports.main = async (event) => {
       if (role !== 'admin' && role !== 'owner') {
         return { ok: false, code: 403, message: '无权查看全部数据' }
       }
+      if (role === 'owner') {
+        if (collection === 'orders') cond = { ...cond, ownerId: OPENID }
+        else if (collection === 'bookings') cond = { ...cond, owner_id: OPENID }
+        else return { ok: false, code: 403, message: '店主无权查看该集合的全部数据' }
+      }
     } else {
       cond = { ...cond, openid: OPENID }
     }
@@ -113,6 +146,35 @@ exports.main = async (event) => {
   // 商品软下架闸门：onSale === false 一律不返回（字段缺失视为在售，兼容历史数据）
   // 用途：类目/资质不符的商品先下架隐藏，数据保留可随时恢复
   if (collection === 'foods') cond = { ...cond, onSale: _.neq(false) }
+
+  // 内容审核闸门：普通用户只能看到已通过审核的内容；作者本人可看自己的待审内容，
+  // 后台 admin/owner 使用 scope=all 时可查看审核队列。未知/缺失状态不作为公开内容放行。
+  if (collection === 'posts' || collection === 'yards') {
+    if (scope === 'all') {
+      const u = await db.collection('users').where({ openid: OPENID }).limit(1).get()
+      const role = u.data && u.data[0] && u.data[0].role
+      if (role !== 'admin' && role !== 'owner') {
+        return { ok: false, code: 403, message: '无权查看审核数据' }
+      }
+    } else {
+      const isMine = collection === 'posts' ? { authorId: OPENID } : { ownerId: OPENID }
+      cond = { ...cond, auditStatus: 'pass' }
+      // 仅当调用方显式传入本人条件时允许取回自己的待审内容；不接受前端用任意作者字段绕过公开过滤。
+      if (where && (where.authorId === OPENID || where.ownerId === OPENID)) {
+        delete cond.auditStatus
+        cond = { ...cond, ...isMine }
+      } else {
+        const blocked = await blockedAuditIds(collection)
+        if (blocked.length) {
+          // 详情查询带了 id：命中黑名单直接返回空，避免 nin 覆盖掉 id 条件
+          if (cond.id && blocked.includes(String(cond.id))) {
+            return { ok: true, list: [], total: 0 }
+          }
+          if (!cond.id) cond = { ...cond, id: _.nin(blocked) }
+        }
+      }
+    }
+  }
   if (keyword) {
     const re = new db.RegExp({ regexp: escapeReg(keyword), options: 'i' })
     cond = { ...cond, name: re }

@@ -1,6 +1,7 @@
 <template>
   <view class="gds-page yard-book">
-    <gds-navbar fixed :solid="true" title="预定院子" />
+    <!-- 本页保留微信原生导航栏（有系统返回箭头），关掉自定义返回避免重复 -->
+    <gds-navbar fixed :solid="true" title="预定院子" :show-back="false" />
 
     <view class="content" :style="{ marginTop: appStore.navTotalHeight + 'px' }">
       <!-- 院子摘要 -->

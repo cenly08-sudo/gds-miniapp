@@ -13,9 +13,12 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 
 exports.main = async (event) => {
-  const { OPENID } = cloud.getWXContext()
+  // __openid 仅由 webAdmin 网关内部调用时注入（可信）；小程序端有真实 OPENID 时会被覆盖。
+  const wxCtx = cloud.getWXContext()
+  const OPENID = wxCtx.OPENID || (event && event.__openid) || ''
   const { action, orderId, expressCompany, expressNo } = event || {}
   if (!action || !orderId) return { ok: false, code: 400, message: '缺少参数' }
+  if (!OPENID) return { ok: false, code: 401, message: '无法识别用户身份' }
 
   // 当前用户：用服务端 OPENID 反查，前端传什么都不作数
   const meRes = await db.collection('users').where({ openid: OPENID }).limit(1).get()

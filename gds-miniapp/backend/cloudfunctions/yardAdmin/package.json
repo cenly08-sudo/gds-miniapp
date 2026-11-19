@@ -1,0 +1,9 @@
+{
+  "name": "yard-admin",
+  "version": "1.0.0",
+  "description": "院子管理：按当前云端身份查询、保存院子和背景音乐",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

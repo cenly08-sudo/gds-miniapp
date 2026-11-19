@@ -12,6 +12,7 @@ const ALLOW = ['orders', 'bookings']
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
+  if (!OPENID) return { ok: false, code: 401, message: '无法识别用户身份' }
   const { collection, status } = event || {}
   if (!ALLOW.includes(collection)) return { ok: false, code: 403, message: '不允许的集合' }
 

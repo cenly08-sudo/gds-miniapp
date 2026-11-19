@@ -138,7 +138,23 @@ async function fetchList(reset = false) {
       page: page.value,
       pageSize,
     })
-    const items = res.list || []
+    // 云端历史数据可能存在空记录/旧字段；先在页面边界归一化，避免子组件渲染异常导致整页白屏。
+    const items = (Array.isArray(res && res.list) ? res.list : [])
+      .filter((item) => item && typeof item === 'object')
+      .map((item) => ({
+        ...item,
+        id: item.id || item._id || `post-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        title: item.title || '未命名帖子',
+        content: item.content || '',
+        topicKey: item.topicKey || 'gengdu',
+        images: Array.isArray(item.images) ? item.images : [],
+        audio: item.audio && typeof item.audio === 'object' ? item.audio : null,
+        authorName: item.authorName || '耕读社成员',
+        authorAvatar: item.authorAvatar || '',
+        views: Number(item.views) || 0,
+        likes: Number(item.likes) || 0,
+        comments: Number(item.comments) || 0,
+      }))
     list.value = reset ? items : list.value.concat(items)
     hasMore.value = !!res.hasMore
     if (hasMore.value) page.value += 1

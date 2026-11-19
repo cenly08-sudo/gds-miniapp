@@ -19,6 +19,13 @@ router.post('/users/login', (req, res) => {
   //   1. 接 code，调 jscode2session 拿 openid/unionid
   //   2. users 表 upsert（首次登录自动建账号）
   //   3. 签发 JWT 返回
+  //
+  // ⚠️ 本接口是本地 Node + SQLite 的开发骨架：它不校验微信 code，固定用
+  //    DEFAULT_OPENID 发 token。生产登录走微信云开发（wx.cloud 注入 OPENID），
+  //    绝不能把这个骨架接口暴露到公网 —— 否则任何人都能拿到默认账号的身份。
+  if (process.env.NODE_ENV === 'production') {
+    return fail(res, 503, '生产环境请使用微信云开发登录，本地 Node 登录接口已禁用')
+  }
   const openid = process.env.DEFAULT_OPENID || 'u1000'
   const row = db.prepare('SELECT * FROM users WHERE openid = ? OR id = ?').get(openid, openid)
   if (!row) return fail(res, 404, 'mock 用户不存在')
@@ -58,7 +65,7 @@ router.put('/users/me', auth, (req, res) => {
  */
 router.get('/users/me/posts', auth, (req, res) => {
   const list = db
-    .prepare('SELECT * FROM posts WHERE user_id = ? ORDER BY created_at DESC')
+    .prepare("SELECT * FROM posts WHERE user_id = ? AND status IN ('approved', 'pending') ORDER BY created_at DESC")
     .all(req.user.id)
   ok(res, list.map(hydratePost))
 })
@@ -182,7 +189,7 @@ router.get('/users/:id/posts', (req, res) => {
     if (blocked) return ok(res, [])
   }
   const list = db
-    .prepare('SELECT * FROM posts WHERE user_id = ? ORDER BY created_at DESC')
+    .prepare("SELECT * FROM posts WHERE user_id = ? AND status = 'approved' ORDER BY created_at DESC")
     .all(targetId)
   ok(res, list.map(hydratePost))
 })

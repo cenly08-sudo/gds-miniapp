@@ -9,7 +9,7 @@
         <view v-for="(h, i) in waves" :key="i" class="bar" :style="{ height: h + 'rpx', animationDelay: i * 0.1 + 's' }" />
       </view>
       <view class="txt">
-        <text class="name gds-ellipsis">{{ audio && audio.name ? audio.name : '未选择背景音乐' }}</text>
+        <text class="name gds-ellipsis">{{ currentAudio ? currentAudio.name : '未选择背景音乐' }}</text>
         <text class="artist gds-ellipsis">{{ artistText }}</text>
       </view>
     </view>
@@ -20,7 +20,9 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { onHide } from '@dcloudio/uni-app'
 import { cachedAudioUrl } from '@/api/upload'
+import { resolveMusic } from '@/constants/music'
 
 const props = defineProps({
   audio: { type: Object, default: null },
@@ -34,38 +36,63 @@ const playing = ref(false)
 /** 首次播放需把音乐落到本地缓存，期间给按钮一个「…」态，让用户知道在加载 */
 const preparing = ref(false)
 const waves = [10, 20, 32, 18, 26, 12, 22]
+const currentAudio = computed(() => resolveMusic(props.audio))
 
 const artistText = computed(() => {
-  const a = props.audio
+  const a = currentAudio.value
   // source === 'none' 是「用户主动关闭」的显式状态，跟「还没选」要分开说
-  if (a && a.source === 'none') return '已关闭 · 可随时重新开启'
+  if (props.audio && props.audio.source === 'none') return '已关闭 · 可随时重新开启'
   if (!a || !a.url) return '帖子发布后将自动播放'
-  const srcMap = { library: '平台曲库', upload: '用户上传', original: '原创音乐' }
+  const srcMap = { library: '平台曲库', upload: '用户上传', original: '原创音乐', custom: '自选音乐' }
   return `${a.artist || '未知'} · ${srcMap[a.source] || '背景音乐'}`
 })
 
 let ctx = null
+let generation = 0
+let unmounted = false
+
+function releaseAudio() {
+  generation++
+  const previous = ctx
+  ctx = null
+  if (previous) {
+    previous.stop()
+    previous.destroy()
+  }
+  playing.value = false
+  preparing.value = false
+}
 
 async function ensureCtx() {
-  if (ctx || !props.audio || !props.audio.url) return
+  if (ctx) return ctx
+  const audio = currentAudio.value
+  if (!audio || !audio.url) return null
+  const expected = generation
 
   // 优先用本地缓存地址：背景音乐是循环播放的，在线播会持续吃 CDN 流量，
   // 一个用户听 10 分钟就能跑掉几十 MB。下到本地后重复播放零流量。
   // 缓存拿不到会自动降级为在线地址 —— 播不出来比费流量严重得多。
-  const src = await cachedAudioUrl(props.audio.url)
-  if (ctx) return // 等待下载期间状态已变化，别重复建 context
+  const src = await cachedAudioUrl(audio.url)
+  // 切歌、离页或关闭后到达的旧下载结果，不得重新启动播放器。
+  if (unmounted || expected !== generation || (currentAudio.value || {}).url !== audio.url) return null
+  if (ctx) return ctx
 
-  ctx = uni.createInnerAudioContext()
-  ctx.src = src || props.audio.url
-  ctx.loop = true
-  ctx.onPlay(() => (playing.value = true))
-  ctx.onPause(() => (playing.value = false))
-  ctx.onStop(() => (playing.value = false))
-  ctx.onEnded(() => (playing.value = false))
-  ctx.onError((e) => {
-    console.warn('[gds] 音频播放失败（mock 链接可能不可用）', e)
+  const player = uni.createInnerAudioContext()
+  ctx = player
+  player.src = src || audio.url
+  player.loop = true
+  player.onPlay(() => { if (ctx === player) playing.value = true })
+  const stopped = () => { if (ctx === player) playing.value = false }
+  player.onPause(stopped)
+  player.onStop(stopped)
+  player.onEnded(stopped)
+  player.onError((e) => {
+    if (ctx !== player) return
+    console.warn('[gds] 音频播放失败', e)
     playing.value = false
+    uni.showToast({ title: '音乐暂时无法播放，请稍后重试', icon: 'none' })
   })
+  return player
 }
 
 async function toggle() {
@@ -75,53 +102,45 @@ async function toggle() {
     else ctx.play()
     return
   }
-  if (!props.audio || !props.audio.url) {
+  if (!currentAudio.value || !currentAudio.value.url) {
     uni.showToast({ title: '暂无可用背景音乐', icon: 'none' })
     return
   }
   if (preparing.value) return
 
   preparing.value = true
+  const expected = generation
   try {
-    await ensureCtx()
-    if (ctx) ctx.play()
+    const player = await ensureCtx()
+    if (player && expected === generation) player.play()
+  } catch (e) {
+    if (expected === generation) uni.showToast({ title: '音乐暂时无法播放，请稍后重试', icon: 'none' })
   } finally {
-    preparing.value = false
+    if (expected === generation) preparing.value = false
   }
 }
 
 function onClose() {
-  if (ctx) {
-    ctx.stop()
-    ctx.destroy()
-    ctx = null
-  }
-  playing.value = false
+  releaseAudio()
   emit('close')
 }
 
 onMounted(() => {
-  if (props.autoplay && props.audio && props.audio.url) toggle()
+  if (props.autoplay && currentAudio.value) toggle()
 })
 
 watch(
-  () => props.audio && props.audio.url,
+  () => (currentAudio.value || {}).url,
   () => {
-    if (ctx) {
-      ctx.stop()
-      ctx.destroy()
-      ctx = null
-      playing.value = false
-    }
+    releaseAudio()
     if (props.autoplay) toggle()
   }
 )
 
+onHide(releaseAudio)
 onUnmounted(() => {
-  if (ctx) {
-    ctx.destroy()
-    ctx = null
-  }
+  unmounted = true
+  releaseAudio()
 })
 </script>
 

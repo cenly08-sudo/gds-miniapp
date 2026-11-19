@@ -67,12 +67,10 @@
 
 <script setup>
 import { APP_VERSION, BUILD_CHANNEL, APP_INFO, CHANGELOG } from '@/constants/app'
+import { copyText } from '@/utils/clipboard'
 
-function copyVersion() {
-  uni.setClipboardData({
-    data: `耕读社 v${APP_VERSION}（${BUILD_CHANNEL}）`,
-    success: () => uni.showToast({ title: '版本号已复制', icon: 'none' }),
-  })
+async function copyVersion() {
+  await copyText(`耕读社 v${APP_VERSION}（${BUILD_CHANNEL}）`, '版本号已复制')
 }
 
 function openDoc(type) {

@@ -26,7 +26,15 @@
     <view class="content">
       <!-- 四大模块入口 -->
       <view class="modules">
-        <view v-for="m in modules" :key="m.key" class="module" @tap="goModule(m)">
+        <!-- hover-class：按下即变色，用来区分「tap 被遮挡吞掉」与「跳转失败」 -->
+        <view
+          v-for="m in modules"
+          :key="m.key"
+          class="module"
+          hover-class="module-hover"
+          :hover-stay-time="80"
+          @tap="goModule(m)"
+        >
           <view class="m-ico" :style="{ backgroundColor: m.bg }">
             <text>{{ m.icon }}</text>
           </view>
@@ -35,6 +43,16 @@
             <text class="m-desc">{{ m.desc }}</text>
           </view>
         </view>
+      </view>
+
+      <!-- 角色后台快捷入口：演示版直接展示，真机不需要再绕到「我的」里找 -->
+      <view v-if="USE_MOCK || userStore.role !== 'guest'" class="role-entry" @tap="goMgmt">
+        <view class="role-entry-icon">⚙️</view>
+        <view class="role-entry-body">
+          <text class="role-entry-title">角色管理后台</text>
+          <text class="role-entry-desc">当前角色：{{ roleLabel }} · 商品发布 / 发帖审核 / 订单管理</text>
+        </view>
+        <text class="role-entry-arrow">›</text>
       </view>
 
       <!-- 耕读广场精选 -->
@@ -127,6 +145,10 @@ const userStore = useUserStore()
 const cartStore = useCartStore()
 const roleLabel = computed(() => userStore.roleLabel)
 
+function goMgmt() {
+  openTab('/pages/mgmt/index/mgmt-index')
+}
+
 const navSolid = ref(false)
 const plazaPosts = ref([])
 const foods = ref([])
@@ -156,6 +178,7 @@ async function loadData() {
 }
 
 onLoad(() => {
+  console.log('[gds] index onLoad') // 诊断埋点：确认页面脚本已重新加载（排查完可删）
   appStore.initSystemInfo()
   loadData()
 })
@@ -176,41 +199,40 @@ onPageScroll((e) => {
 })
 
 function goModule(m) {
-  if (m.type === 'tab') {
-    openTab(m.url)
-  } else if (m.type === 'page') {
-    uni.navigateTo({ url: m.url })
-  } else {
-    // 未配置 url 的模块：不再跳占位页（占位页会让审核认为「功能未开发完备」），
-    // 直接提示并打日志，方便定位是哪个模块漏配。
+  // 诊断埋点：确认宫格 tap 是否真的触发（定位「点击没反应」用，排查完可删）
+  console.log('[gds] goModule', m.key, m.type, m.url)
+  if (!m.url) {
+    // 未配置 url 的模块：不再跳占位页（占位页会让审核认为「功能未开发完备」）
     console.warn('[gds] 首页模块未配置跳转 url:', m.key)
     uni.showToast({ title: `${m.name} 即将上线`, icon: 'none' })
+    return
   }
+  // 全部统一走 openTab：由它按 tabBar / 普通页自动选 switchTab 或 navigateTo，
+  // 并带双向失败兜底，避免任一方向失败时「点了完全没反应」。
+  openTab(m.url)
 }
 
-function goSearch() {
-  uni.navigateTo({ url: '/pages/search/search' })
-}
-
-const goPlaza = () => uni.switchTab({ url: '/pages/plaza/plaza' })
+// 所有入口统一收口，不再直接调 switchTab / navigateTo（静默失败无法定位）
+const goSearch = () => openTab('/pages/search/search')
+const goPlaza = () => openTab('/pages/plaza/plaza')
 const goPostEdit = () => {
   if (!requireRole('post')) return
-  uni.navigateTo({ url: '/pages/post-edit/post-edit' })
+  openTab('/pages/post-edit/post-edit')
 }
-const goFoods = () => uni.switchTab({ url: '/pages/food/index/food-index' })
-const goYards = () => uni.switchTab({ url: '/pages/yard/index/yard-index' })
-const goCart = () => uni.navigateTo({ url: '/pages/food/cart/food-cart' })
+const goFoods = () => openTab('/pages/food/index/food-index')
+const goYards = () => openTab('/pages/yard/index/yard-index')
+const goCart = () => openTab('/pages/food/cart/food-cart')
 
 function goPostDetail(p) {
-  uni.navigateTo({ url: `/pages/post-detail/post-detail?id=${p.id}` })
+  openTab(`/pages/post-detail/post-detail?id=${p.id}`)
 }
 
 function goFoodDetail(f) {
-  uni.navigateTo({ url: `/pages/food/detail/food-detail?id=${f.id}` })
+  openTab(`/pages/food/detail/food-detail?id=${f.id}`)
 }
 
 function goYardDetail(y) {
-  uni.navigateTo({ url: `/pages/yard/immersive/yard-immersive?id=${y.id}` })
+  openTab(`/pages/yard/immersive/yard-immersive?id=${y.id}`)
 }
 
 async function onLike(p) {
@@ -364,6 +386,12 @@ onShareTimeline(() => ({
     display: flex;
     align-items: center;
     padding: 20rpx 16rpx;
+    border-radius: 16rpx;
+
+    /* 按下反馈：能变绿＝tap 已触发；不变＝有透明层吞了点击 */
+    &.module-hover {
+      background-color: rgba(46, 107, 79, 0.08);
+    }
 
     .m-ico {
       width: 84rpx;
@@ -531,6 +559,56 @@ onShareTimeline(() => ({
         margin-left: 6rpx;
       }
     }
+  }
+}
+
+.role-entry {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  background: #f5f0e5;
+  border: 1rpx solid rgba(200, 161, 90, 0.35);
+  border-radius: $gds-radius;
+  box-shadow: $gds-shadow;
+
+  &:active {
+    opacity: 0.82;
+  }
+
+  .role-entry-icon {
+    width: 64rpx;
+    height: 64rpx;
+    line-height: 64rpx;
+    text-align: center;
+    margin-right: 18rpx;
+    border-radius: 18rpx;
+    background: #fff;
+    font-size: 34rpx;
+  }
+
+  .role-entry-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .role-entry-title {
+    font-size: 29rpx;
+    font-weight: 600;
+    color: $gds-text;
+  }
+
+  .role-entry-desc {
+    margin-top: 5rpx;
+    font-size: 22rpx;
+    color: $gds-text-light;
+  }
+
+  .role-entry-arrow {
+    margin-left: 14rpx;
+    font-size: 36rpx;
+    color: $gds-text-light;
   }
 }
 

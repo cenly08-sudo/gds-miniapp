@@ -173,7 +173,9 @@ const posterData = computed(() => {
     type: 'food',
     title: f.name || '',
     sub: `${f.origin || '亳州'}产 · ${(f.tags || []).slice(0, 3).join(' / ')}`,
-    price: f.isGroup ? f.groupPrice : f.price,
+    // 数据库存分，海报展示统一传入元字符串，避免显示 1980 而不是 19.80
+    price: fmt.formatPrice(f.isGroup ? f.groupPrice : f.price),
+    foodId: f.id || id.value,
     cover: (f.images && f.images[0]) || f.cover || '',
     tags: f.tags || [],
     qrText: '微信扫一扫 · 查看商品',
@@ -181,7 +183,18 @@ const posterData = computed(() => {
 })
 
 onLoad((opt) => {
-  id.value = opt.id
+  // 普通分享链接使用 id；小程序码扫码进入时微信把 scene 放在 scene 参数里
+  let scannedId = opt && opt.id ? String(opt.id) : ''
+  if (!scannedId && opt && opt.scene) {
+    try {
+      const scene = decodeURIComponent(String(opt.scene))
+      const m = scene.match(/^id=(.+)$/)
+      if (m) scannedId = m[1]
+    } catch (e) {
+      console.warn('[food-detail] 小程序码 scene 解析失败', e)
+    }
+  }
+  id.value = scannedId
   load()
 })
 

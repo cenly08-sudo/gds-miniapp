@@ -59,7 +59,14 @@ async function choose() {
     })
     uploaded = r.urls
     if (r.failed.length) {
-      uni.showToast({ title: `${r.failed.length} 张上传失败`, icon: 'none' })
+      const first = r.failed[0] && r.failed[0].error
+      const detail = first && (first.message || first.errMsg)
+      // 不再只显示“几张失败”：真机排障必须把云函数/COS的实际原因暴露出来。
+      uni.showToast({
+        title: detail ? `上传失败：${detail}` : `${r.failed.length} 张上传失败`,
+        icon: 'none',
+        duration: 4000,
+      })
     }
     if (uploaded.length) {
       const next = props.list.concat(uploaded)

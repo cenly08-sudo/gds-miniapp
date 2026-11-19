@@ -43,18 +43,16 @@
 import { computed } from 'vue'
 import { CS_CONFIG } from '@/config/customer-service'
 import { showHumanAgents, closeHumanAgents } from '@/store/cs'
+import { copyText } from '@/utils/clipboard'
 
 const agents = computed(() => CS_CONFIG.HUMAN_AGENTS || [])
 
-function copyAgent(a) {
+async function copyAgent(a) {
   if (!a.wework) {
     uni.showToast({ title: `${a.name} 的联系方式待配置`, icon: 'none' })
     return
   }
-  uni.setClipboardData({
-    data: a.wework,
-    success: () => uni.showToast({ title: `已复制 ${a.name} 的企微号`, icon: 'success' }),
-  })
+  await copyText(a.wework, `已复制 ${a.name} 的企微号`, 'success')
 }
 </script>
 

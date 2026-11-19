@@ -89,6 +89,7 @@
           >
             <text class="b-name">{{ m.name }}</text>
             <text class="b-artist">{{ m.artist }}</text>
+            <text v-if="m.licensed" class="b-licensed">已授权</text>
             <text class="b-check">{{ form.audio && form.audio.id === m.id ? '✓' : '' }}</text>
           </view>
         </view>
@@ -168,11 +169,14 @@ import { createPost, updatePost, getPostDetail } from '@/api/post'
 import { getFoods } from '@/api/food'
 import { getYards } from '@/api/yard'
 import { TOPICS } from '@/constants'
+import { MUSIC_TRACKS, DEFAULT_BGM, resolveMusic } from '@/constants/music'
 import { getDraft, setDraft, clearDraft, saveDraftToBox, getDraftById, removeDraftFromBox } from '@/utils/storage'
 import { requireRole } from '@/utils/auth'
 import { checkText } from '@/utils/security'
 import { auditPost } from '@/api/security'
 import { pickAndUploadAudio } from '@/api/upload'
+import { isLocalMediaUrl } from '@/utils/upload'
+import { USE_UPLOAD } from '@/env'
 import { track } from '@/utils/track'
 
 const musicSources = [
@@ -181,19 +185,14 @@ const musicSources = [
   { key: 'off', name: '不使用' },
 ]
 
-const bgmLibrary = [
-  { id: 'bgm-001', name: '溪山行旅', artist: '平台曲库', url: 'https://music.163.com/song/media/outer/url?id=0.mp3', source: 'library' },
-  { id: 'bgm-002', name: '田埂上的风', artist: '平台曲库', url: 'https://music.163.com/song/media/outer/url?id=1.mp3', source: 'library' },
-  { id: 'bgm-003', name: '晨读', artist: '平台曲库', url: 'https://music.163.com/song/media/outer/url?id=2.mp3', source: 'library' },
-  { id: 'bgm-004', name: '打谷场', artist: '平台曲库', url: 'https://music.163.com/song/media/outer/url?id=3.mp3', source: 'library' },
-]
+const bgmLibrary = MUSIC_TRACKS
 
 const form = reactive({
   title: '',
   content: '',
   images: [],
   topicKey: 'tianyuan',
-  audio: { ...bgmLibrary[0] },
+  audio: { ...DEFAULT_BGM },
   linkedGoods: null,
   linkedYard: null,
 })
@@ -271,6 +270,9 @@ onLoad(async (options = {}) => {
       draftTip.value = '已恢复上次未发布的草稿'
     }
   }
+  // 恢复草稿/旧帖子时同步音源与选项，避免旧音源继续播放或关闭状态丢失。
+  form.audio = resolveMusic(form.audio)
+  musicSource.value = !form.audio ? 'off' : form.audio.source === 'library' ? 'library' : 'upload'
   // 预取可挂载的商品与院子
   try {
     const [f, y] = await Promise.all([getFoods({ pageSize: 20 }), getYards({ pageSize: 20 })])
@@ -284,7 +286,7 @@ onLoad(async (options = {}) => {
 // 自动存草稿（节流）：单草稿 + 草稿箱双写
 let draftTimer = null
 watch(
-  () => [form.title, form.content, form.images.length, form.topicKey],
+  () => [form.title, form.content, form.images.length, form.topicKey, form.audio && form.audio.url],
   () => {
     clearTimeout(draftTimer)
     draftTimer = setTimeout(() => {
@@ -310,9 +312,10 @@ onUnload(() => {
 const goHome = () => uni.switchTab({ url: '/pages/index/index' })
 
 function switchMusicSource(key) {
+  if (musicSource.value === key) return
   musicSource.value = key
   if (key === 'off') form.audio = null
-  else if (key === 'library') form.audio = { ...bgmLibrary[0] }
+  else if (key === 'library') form.audio = { ...DEFAULT_BGM }
   else if (key === 'upload') form.audio = null
 }
 
@@ -387,6 +390,19 @@ async function publish() {
   try {
     if (musicSource.value === 'upload' && form.audio && !copyrightPromise.value) {
       uni.showToast({ title: '上传音乐需先勾选版权承诺', icon: 'none' })
+      return
+    }
+    // 云写入闸：无论 USE_UPLOAD 开关状态如何，只要仍是本地临时媒体就禁止发布。
+    // 防止「真实上传失败/旧构建未生效」时把 wxfile:// 写进云库，导致退出页面后图片永久空白。
+    // 服务端 contentWrite 同样有硬闸，前后端双保险。
+    const hasLocalImg = (form.images || []).some(isLocalMediaUrl)
+    const hasLocalAudio = !!(form.audio && form.audio.url && isLocalMediaUrl(form.audio.url))
+    if (hasLocalImg || hasLocalAudio) {
+      uni.showToast({
+        title: '图片/音频未上传云端，请等待上传完成后再发布',
+        icon: 'none',
+        duration: 3000,
+      })
       return
     }
     // 内容安全校验（提审前必接）
@@ -609,9 +625,20 @@ async function updateOrCreate(payload) {
       margin-left: 16rpx;
     }
 
+    .b-licensed {
+      flex-shrink: 0;
+      font-size: 19rpx;
+      color: #2e6b4f;
+      background-color: #eaf3ee;
+      border-radius: 999rpx;
+      padding: 4rpx 10rpx;
+      margin-left: 10rpx;
+    }
+
     .b-check {
       font-size: 28rpx;
       color: $gds-primary;
+      margin-left: 10rpx;
     }
 
     &.active {

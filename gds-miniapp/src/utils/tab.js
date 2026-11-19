@@ -20,22 +20,53 @@ export function isTabPage(url) {
   return (IS_H5 ? TAB_H5 : TAB_MP).includes(url)
 }
 
+/** 跳转彻底失败：别静默，给提示 + 可定位日志 */
+function reportJumpFail(url, err) {
+  console.error('[gds] 页面跳转失败', url, err)
+  uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
+}
+
 // 跳转：目标是 tabBar 页则用 switchTab（参数经 storage 中转），否则 navigateTo
+// ⚠️ 同一页面在两端可能一个是 tab、一个不是（如「我的空间」H5 是 tab，小程序不是），
+//    所以两个方向都做一次反向兜底，避免平台差异导致点击「毫无反应」。
 export function openTab(url, params) {
-  if (isTabPage(url)) {
+  const qs =
+    params && Object.keys(params).length
+      ? '?' +
+        Object.entries(params)
+          .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+          .join('&')
+      : ''
+
+  const asTab = isTabPage(url)
+  // 诊断埋点：区分「没进 openTab」与「进了但跳转失败」（排查完可删）
+  console.log('[gds] openTab →', url, asTab ? 'switchTab' : 'navigateTo')
+
+  if (asTab) {
     if (params && Object.keys(params).length) {
       uni.setStorageSync(STORAGE_KEY, { url, params })
     }
-    uni.switchTab({ url })
+    uni.switchTab({
+      url,
+      success: () => console.log('[gds] switchTab OK', url),
+      fail: (err) => {
+        console.warn('[gds] switchTab 失败，回退 navigateTo', url, err)
+        uni.navigateTo({ url: url + qs, fail: (e2) => reportJumpFail(url, e2) })
+      },
+    })
   } else {
-    const qs =
-      params && Object.keys(params).length
-        ? '?' +
-          Object.entries(params)
-            .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-            .join('&')
-        : ''
-    uni.navigateTo({ url: url + qs })
+    uni.navigateTo({
+      url: url + qs,
+      success: () => console.log('[gds] navigateTo OK', url),
+      fail: (err) => {
+        // switchTab 不能带 query，参数经 storage 中转
+        console.warn('[gds] navigateTo 失败，回退 switchTab', url, err)
+        if (params && Object.keys(params).length) {
+          uni.setStorageSync(STORAGE_KEY, { url, params })
+        }
+        uni.switchTab({ url, fail: (e2) => reportJumpFail(url, e2) })
+      },
+    })
   }
 }
 

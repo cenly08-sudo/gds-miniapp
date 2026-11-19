@@ -51,7 +51,7 @@ async function load() {
 async function toggle(y) {
   try {
     const { toggleShelfYard } = await import('@/pages/mgmt/api')
-    await toggleShelfYard(y.id)
+    await toggleShelfYard(y.id, y.onShelf === false)
     uni.showToast({ title: y.onShelf !== false ? '已下架' : '已上架', icon: 'none' })
     load()
   } catch (e) {

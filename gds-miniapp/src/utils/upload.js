@@ -20,9 +20,37 @@
 import { USE_UPLOAD, BASE_URL, TIMEOUT, UPLOAD_IMG_QUALITY, UPLOAD_CONCURRENCY, COS } from '@/env'
 import { getToken } from '@/utils/storage'
 import { ensurePrivacyAuthorize } from '@/utils/privacy'
+import { cloudCall } from '@/utils/cloud'
 
 /** 后端返回的云端 key 前缀（只有这种才需要拼域名） */
 const CLOUD_KEY_PREFIX = 'ugc/'
+
+/** 明确的本地临时路径特征 —— 与 contentWrite 云函数 MEDIA_GUARD 同口径 */
+const LOCAL_MEDIA_PATTERNS = [
+  /^wxfile:\/\//i,
+  /^file:\/\//i,
+  /^blob:/i,
+  /^data:/i,
+  /^https?:\/\/tmp\//i,
+  /^https?:\/\/localhost(:\d+)?\//i,
+  /^https?:\/\/127\.0\.0\.1(:\d+)?\//i,
+  /^\/tmp\//i,
+  /^\/private\/var\//i,
+  /^\/var\/mobile\//i,
+]
+
+/**
+ * 是否为「未上传到云端」的本地临时媒体地址。
+ * 前端仅供提前提示用（软闸）；真正的拦截在 contentWrite 云函数里（硬闸）。
+ */
+export function isLocalMediaUrl(url) {
+  if (typeof url !== 'string') return false
+  const s = url.trim()
+  if (!s) return false
+  if (LOCAL_MEDIA_PATTERNS.some((re) => re.test(s))) return true
+  if (/^\/(?!\/)/.test(s)) return true
+  return false
+}
 
 /** 对象存储上传超时（大文件比普通接口慢得多，单独给一个宽松值） */
 const UPLOAD_TIMEOUT = 120000
@@ -104,9 +132,15 @@ export async function pickImages({ count = 9, sourceType = ['album', 'camera'] }
 
 /**
  * 选音频文件（只能是文件，不能是「媒体」——小程序没有选音频的媒体 API）
+ *
+ * ⚠️ wx.chooseMessageFile 是**隐私接口**（选中的文件），调用前必须先过平台级授权；
+ * 非微信端 / 老基础库 / 已同意时 ensurePrivacyAuthorize() 直接放行，无额外弹窗。
  * @returns {Promise<{path, name, size}|null>}
  */
-export function pickAudio() {
+export async function pickAudio() {
+  const allowed = await ensurePrivacyAuthorize()
+  if (!allowed) return null
+
   // #ifdef MP-WEIXIN
   return new Promise((resolve, reject) => {
     wx.chooseMessageFile({
@@ -218,12 +252,16 @@ function ticketFromBackend({ biz, ext, size }) {
 async function getTicket({ biz, ext, size }) {
   // #ifdef MP-WEIXIN
   try {
-    const { cloudCall } = await import('@/utils/cloud')
     const r = await cloudCall('getUploadToken', { biz, ext, size })
     if (r && r.data && r.data.key) return r.data
   } catch (e) {
-    // 云函数没部署 / 没配环境变量 —— 安静回落到自建后端，不打断用户
-    console.warn('[gds-upload] 云函数取凭证不可用，回落后端：', e.message)
+    // 微信真机不能回落到 localhost 后端：这会把真正的云函数错误掩盖成“网络异常”。
+    // 直接保留云函数错误，用户才能按域名/环境/函数配置定位。
+    const detail = e && (e.message || e.errMsg)
+    const err = new Error(`微信上传凭证失败：${detail || '云函数调用失败'}`)
+    err.code = e && e.code ? e.code : 'UPLOAD_TOKEN_FAILED'
+    err.detail = e
+    throw err
   }
   // #endif
 

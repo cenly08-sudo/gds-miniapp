@@ -25,12 +25,12 @@
 
       <view class="foot">
         <view class="price">
-          <text class="num">¥{{ $fmt.formatPrice(yard.priceWeek) }}</text>
+          <text class="num">¥{{ formatPrice(yard.priceWeek) }}</text>
           <text class="unit">/周起</text>
         </view>
         <view class="like" @tap.stop="onLike">
           <text :class="['heart', { on: yard.liked }]">{{ yard.liked ? '♥' : '♡' }}</text>
-          <text class="lc">{{ $fmt.formatCount(yard.likeCount || 0) }}</text>
+          <text class="lc">{{ formatCount(yard.likeCount || 0) }}</text>
         </view>
       </view>
     </view>
@@ -39,6 +39,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { formatCount, formatPrice } from '@/utils/format'
 
 const props = defineProps({
   yard: { type: Object, required: true },

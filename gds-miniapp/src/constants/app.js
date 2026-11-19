@@ -4,7 +4,7 @@
  * ⚠️ 每次发版请同步修改 APP_VERSION 与 CHANGELOG —— 「我的 → 关于耕读社」读取此处。
  *    版本号口径与小程序后台「版本管理」的体验版/正式版号保持一致。
  */
-export const APP_VERSION = '0.9.13'
+export const APP_VERSION = '0.9.14'
 
 /** 环境标记：体验版 / 开发版请以小程序后台为准，此处仅作前端说明 */
 export const BUILD_CHANNEL = '体验版'
@@ -32,6 +32,14 @@ export const APP_INFO = {
 
 /** 更新日志（倒序，最新在前） */
 export const CHANGELOG = [
+  {
+    version: '0.9.14',
+    date: '2026-11-19',
+    items: [
+      '首批平台背景音乐库接入 3 首已授权 BGM，支持用户在发帖时选择',
+      '平台曲库音频统一使用生产 COS 地址，替换演示音源',
+    ],
+  },
   {
     version: '0.9.13',
     date: '2026-10-24',

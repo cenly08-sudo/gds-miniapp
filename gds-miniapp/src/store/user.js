@@ -40,15 +40,44 @@ export const useUserStore = defineStore('user', {
       return !!(s.viewAsRole && s.viewAsRole !== real && (VIEW_AS_OPTIONS[real] || []).includes(s.viewAsRole))
     },
     viewAsOptions: (s) => VIEW_AS_OPTIONS[(s.userInfo && s.userInfo.role) || 'guest'] || [],
-    roleLabel: (s, g) => ROLE_LABELS[g.role] || '游客',
-    realRoleLabel: (s, g) => ROLE_LABELS[g.realRole] || '游客',
-    roleBadge: (s, g) => ROLE_BADGE[g.role] || ROLE_BADGE.guest,
-    isAdmin: (s, g) => g.role === 'admin',
-    isOwner: (s, g) => g.role === 'owner',
-    isMemberRole: (s, g) => g.role === 'member',
-    isGuest: (s, g) => g.role === 'guest',
+    // 这里不依赖 Pinia getter 的第二参数：微信开发者工具真机/模拟器冷启动时，
+    // getter 可能先于 getters 代理对象注入，直接读 g.role 会触发白屏。
+    roleLabel: (s) => {
+      const real = (s.userInfo && s.userInfo.role) || 'guest'
+      const role = effectiveRole(real, s.viewAsRole)
+      return ROLE_LABELS[role] || '游客'
+    },
+    realRoleLabel: (s) => {
+      const role = (s.userInfo && s.userInfo.role) || 'guest'
+      return ROLE_LABELS[role] || '游客'
+    },
+    roleBadge: (s) => {
+      const real = (s.userInfo && s.userInfo.role) || 'guest'
+      const role = effectiveRole(real, s.viewAsRole)
+      return ROLE_BADGE[role] || ROLE_BADGE.guest
+    },
+    isAdmin: (s) => {
+      const real = (s.userInfo && s.userInfo.role) || 'guest'
+      return effectiveRole(real, s.viewAsRole) === 'admin'
+    },
+    isOwner: (s) => {
+      const real = (s.userInfo && s.userInfo.role) || 'guest'
+      return effectiveRole(real, s.viewAsRole) === 'owner'
+    },
+    isMemberRole: (s) => {
+      const real = (s.userInfo && s.userInfo.role) || 'guest'
+      return effectiveRole(real, s.viewAsRole) === 'member'
+    },
+    isGuest: (s) => {
+      const real = (s.userInfo && s.userInfo.role) || 'guest'
+      return effectiveRole(real, s.viewAsRole) === 'guest'
+    },
     /** 权限判定：can('post' | 'review' | 'manageYard' | 'manageMember' | 'dashboard' | 'order' | 'book' | 'interact') */
-    can: (s, g) => (perm) => (ROLE_PERMISSIONS[g.role] || []).includes(perm),
+    can: (s) => (perm) => {
+      const real = (s.userInfo && s.userInfo.role) || 'guest'
+      const role = effectiveRole(real, s.viewAsRole)
+      return (ROLE_PERMISSIONS[role] || []).includes(perm)
+    },
     // 资料
     nickname: (s) => (s.userInfo && s.userInfo.nickname) || '游客',
     avatar: (s) => (s.userInfo && s.userInfo.avatar) || '',
@@ -61,8 +90,8 @@ export const useUserStore = defineStore('user', {
   actions: {
     /** 进入 App 静默登录 */
     async silentLogin() {
-      // 已有本地态（含「游客」演示态）则不覆盖，避免退出演示后被自动登录
-      if (this.userInfo) return this.userInfo
+      // 非游客本地态直接复用；游客态需要重新走 mock/真实登录，避免真机退出演示后永久看不到后台入口
+      if (this.userInfo && this.userInfo.role && this.userInfo.role !== 'guest') return this.userInfo
       this.loading = true
       try {
         const u = await loginFlow()

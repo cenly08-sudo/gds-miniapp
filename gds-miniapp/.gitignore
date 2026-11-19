@@ -4,7 +4,11 @@ unpackage/
 .hbuilderx/
 .DS_Store
 *.local
+.env
 .env.local
+backend/.env
+__pycache__/
+
 .env.*.local
 npm-debug.log*
 yarn-error.log*

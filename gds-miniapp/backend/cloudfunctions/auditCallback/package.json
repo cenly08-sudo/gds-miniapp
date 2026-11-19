@@ -1,0 +1,9 @@
+{
+  "name": "auditCallback",
+  "version": "1.0.0",
+  "description": "微信内容审核结果回调：验签 + 回写业务对象（HTTP 访问服务，配在消息推送）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

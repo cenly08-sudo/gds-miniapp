@@ -186,9 +186,14 @@ function gateShop(op) {
  *    _id 是云数据库自动生成的随机串。doc(id) 会命中 0 条且静默不报错。
  *    这里一律 where({ id, ownerId })，命中不了再退回 where({ _id: id, ownerId })。
  */
-async function updateOwn(id, ownerId, data) {
+async function updateOwn(id, ownerId, data, allowLegacyUnowned = false) {
   if (!id) return { updated: 0 }
   const variants = [{ id, ownerId }, { _id: id, ownerId }]
+  // 早期种子商品没有 ownerId。平台管理员可以维护这类「无归属」商品，
+  // 但不能借此修改已经归属其他店主的商品，继续保留归属隔离。
+  if (allowLegacyUnowned) {
+    variants.push({ id, ownerId: _.exists(false) }, { _id: id, ownerId: _.exists(false) })
+  }
   for (const w of variants) {
     try {
       const r = await db.collection('foods').where(w).update({ data })
@@ -381,9 +386,37 @@ const ACTIONS = {
       }
     }
 
-    const r = await updateOwn(id, openid, data)
+    const r = await updateOwn(id, openid, data, op.role === 'admin')
     if (!r.updated) return { ok: false, code: 403, message: '商品不存在或无权修改' }
     return { ok: true, id, updated: Object.keys(data).length }
+  },
+
+  /** 管理员人工审核：通过 / 驳回；不允许店主自行修改审核状态 */
+  review: async (p, openid, op) => {
+    if (op.role !== 'admin') {
+      return { ok: false, code: 403, message: '仅平台管理员可审核商品' }
+    }
+    const id = String(p.id || '')
+    const status = String(p.status || '')
+    if (!id) return { ok: false, code: 400, message: '缺少商品 id' }
+    if (!['pass', 'risky'].includes(status)) {
+      return { ok: false, code: 400, message: '审核结果必须是通过或驳回' }
+    }
+    const reason = strField(p.reason, 200) || ''
+    const data = {
+      auditStatus: status,
+      auditReason: reason,
+      auditBy: openid,
+      auditAt: now(),
+      updatedAt: now(),
+    }
+    if (status === 'risky') {
+      data.onShelf = false
+      data.onSale = false
+    }
+    const r = await updateOwn(id, openid, data, true)
+    if (!r.updated) return { ok: false, code: 404, message: '商品不存在' }
+    return { ok: true, id, auditStatus: status, onShelf: status === 'risky' ? false : undefined }
   },
 
   /** 上下架：单独一个口，便于将来加「管理员强制下架」的差异处理 */
@@ -392,7 +425,7 @@ const ACTIONS = {
     if (denied) return denied
     const id = String(p.id || '')
     const onShelf = !!p.onShelf
-    const r = await updateOwn(id, openid, { onShelf, updatedAt: now() })
+    const r = await updateOwn(id, openid, { onShelf, updatedAt: now() }, op.role === 'admin')
     if (!r.updated) return { ok: false, code: 403, message: '商品不存在或无权操作' }
     return { ok: true, id, onShelf }
   },
@@ -402,7 +435,7 @@ const ACTIONS = {
     const denied = gateShop(op)
     if (denied) return denied
     const id = String(p.id || '')
-    const r = await updateOwn(id, openid, { deleted: true, onSale: false, onShelf: false, deletedAt: now() })
+    const r = await updateOwn(id, openid, { deleted: true, onSale: false, onShelf: false, deletedAt: now() }, op.role === 'admin')
     if (!r.updated) return { ok: false, code: 403, message: '商品不存在或无权删除' }
     return { ok: true, id, deleted: true }
   },
