@@ -21,10 +21,13 @@ export function getGatewayUrl() {
 }
 
 function readStorage(key) {
+  // 当前标签页的 sessionStorage 优先于跨标签共享的 localStorage。
+  // 旧版本先读 localStorage：旧 token 残留时会遮住当前标签页刚登录的新 token，
+  // 后端便持续返回“登录已过期”。
   try {
-    return localStorage.getItem(key) || sessionStorage.getItem(key) || ''
+    return sessionStorage.getItem(key) || localStorage.getItem(key) || ''
   } catch (e) {
-    try { return sessionStorage.getItem(key) || '' } catch (ignored) { return '' }
+    try { return localStorage.getItem(key) || '' } catch (ignored) { return '' }
   }
 }
 
@@ -48,6 +51,21 @@ export function setSession(token, admin) {
   memoryAdmin = admin || null
   writeStorage(TOKEN_KEY, token || '')
   writeStorage(ADMIN_KEY, admin ? JSON.stringify(admin) : '')
+}
+
+/**
+ * 页面打开时清理跨会话的残留 token：
+ * 只在 sessionStorage 已明确存在新会话时使用它，不让旧 localStorage token 抢优先级。
+ */
+export function syncSessionStorage() {
+  try {
+    const sessionToken = sessionStorage.getItem(TOKEN_KEY)
+    const sessionAdmin = sessionStorage.getItem(ADMIN_KEY)
+    if (sessionToken) memoryToken = sessionToken
+    if (sessionAdmin) {
+      try { memoryAdmin = JSON.parse(sessionAdmin) } catch (e) { /* 使用已有内存态 */ }
+    }
+  } catch (e) { /* 受限环境继续使用 localStorage / 内存态 */ }
 }
 
 export function getAdmin() {

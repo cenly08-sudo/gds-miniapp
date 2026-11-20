@@ -58,7 +58,9 @@ const db = cloud.database()
 const _ = db.command
 
 const ADMINS_COLLECTION = 'web_admins'
-const TOKEN_TTL_MS = 12 * 60 * 60 * 1000 // 12 小时
+// 后台是运营工具，不应因半天未操作就反复踢出；保留服务端签名与账号启用校验，
+// 将会话有效期延长到 7 天。旧 token 仍按原到期时间失效，重新登录一次后生效。
+const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 天
 const MAX_LIMIT = 200
 
 /** token 签名密钥：没配就拒绝一切登录，绝不退回弱默认 */
