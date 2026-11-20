@@ -3,7 +3,7 @@
  * ----------------------------------------------------------------------------
  * - Base URL 取自运行时配置 window.__WEBADMIN_CONFIG__.GATEWAY_URL
  * - token 优先从 localStorage 读取，兼容 sessionStorage；避免后台切页/刷新后会话丢失
- * - 401 自动清 token + 抛特定错误，由 App 统一跳登录
+ * - 仅「HTTP 401」才判定登录态失效并清 token；业务层 body.code=401 不清除会话，避免误判
  * - 后端业务错误 ok:false → 映射成可读 Error，不暴露堆栈
  */
 
@@ -119,7 +119,12 @@ export async function callGateway(payload, withToken = true) {
     throw new ApiError('服务器返回异常', resp.status)
   }
 
-  if (resp.status === 401 || (result && result.code === 401)) {
+  // 只有网关层的 HTTP 401（token 校验失败）才是真正的登录态失效。
+  // 业务云函数（如 dataQuery 未识别 openid）也会返回 body.code=401，但那是业务鉴权错误，
+  // 若据此 clearSession 会把有效会话误清 —— 表现为「进某个目录就提示登录过期」。
+  // 判断依据用 HTTP 状态码 + 明确的登录文案，不再单看 body.code。
+  const loginExpiredMsg = result && typeof result.message === 'string' && /登录已过期|登录失效|请重新登录|token.*(失效|过期)/i.test(result.message)
+  if (resp.status === 401 || loginExpiredMsg) {
     clearSession()
     throw new ApiError(result && result.message ? result.message : '登录已过期，请重新登录', 401)
   }
