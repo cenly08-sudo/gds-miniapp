@@ -7,6 +7,8 @@ import LoginView from './views/Login.vue'
 import DashboardView from './views/Dashboard.vue'
 import GoodsView from './views/Goods.vue'
 import OrdersView from './views/Orders.vue'
+import BookingsView from './views/Bookings.vue'
+import YardsView from './views/Yards.vue'
 import AuditView from './views/Audit.vue'
 import ShopsView from './views/Shops.vue'
 import SettingsView from './views/Settings.vue'
@@ -17,6 +19,8 @@ const pages = {
   dashboard: { title: '数据看板', comp: DashboardView, group: 'overview' },
   goods: { title: '商品管理', comp: GoodsView, group: 'biz' },
   orders: { title: '订单管理', comp: OrdersView, group: 'biz' },
+  bookings: { title: '院子预定', comp: BookingsView, group: 'biz' },
+  yards: { title: '院子管理', comp: YardsView, group: 'biz' },
   audit: { title: '内容审核', comp: AuditView, group: 'biz' },
   shops: { title: '店铺审核', comp: ShopsView, group: 'biz' },
   settings: { title: '账号设置', comp: SettingsView, group: 'sys' },
@@ -31,6 +35,8 @@ const navGroups = computed(() => [
   { key: 'biz', label: '业务管理', items: [
     ['goods', '◫', '商品管理'],
     ['orders', '▤', '订单管理'],
+    ['bookings', '◇', '院子预定'],
+    ['yards', '⌂', '院子管理'],
     ['audit', '◉', '内容审核'],
     ['shops', '▣', '店铺审核'],
   ] },

@@ -13,6 +13,7 @@ specs = {
     'csSync': {'files': ['index.js', 'package.json'], 'shared': False},
     'createBooking': {'files': ['index.js', 'package.json'], 'shared': False},
     'myData': {'files': ['index.js', 'package.json'], 'shared': False},
+    'yardAdmin': {'files': ['index.js', 'package.json'], 'shared': False},
     'orderCreate': {'files': ['index.js', 'package.json'], 'shared': False},
     'orderPay': {'files': ['index.js', 'package.json'], 'shared': True},
     'payNotify': {'files': ['index.js', 'package.json'], 'shared': True},

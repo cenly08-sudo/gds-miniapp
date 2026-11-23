@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import { USE_MOCK, USE_CLOUD_CONTENT } from '@/env'
+import { USE_MOCK, USE_CLOUD, USE_CLOUD_CONTENT } from '@/env'
 import { cloudQuery, cloudDetail } from '@/utils/cloud-query'
 import { cloudCall } from '@/utils/cloud'
 import { contentWrite } from '@/utils/cloud-write'
@@ -40,12 +40,14 @@ export const getYardCalendar = (id, days = 60) =>
     : request({ url: `/yards/${id}/calendar`, data: { days } })
 
 /** 提交预定（一期：线下收款，后台人工确认） */
+const useBookingCloud = () => USE_CLOUD && typeof wx !== 'undefined' && !!wx.cloud
+
 export const createBooking = (data) =>
-  USE_MOCK ? request({ url: '/bookings', method: 'POST', data }) : cloudCall('createBooking', data)
+  useBookingCloud() ? cloudCall('createBooking', data) : request({ url: '/bookings', method: 'POST', data })
 
 /** 我的预定（按 openid 过滤，走云函数 myData） */
 export const getMyBookings = () => {
-  if (USE_MOCK) return request({ url: '/bookings' })
+  if (!useBookingCloud()) return request({ url: '/bookings' })
   return cloudCall('myData', { collection: 'bookings' }).then((r) =>
     (r.list || []).map((b) => {
       const { _id, ...rest } = b

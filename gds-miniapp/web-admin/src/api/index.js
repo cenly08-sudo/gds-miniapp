@@ -45,6 +45,28 @@ export const orderApi = {
   confirmReceive: (orderId) => invoke('order', { action: 'confirmReceive', orderId }),
 }
 
+/* ---------------- 院子预定（bookings） ---------------- */
+export const bookingApi = {
+  list: (params = {}) =>
+    invoke('query', {
+      collection: 'bookings', scope: 'all',
+      limit: params.limit || 100,
+      orderBy: params.orderBy || { field: 'created_at', dir: 'desc' },
+      where: params.where || {},
+    }),
+}
+
+/* ---------------- 院子管理（yards） ---------------- */
+export const yardApi = {
+  list: (params = {}) =>
+    invoke('query', {
+      collection: 'yards', scope: 'all',
+      limit: params.limit || 200,
+      orderBy: params.orderBy || { field: 'updatedAt', dir: 'desc' },
+      where: params.where || {},
+    }),
+}
+
 /* ---------------- 内容审核（auditAdmin） ---------------- */
 export const auditApi = {
   list: (params = {}) => invoke('audit', { action: 'list', ...params }),
