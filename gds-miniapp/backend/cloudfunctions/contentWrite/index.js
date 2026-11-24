@@ -299,6 +299,49 @@ async function postUpdate(p, openid) {
   return { ok: true, id }
 }
 
+/* 广场入池口径：与 REST 版 backend/routes/posts.js 完全一致（任一指标 ≥10，非加权）。
+ * 这里只读不写——入池规则的常量/判定函数仍以 REST 版为准，云函数只是把同样的结论
+ * 回填给前端，避免前端拿到 undefined（likes 显示 0、!isInPlaza 恒真 → 误删广场帖）。 */
+const PLAZA_THRESHOLD = 10
+const qualifyPlaza = (p) =>
+  (p.likes || 0) >= PLAZA_THRESHOLD ||
+  (p.shares || 0) >= PLAZA_THRESHOLD ||
+  (p.views || 0) >= PLAZA_THRESHOLD
+
+/**
+ * 读回文档最新计数，并算出广场入池状态，供 toggleLike 回填。
+ * 云数据库 update(inc) 不返回更新后的值，必须回读；读不到时安全降级为 0/false，
+ * 不阻断点赞主流程（计数已写入）。
+ * @returns {Promise<{likes:number, isInPlaza:boolean}>} likes 恒为 countField 的最新值
+ */
+async function readCountsAndPlaza(collection, id, countField) {
+  let doc = null
+  let via = 'id'
+  for (const key of ['id', '_id']) {
+    try {
+      const r = await db.collection(collection).where({ [key]: id }).limit(1).get()
+      if (r.data && r.data.length) {
+        doc = r.data[0]
+        via = key
+        break
+      }
+    } catch (e) {
+      console.warn(`[contentWrite] 回读 ${collection}.${id} 计数失败(${key}):`, (e && e.message) || e)
+    }
+  }
+  const likes = Math.max(0, Number(doc && doc[countField]) || 0)
+  // yards 没有 shares/views/广场概念，仅 posts 需要真实入池判定；其余集合给 false 不影响。
+  const isInPlaza =
+    collection === 'posts'
+      ? qualifyPlaza({
+          likes: Math.max(0, Number(doc && doc.likes) || 0),
+          shares: Math.max(0, Number(doc && doc.shares) || 0),
+          views: Math.max(0, Number(doc && doc.views) || 0),
+        })
+      : false
+  return { likes, isInPlaza, via }
+}
+
 /** 点赞：用独立集合记录「谁点了谁」，避免同一用户反复刷计数 */
 async function toggleLike(collection, id, openid, countField) {
   const likeId = `${openid}__${id}`
@@ -313,13 +356,15 @@ async function toggleLike(collection, id, openid, countField) {
   if (liked) {
     await db.collection(collection + '_likes').doc(likeId).remove().catch(() => {})
     const u = await updateDoc(collection, id, { [countField]: _.inc(-1) })
-    return { ok: true, liked: false, updated: u.updated, via: u.via }
+    const c = await readCountsAndPlaza(collection, id, countField)
+    return { ok: true, liked: false, updated: u.updated, via: u.via, likes: c.likes, isInPlaza: c.isInPlaza }
   }
   await db.collection(collection + '_likes').add({
     data: { _id: likeId, openid, targetId: id, createdAt: now() },
   })
   const u = await updateDoc(collection, id, { [countField]: _.inc(1) })
-  return { ok: true, liked: true, updated: u.updated, via: u.via }
+  const c = await readCountsAndPlaza(collection, id, countField)
+  return { ok: true, liked: true, updated: u.updated, via: u.via, likes: c.likes, isInPlaza: c.isInPlaza }
 }
 
 async function addComment(collection, id, content, openid, author) {
