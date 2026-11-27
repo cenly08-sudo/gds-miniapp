@@ -9,9 +9,9 @@
       <scroll-view scroll-y class="cm-list" :show-scrollbar="false">
         <view v-if="comments.length" class="cm-items">
           <view v-for="it in comments" :key="it.id" class="cm-item">
-            <image class="cm-avatar" :src="it.avatar" mode="aspectFill" />
+            <image class="cm-avatar" :src="it.avatar || it.authorAvatar" mode="aspectFill" />
             <view class="cm-main">
-              <text class="cm-name">{{ it.userName }}</text>
+              <text class="cm-name">{{ it.userName || it.authorName || '耕读者' }}</text>
               <text class="cm-content">{{ it.content }}</text>
               <text class="cm-time">{{ $fmt.fromNow(it.createdAt) }}</text>
             </view>

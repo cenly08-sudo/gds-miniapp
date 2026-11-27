@@ -98,9 +98,9 @@
           <gds-section-title title="评论" :sub="`${comments.length} 条`" :inset="false" />
           <view v-if="comments.length">
             <view v-for="c in comments" :key="c.id" class="comment">
-              <image class="c-avatar" :src="c.avatar" mode="aspectFill" />
+              <image class="c-avatar" :src="c.avatar || c.authorAvatar" mode="aspectFill" />
               <view class="c-body">
-                <text class="c-name">{{ c.userName }}</text>
+                <text class="c-name">{{ c.userName || c.authorName || '耕读者' }}</text>
                 <text class="c-content">{{ c.content }}</text>
                 <view class="c-foot">
                   <text class="c-time">{{ $fmt.fromNow(c.createdAt) }}</text>

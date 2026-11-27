@@ -3,6 +3,7 @@ import { USE_MOCK, USE_CLOUD_CONTENT } from '@/env'
 import { cloudQuery, cloudDetail } from '@/utils/cloud-query'
 import { contentWrite } from '@/utils/cloud-write'
 import { mockList } from '@/utils/mock-direct'
+import { normalizeComment, normalizeComments } from '@/utils/comment'
 
 /**
  * 内容域（UGC）上云开关
@@ -54,14 +55,14 @@ export const getComments = (id) =>
   CONTENT_CLOUD
     ? cloudQuery('post_comments', { where: { targetId: id }, limit: 100 }, () =>
         mockList({ url: `/posts/${id}/comments` })
-      ).then((r) => r.list || [])
-    : request({ url: `/posts/${id}/comments` })
+      ).then((r) => normalizeComments(r.list || []))
+    : request({ url: `/posts/${id}/comments` }).then(normalizeComments)
 
 /** 发表评论 */
 export const addComment = (id, content) =>
   CONTENT_CLOUD
-    ? contentWrite('post.comment', { id, content })
-    : request({ url: `/posts/${id}/comments`, method: 'POST', data: { content } })
+    ? contentWrite('post.comment', { id, content }).then(normalizeComment)
+    : request({ url: `/posts/${id}/comments`, method: 'POST', data: { content } }).then(normalizeComment)
 
 /** 分享回调（用于服务端计数入池判定） */
 export const reportShare = (id) =>

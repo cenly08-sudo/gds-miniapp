@@ -375,12 +375,21 @@ async function addComment(collection, id, content, openid, author) {
   if (sec.risky) return { ok: false, code: 403, message: sec.reason }
   if (sec.error && FAIL_MODE === 'block') return { ok: false, code: 503, message: sec.reason }
 
+  // ⚠️ 作者信息必须由服务端按 openid 查 users 集合，不能直接用前端入参：
+  // 前端只传 { id, content }，旧逻辑把 authorName 写成「耕读者」、头像写成空串，
+  // 展示层再怎么做字段兼容也拿不到真实昵称头像。
+  const profile = await resolveAuthor(openid, author || {})
+
   await ensure(collection + '_comments')
   const comment = {
     openid,
     targetId: id,
-    authorName: author.authorName || '耕读者',
-    authorAvatar: author.authorAvatar || '',
+    // 双写两套字段：云端原口径 authorName/authorAvatar + 展示层口径 userName/avatar，
+    // 兼容 mock 与云端的历史数据，避免任一链路漏改导致头像昵称空白。
+    authorName: profile.authorName,
+    authorAvatar: profile.authorAvatar,
+    userName: profile.authorName,
+    avatar: profile.authorAvatar,
     content: text,
     auditStatus: sec.error ? 'review' : 'pass',
     createdAt: now(),

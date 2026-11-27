@@ -4,6 +4,7 @@ import { cloudQuery, cloudDetail } from '@/utils/cloud-query'
 import { cloudCall } from '@/utils/cloud'
 import { contentWrite } from '@/utils/cloud-write'
 import { mockList } from '@/utils/mock-direct'
+import { normalizeComment, normalizeComments } from '@/utils/comment'
 
 /** 内容域（UGC）上云开关：读与写同域一起切 */
 const CONTENT_CLOUD = !USE_MOCK || USE_CLOUD_CONTENT
@@ -69,11 +70,11 @@ export const getYardComments = (id) =>
   CONTENT_CLOUD
     ? cloudQuery('yard_comments', { where: { targetId: id }, limit: 100 }, () =>
         mockList({ url: `/yards/${id}/comments` })
-      ).then((r) => r.list || [])
-    : request({ url: `/yards/${id}/comments` })
+      ).then((r) => normalizeComments(r.list || []))
+    : request({ url: `/yards/${id}/comments` }).then(normalizeComments)
 
 /** 发表评论 @returns 新评论对象 */
 export const addYardComment = (id, content) =>
   CONTENT_CLOUD
-    ? contentWrite('yard.comment', { id, content })
-    : request({ url: `/yards/${id}/comments`, method: 'POST', data: { content } })
+    ? contentWrite('yard.comment', { id, content }).then(normalizeComment)
+    : request({ url: `/yards/${id}/comments`, method: 'POST', data: { content } }).then(normalizeComment)
