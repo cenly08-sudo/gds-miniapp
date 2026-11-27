@@ -48,12 +48,16 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { CS_CONFIG } from '@/config/customer-service'
-import { showHumanAgents, closeHumanAgents } from '@/store/cs'
+import { showHumanAgents, closeHumanAgents, setAgentSheetMounted } from '@/store/cs'
 import { copyText } from '@/utils/clipboard'
 
 const agents = computed(() => CS_CONFIG.HUMAN_AGENTS || [])
+
+// 告知上层弹层已挂载：transferToHuman 据此跳过原生 modal 保底，避免双弹
+onMounted(() => setAgentSheetMounted(true))
+onUnmounted(() => setAgentSheetMounted(false))
 
 async function copyAgent(a, field) {
   const val = a[field]

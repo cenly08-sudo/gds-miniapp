@@ -119,6 +119,9 @@
       @agree="onAgree"
       @disagree="onDisagree"
     />
+
+    <!-- 真人客服兜底弹层：必须放在页面级，App.vue 的全局组件在小程序端不渲染（easycom 只作用于页面） -->
+    <gds-cs-agents />
   </view>
 </template>
 
