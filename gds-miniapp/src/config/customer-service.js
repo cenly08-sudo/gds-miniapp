@@ -16,9 +16,10 @@ export const CS_CONFIG = {
   WECHAT_KF_URL: '',
 
   // 真人客服兜底：按数组顺序，越靠前越优先（第 1 位=首选，其余=备选）
-  // wework: 企微号 / 微信号（用户复制后去微信添加）；待填写时复制按钮置灰
+  // weixin: 微信号；wework: 企微号；均为用户复制后去微信搜索添加。待填写时对应复制按钮置灰
   HUMAN_AGENTS: [
-    { name: '尹志辉', role: '耕读社客服', wework: '' },
-    { name: '岑德东', role: '社长', wework: '' },
+    { name: '安安', role: '耕读社客服（首选）', weixin: 'wxid_lyuum3nu3gib12', wework: '' },
+    { name: '尹志辉', role: '耕读社客服', weixin: '', wework: '' },
+    { name: '岑德东', role: '社长', weixin: '', wework: '' },
   ],
 }

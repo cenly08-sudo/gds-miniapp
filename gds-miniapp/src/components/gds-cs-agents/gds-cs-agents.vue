@@ -7,7 +7,7 @@
       </view>
 
       <view class="agents-tip">
-        真人客服按顺序为您服务，首选无回应时可联系备选。复制企微号 → 打开微信搜索添加即可咨询。
+        真人客服按顺序为您服务，首选无回应时可联系备选。复制微信号或企微号 → 打开微信搜索添加即可咨询。
       </view>
 
       <scroll-view scroll-y class="agents-body">
@@ -24,13 +24,21 @@
               <text v-else class="ai-tag alt">备选 {{ i }}</text>
             </view>
             <text class="ai-role">{{ a.role }}</text>
+            <text class="ai-id">微信号：{{ a.weixin || '待填写' }}</text>
             <text class="ai-id">企微号：{{ a.wework || '待填写' }}</text>
           </view>
-          <view
-            class="ai-copy"
-            :class="{ disabled: !a.wework }"
-            @tap="copyAgent(a)"
-          >{{ a.wework ? '复制' : '未配' }}</view>
+          <view class="ai-actions">
+            <view
+              class="ai-copy"
+              :class="{ disabled: !a.weixin }"
+              @tap="copyAgent(a, 'weixin')"
+            >{{ a.weixin ? '复制微信' : '微信未配' }}</view>
+            <view
+              class="ai-copy"
+              :class="{ disabled: !a.wework }"
+              @tap="copyAgent(a, 'wework')"
+            >{{ a.wework ? '复制企微' : '企微未配' }}</view>
+          </view>
         </view>
 
         <view v-if="agents.length === 0" class="agents-empty">暂未配置真人客服</view>
@@ -47,12 +55,15 @@ import { copyText } from '@/utils/clipboard'
 
 const agents = computed(() => CS_CONFIG.HUMAN_AGENTS || [])
 
-async function copyAgent(a) {
-  if (!a.wework) {
-    uni.showToast({ title: `${a.name} 的联系方式待配置`, icon: 'none' })
+async function copyAgent(a, field) {
+  const val = a[field]
+  if (!val) {
+    const label = field === 'weixin' ? '微信号' : '企微号'
+    uni.showToast({ title: `${a.name} 的${label}待配置`, icon: 'none' })
     return
   }
-  await copyText(a.wework, `已复制 ${a.name} 的企微号`, 'success')
+  const label = field === 'weixin' ? '微信号' : '企微号'
+  await copyText(val, `已复制 ${a.name} 的${label}`, 'success')
 }
 </script>
 
@@ -166,21 +177,28 @@ async function copyAgent(a) {
     }
   }
 
-  .ai-copy {
+  .ai-actions {
     flex-shrink: 0;
     margin-left: 16rpx;
-    font-size: 24rpx;
-    color: #fff;
-    background: $gds-primary;
-    padding: 12rpx 28rpx;
-    border-radius: 999rpx;
-    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    gap: 10rpx;
 
-    &.disabled {
-      background: #cfcfcf;
-    }
-    &:active {
-      opacity: 0.85;
+    .ai-copy {
+      font-size: 22rpx;
+      color: #fff;
+      background: $gds-primary;
+      padding: 10rpx 20rpx;
+      border-radius: 999rpx;
+      font-weight: 600;
+      text-align: center;
+
+      &.disabled {
+        background: #cfcfcf;
+      }
+      &:active {
+        opacity: 0.85;
+      }
     }
   }
 }
