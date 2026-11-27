@@ -1,13 +1,16 @@
 <template>
   <view class="gds-page yard-index">
-    <gds-navbar fixed :solid="navSolid" title="耕读小院">
+    <!-- 搜索条：本页是 tabBar 页，顶部“耕读小院”由微信原生导航栏渲染。
+         搜索框改为页面内普通元素（对齐 plaza 页），不再塞进 fixed 自定义 navbar——
+         否则浮层会压住下方“上架院子”按钮条与标签栏。 -->
+    <view class="topbar">
       <view class="search" @tap="onSearch">
         <text class="ico">🔍</text>
         <text class="ph">搜院子 / 书院 / 城市</text>
       </view>
-    </gds-navbar>
+    </view>
 
-    <view class="filter" :style="{ top: appStore.navTotalHeight + 'px' }">
+    <view class="filter">
       <scroll-view scroll-x class="types" :show-scrollbar="false">
         <view
           v-for="t in YARD_TYPES"
@@ -31,7 +34,7 @@
       <text class="m-txt">上架院子（管理员 / 社长）</text>
     </view>
 
-    <view class="list" :style="{ marginTop: filterH + 'px' }">
+    <view class="list">
       <view v-if="list.length" class="waterfall">
         <view class="col">
           <gds-yard-card
@@ -74,7 +77,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { onLoad, onShow, onPageScroll, onPullDownRefresh, onReachBottom, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { onLoad, onShow, onPullDownRefresh, onReachBottom, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
 import { getYards, toggleLike } from '@/api/yard'
@@ -84,7 +87,6 @@ import { requireRole } from '@/utils/auth'
 const appStore = useAppStore()
 const userStore = useUserStore()
 
-const navSolid = ref(false)
 const type = ref('all')
 const sort = ref('default')
 const SORTS = [
@@ -99,7 +101,6 @@ const page = ref(1)
 const pageSize = 12
 const hasMore = ref(true)
 const loading = ref(false)
-const filterH = ref(96)
 
 // 瀑布流双列高度扰动，制造错落感
 const heights = [300, 360, 280, 340, 320]
@@ -185,10 +186,6 @@ onLoad(() => {
 
 onShow(() => {})
 
-onPageScroll((e) => {
-  navSolid.value = e.scrollTop > 40
-})
-
 onPullDownRefresh(() => load(true))
 
 onReachBottom(() => {
@@ -211,6 +208,12 @@ onShareTimeline(() => ({
   background-color: $gds-bg;
 }
 
+// 搜索条容器：给上下留白，作为页面内普通元素排在原生导航栏下方
+.topbar {
+  padding: 20rpx 0 12rpx;
+  background-color: $gds-bg;
+}
+
 .search {
   display: flex;
   align-items: center;
@@ -218,7 +221,7 @@ onShareTimeline(() => ({
   margin: 0 28rpx;
   padding: 0 24rpx;
   border-radius: 999rpx;
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: #fff;
 
   .ico {
     font-size: 26rpx;
@@ -233,6 +236,7 @@ onShareTimeline(() => ({
 
 .filter {
   position: sticky;
+  top: 0;
   z-index: 20;
   display: flex;
   align-items: center;
