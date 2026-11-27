@@ -229,6 +229,12 @@ async function send() {
   messages.value.push({ role: 'user', content: text })
   draft.value = ''
 
+  // 用户明确要求转人工：前端立即响应，不必等 AI 吐 [转人工] 标记
+  // （真机混元未必稳定输出该标记，直接诉求必须由前端兜底，否则用户看不到任何动静）
+  if (isHumanRequest(text)) {
+    showTransfer.value = true
+  }
+
   const aiMsg = { role: 'assistant', content: '', typing: true }
   messages.value.push(aiMsg)
 
@@ -268,6 +274,11 @@ function goHuman() {
   scrollAnchor.value = 'anchor-bottom'
   persist()
   transferToHuman()
+}
+
+/** 用户是否明确要求转人工（主观诉求，前端立即响应，不依赖 AI 标记） */
+function isHumanRequest(text) {
+  return /转人工|人工客服|真人客服|找人工|接人工|要人工|人工服务|联系(?:一个)?真人/.test(text || '')
 }
 
 /** 剥离 AI 回复里的 [转人工] 标记，并判断是否需转人工 */
