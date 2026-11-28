@@ -255,6 +255,8 @@ async function postCreate(p, openid) {
   // 业务 id 要自带一个：列表 / 详情都按 id 取，不能把云内部 _id 当业务 id 传出去
   const bizId = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
   const addRes = await db.collection('posts').add({ data: Object.assign({ id: bizId }, doc) })
+  // 工分：发布内容 +10（附加功能，失败不影响发帖）
+  await awardPoints(openid, 'post', bizId)
   // 返回的 id 必须是业务 id（列表/详情都按 id 取），而不是云内部 _id
   return { ok: true, id: bizId, _id: addRes._id, post: Object.assign({ id: bizId }, doc) }
 }
@@ -402,7 +404,68 @@ async function addComment(collection, id, content, openid, author) {
   if (!c1.updated && !c2.updated) {
     console.warn(`[contentWrite] 评论已入库但计数未更新：${collection}.${id}`)
   }
+  // 工分：发表评论 +2（附加功能，失败不影响评论；用云内部 _id 作幂等键）
+  await awardPoints(openid, 'comment', addRes._id)
   return { ok: true, comment: Object.assign({ id: addRes._id }, comment) }
+}
+
+/* ------------------------------------------------------------------ *
+ * 工分发放（一期·累积版）
+ * ------------------------------------------------------------------ */
+
+/**
+ * 事件发放工分 —— 附加功能，任何异常都不影响发帖/评论主流程。
+ * 幂等键格式与 points 云函数一致：`${type}:${openid}:${bizId}`，避免重复发放。
+ * 规则：发布内容 +10 / 发表评论 +2（与 points/index.js 的 RULES 对齐）。
+ */
+async function awardPoints(openid, type, bizId) {
+  try {
+    const amount = type === 'post' ? 10 : type === 'comment' ? 2 : 0
+    if (!amount || !bizId) return
+    await ensure('points_ledgers')
+    const idem = `${type}:${openid}:${bizId}`
+    // 幂等：同一事件键只能写一次，重复写会抛错 → 直接跳过
+    try {
+      await db.collection('points_ledgers').add({
+        data: {
+          _id: idem,
+          openid,
+          type,
+          amount,
+          memo: type === 'post' ? '发布内容' : '发表评论',
+          bizType: type,
+          bizId: String(bizId),
+          createdAt: now(),
+        },
+      })
+    } catch (e) {
+      return // 已发放过，或写入失败 —— 都不重复加
+    }
+    await ensure('points_accounts')
+    try {
+      await db.collection('points_accounts').doc(openid).update({
+        data: { balance: _.inc(amount), totalEarned: _.inc(amount), updatedAt: now() },
+      })
+    } catch (e) {
+      // 账户首次创建
+      await db
+        .collection('points_accounts')
+        .add({
+          data: {
+            _id: openid,
+            openid,
+            balance: amount,
+            totalEarned: amount,
+            level: 'new',
+            createdAt: now(),
+            updatedAt: now(),
+          },
+        })
+        .catch(() => {})
+    }
+  } catch (e) {
+    console.warn('[contentWrite] 工分发放失败（不影响主业务）:', (e && e.message) || e)
+  }
 }
 
 /* ------------------------------------------------------------------ *

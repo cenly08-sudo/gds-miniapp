@@ -1,0 +1,9 @@
+{
+  "name": "points",
+  "version": "1.0.0",
+  "description": "工分体系（一期·累积版）：签到/事件发放、账户余额、流水明细；只累积不兑换",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

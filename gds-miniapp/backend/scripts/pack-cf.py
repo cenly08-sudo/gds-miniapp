@@ -42,6 +42,8 @@ specs = {
     'shopApprove': {'files': ['index.js', 'package.json'], 'shared': False},
     # 审核回调（路线 A：云函数 URL 化，配在消息推送；接收结果并回写业务对象）
     'auditCallback': {'files': ['index.js', 'package.json', 'config.json'], 'shared': False},
+    # 工分体系（一期·累积版）：签到/事件发放、账户、流水
+    'points': {'files': ['index.js', 'package.json'], 'shared': False},
 }
 
 shared_dir = os.path.join(base, '_shared')

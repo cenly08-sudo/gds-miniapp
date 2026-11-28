@@ -32,6 +32,9 @@ const COLLECTIONS = [
   'audit_tasks',         // mediaCheck 登记 traceId / auditCallback 回调写回
   'audit_target_state',  // 业务对象聚合审核状态
   'web_admins',          // Web 后台运营账号（webAdmin 网关读写）
+  // 工分体系（一期·累积版）：只累积不兑换
+  'points_accounts',     // 工分账户（_id=openid，balance/totalEarned）
+  'points_ledgers',      // 工分流水（_id=幂等键，防重复发放）
 ]
 
 exports.main = async () => {

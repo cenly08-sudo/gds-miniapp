@@ -48,6 +48,21 @@
         <text class="wallet-tip">好友通过你的分享下单消费，商家让利的 30% 自动入账</text>
       </view>
 
+      <!-- 我的工分（只累积不兑换） -->
+      <view class="card points-card" @tap="goPoints">
+        <view class="pc-left">
+          <text class="pc-ico">🌾</text>
+          <view class="pc-info">
+            <text class="pc-title">我的工分</text>
+            <text class="pc-sub">成长记录 · 仅累积展示</text>
+          </view>
+        </view>
+        <view class="pc-right">
+          <text class="pc-bal">{{ pointsStore.balance }}</text>
+          <text class="pc-arrow">›</text>
+        </view>
+      </view>
+
       <!-- 交易与预定 -->
       <view class="card">
         <view class="card-head">
@@ -206,6 +221,7 @@ import { computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useMessageStore } from '@/store/message'
+import { usePointsStore } from '@/store/points'
 import { USE_MOCK } from '@/env'
 import { ROLES, ROLE_LABELS } from '@/constants'
 import { APP_VERSION, BUILD_CHANNEL } from '@/constants/app'
@@ -216,6 +232,7 @@ import { copyText } from '@/utils/clipboard'
 const userStore = useUserStore()
 const user = computed(() => userStore.userInfo || {})
 const messageStore = useMessageStore()
+const pointsStore = usePointsStore()
 const msgUnread = computed(() => messageStore.unread)
 const roleLabel = computed(() => userStore.roleLabel)
 const roleBadge = computed(() => userStore.roleBadge)
@@ -265,7 +282,12 @@ onShow(() => {
   if (!userStore.userInfo) userStore.silentLogin()
   loadWallet()
   messageStore.load()
+  pointsStore.refresh(5).catch(() => {}) // 工分余额轻量刷新（失败不影响「我的」页）
 })
+
+function goPoints() {
+  uni.navigateTo({ url: '/pages/points/points' })
+}
 
 async function copyInvite() {
   const code = (inviteInfo.value && inviteInfo.value.inviteCode) || (user.value && user.value.inviteCode)
@@ -599,6 +621,22 @@ const goTab = (url) => openTab(url)
   font-size: 22rpx;
   color: $gds-text-light;
   padding: 20rpx 0 40rpx;
+}
+
+/* ---- 我的工分（只累积不兑换） ---- */
+.points-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .pc-left { display: flex; align-items: center; }
+  .pc-ico { font-size: 48rpx; margin-right: 20rpx; }
+  .pc-info { display: flex; flex-direction: column; }
+  .pc-title { font-size: 29rpx; font-weight: 600; color: $gds-text; }
+  .pc-sub { font-size: 22rpx; color: $gds-text-light; margin-top: 6rpx; }
+  .pc-right { display: flex; align-items: center; }
+  .pc-bal { font-size: 40rpx; font-weight: 700; color: $gds-primary; }
+  .pc-arrow { font-size: 40rpx; color: $gds-text-light; margin-left: 12rpx; }
 }
 
 /* ---- 我的钱包 ---- */

@@ -218,6 +218,12 @@
       "style": {
         "navigationBarTitleText": "搜索"
       }
+    },
+    {
+      "path": "pages/points/points",
+      "style": {
+        "navigationBarTitleText": "我的工分"
+      }
     }
   ],
   "subPackages": [
