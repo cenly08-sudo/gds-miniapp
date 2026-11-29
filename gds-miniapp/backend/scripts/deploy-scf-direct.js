@@ -1,3 +1,4 @@
+require('dotenv').config({ path: require('path').join(__dirname, '../.env') })
 /**
  * 直接调 SCF API 部署云函数（不依赖 cloudbase CLI）
  */
@@ -6,8 +7,9 @@ const path = require('path')
 const { scf } = require('tencentcloud-sdk-nodejs-scf')
 
 const ENV_ID = 'gds-miniapp-d8g2147h6dc3668fe'
-const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || 'AKIDoW4fBYjkaDdq0yjGahaFwVuLrEPNBpSz'
-const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || 'Ojuscv5FIH5h9UfeP1Sk5JOIzcBamlot'
+const SECRET_ID = process.env.TENCENTCLOUD_SECRETID
+const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY
+if (!SECRET_ID || !SECRET_KEY) throw new Error('缺少 TENCENTCLOUD_SECRETID/SECRETKEY，请在 backend/.env 配置')
 const REGION = 'ap-shanghai'
 
 const ScfClient = scf.v20180416.Client

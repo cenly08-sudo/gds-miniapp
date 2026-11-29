@@ -1,3 +1,4 @@
+require('dotenv').config({ path: require('path').join(__dirname, '../.env') })
 /**
  * 触发已上线的 seedTestData（灌库）+ dataQuery 验证
  * 微信云开发函数走 TCB 服务 InvokeCloudFunction（非 SCF InvokeFunction）
@@ -5,8 +6,9 @@
  */
 const crypto = require('crypto')
 const ENV_ID = 'gds-miniapp-d8g2147h6dc3668fe'
-const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || 'AKIDoW4fBYjkaDdq0yjGahaFwVuLrEPNBpSz'
-const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || 'Ojuscv5FIH5h9UfeP1Sk5JOIzcBamlot'
+const SECRET_ID = process.env.TENCENTCLOUD_SECRETID
+const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY
+if (!SECRET_ID || !SECRET_KEY) throw new Error('缺少 TENCENTCLOUD_SECRETID/SECRETKEY，请在 backend/.env 配置')
 const REGION = 'ap-shanghai', HOST = 'tcb.tencentcloudapi.com', VERSION = '2018-06-08', SERVICE = 'tcb'
 
 function sha256(s) { return crypto.createHash('sha256').update(s).digest('hex') }

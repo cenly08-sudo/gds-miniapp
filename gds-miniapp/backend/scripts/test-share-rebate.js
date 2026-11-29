@@ -1,3 +1,4 @@
+require('dotenv').config({ path: require('path').join(__dirname, '../.env') })
 /**
  * 端到端测试：processShareRebate 真触发 + 验证钱包入账
  *
@@ -14,8 +15,9 @@ const https = require('https')
 const ENV_ID = 'gds-miniapp-d8g2147h6dc3668fe'
 const TCB_DB_HOST = 'tcb.tencentcloudapi.com'
 const SCF_HOST = 'scf.tencentcloudapi.com'
-const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || 'AKIDoW4fBYjkaDdq0yjGahaFwVuLrEPNBpSz'
-const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || 'Ojuscv5FIH5h9UfeP1Sk5JOIzcBamlot'
+const SECRET_ID = process.env.TENCENTCLOUD_SECRETID
+const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY
+if (!SECRET_ID || !SECRET_KEY) throw new Error('缺少 TENCENTCLOUD_SECRETID/SECRETKEY，请在 backend/.env 配置')
 const REGION = 'ap-shanghai'
 
 const sha256 = s => crypto.createHash('sha256').update(s, 'utf8').digest('hex')

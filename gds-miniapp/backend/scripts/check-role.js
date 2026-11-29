@@ -1,10 +1,12 @@
+require('dotenv').config({ path: require('path').join(__dirname, '../.env') })
 /**
  * 查 SCF 可用角色 + 实际查角色格式
  */
 const { cam } = require('tencentcloud-sdk-nodejs-cam')
 
-const SECRET_ID = process.env.TENCENTCLOUD_SECRETID || 'AKIDoW4fBYjkaDdq0yjGahaFwVuLrEPNBpSz'
-const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY || 'Ojuscv5FIH5h9UfeP1Sk5JOIzcBamlot'
+const SECRET_ID = process.env.TENCENTCLOUD_SECRETID
+const SECRET_KEY = process.env.TENCENTCLOUD_SECRETKEY
+if (!SECRET_ID || !SECRET_KEY) throw new Error('缺少 TENCENTCLOUD_SECRETID/SECRETKEY，请在 backend/.env 配置')
 
 async function main() {
   // 试 v20190116 版本
